@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Consuming APIs with requests in Python – Free Interactive Lesson | Poetic Bytes</title>
+<meta name="description" content="Learn the Python requests library for APIs: GET, POST, params, headers, JSON, timeouts, sessions, auth, retries and pagination, with runnable mock examples." />
+<meta name="keywords" content="python requests, requests library, consume REST API python, requests timeout, requests session, retry with backoff, api pagination python, unittest.mock requests, requests, REST, JSON, python, poetic bytes" />
+<meta name="author" content="Glenn Junsay Pansensoy" />
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-requests-api.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-requests-api.html" />
+<meta property="og:title" content="Consuming APIs with requests in Python | Poetic Bytes" />
+<meta property="og:description" content="Learn the Python requests library for APIs: GET, POST, params, headers, JSON, timeouts, sessions, auth, retries and pagination, with runnable mock examples." />
+<meta property="og:image" content="https://pansensoyglenn-dev.github.io/poetic-bytes/og-python-image.png" />
+<meta property="og:site_name" content="Poetic Bytes" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@PoeticGlenn" />
+<meta name="twitter:title" content="Consuming APIs with requests in Python | Poetic Bytes" />
+<meta name="twitter:description" content="Learn the Python requests library for APIs: GET, POST, params, headers, JSON, timeouts, sessions, auth, retries and pagination, with runnable mock examples." />
+<meta name="theme-color" content="#0B121C" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Consuming APIs with requests in Python – Poetic Bytes", "description": "Learn the Python requests library for APIs: GET, POST, params, headers, JSON, timeouts, sessions, auth, retries and pagination, with runnable mock examples.", "author": {"@type": "Person", "name": "Glenn Junsay Pansensoy", "url": "https://www.linkedin.com/in/glenn-pansensoy"}, "publisher": {"@type": "Organization", "name": "Poetic Bytes", "url": "https://poetic-bytes.vercel.app"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://poetic-bytes.vercel.app/python-requests-api.html", "inLanguage": "en", "isAccessibleForFree": true, "educationalLevel": "Intermediate", "keywords": "python requests, requests library, consume REST API python, requests timeout, requests session, retry with backoff, api pagination python, unittest.mock requests, requests, REST, JSON, python, poetic bytes"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://poetic-bytes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Curriculum", "item": "https://poetic-bytes.vercel.app/#toc"}, {"@type": "ListItem", "position": 3, "name": "Consuming APIs with requests", "item": "https://poetic-bytes.vercel.app/python-requests-api.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is requests part of the Python standard library?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is a third-party package that you install with pip. The standard library has urllib.request and http.client, which work but are more verbose. Many projects also use httpx, which has a very similar API and adds async support."}}, {"@type": "Question", "name": "Does requests support async code?", "acceptedAnswer": {"@type": "Answer", "text": "Not directly: calls block the thread. For concurrent requests in async programs use httpx or aiohttp, or run requests in a thread pool. The ideas in this lesson (timeouts, retries, pagination, testing) apply to them as well."}}, {"@type": "Question", "name": "How do I send files or download large files?", "acceptedAnswer": {"@type": "Answer", "text": "Use files={\"file\": open(path, \"rb\")} to upload multipart data. To download without loading everything into memory, pass stream=True and read the body in pieces with resp.iter_content(chunk_size=8192), ideally inside a with block so the connection is released."}}, {"@type": "Question", "name": "Why does resp.json() raise an error?", "acceptedAnswer": {"@type": "Answer", "text": "The body was not valid JSON. Common causes are an HTML error or login page, an empty body (for example after a 204), or a server returning plain text. Check the status code and resp.headers.get(\"Content-Type\") before decoding."}}, {"@type": "Question", "name": "Is it legal to call any website's API?", "acceptedAnswer": {"@type": "Answer", "text": "Not automatically. Read the provider's terms of use and rate limits, identify your client with a sensible User-Agent where requested, and keep your request rate polite. Official documentation tells you what is allowed."}}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/css/all.min.css" />
+<style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        html{overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+        body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;overflow-x:hidden}
+        .skip-link{position:absolute;top:-100%;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:.6rem 1.2rem;border-radius:0 0 8px 8px;font-weight:700;z-index:9999;text-decoration:none;transition:top .2s}
+        .skip-link:focus{top:0}
+        :root{--bg:#0B121C;--panel:#0F1C2F;--card:#111e30;--border:#1F4060;--blue:#4B8BBE;--blue-deep:#306998;--blue-lt:#78B9E6;--gold:#FFD966;--text:#E2E8F0;--muted:#A8C0D8;--code-bg:#0A1A24;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--purple:#c084fc;--teal:#2DD4BF;--orange:#FB923C;--btn-h:44px;--btn-r:8px;--card-r:12px;--gap:1rem}
+        @media print{
+            .nav-bar,.floating-share,.back-top,.floating-toc,.ad-slot,.subscribe-box,.share-box,#commentForm,.code-container .code-header .code-actions,.code-container .output-panel{display:none!important}
+            body{background:#fff;color:#000;font-size:12pt}
+            .page-col{max-width:100%;padding:0 .5in}
+            .card,.project-card,.oop-block{break-inside:avoid;border-color:#ccc;background:#f9f9f9}
+            .code-snippet,.code-body{background:#f0f0f0;border:1px solid #ccc;color:#000}
+            .terminal{background:#eee;color:#000;border-top:1px solid #ccc}
+            .hero{background:none}
+            .metric-tile{border-color:#ccc;background:#f5f5f5}
+            .section-label::before,.section-label::after{background:#ccc}
+            a{color:#000;text-decoration:underline}
+            .page-footer{background:#f5f5f5;border-top:1px solid #ccc}
+            .copyright{border-top:1px solid #ccc}
+            .curriculum-desc::before{opacity:.1}
+            .code-container .code-header{background:#eaeaea;border-bottom:1px solid #ccc;color:#000}
+            .code-container .code-header span{color:#000!important}
+            .output-panel{background:#f5f5f5;border:1px solid #ccc;border-top:none;color:#000}
+            .output-panel.error{color:#c00}
+            .faq-item,.info-box{border-color:#ccc;background:#f5f5f5}
+            table{border-collapse:collapse;font-size:10pt}
+            th,td{border:1px solid #aaa;padding:.3rem .5rem}
+            thead tr{background:#e0e0e0}
+            .project-demo-output{border-color:#ccc;background:#f5f5f5;color:#000}
+            .badge{border:1px solid #999;background:#eee!important;color:#000!important}
+            .badge-beg{background:#e0f0e0!important;color:#000!important}
+            .badge-int{background:#f0f0d0!important;color:#000!important}
+            .badge-adv{background:#e0e0f0!important;color:#000!important}
+            .badge-oop{background:#d0e0f0!important;color:#000!important}
+            .badge-new{background:#f0e0d0!important;color:#000!important}
+        }
+        .page-col{width:100%;max-width:860px;margin:0 auto;padding:0 1.25rem}
+        section{padding:3rem 0;border-bottom:1px solid var(--border)}
+        section:last-child{border-bottom:none}
+        .progress-bar-wrap{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(31,64,96,.3);z-index:2000}
+        .progress-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-lt));width:0%;transition:width .2s}
+        .nav-bar{position:fixed;top:3px;left:0;right:0;background:rgba(11,18,28,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:1000}
+        .nav-inner{max-width:860px;margin:0 auto;padding:.6rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+        .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#fff;font-weight:800;font-size:.85rem;letter-spacing:.08em}
+        .brand-icon{width:2rem;height:2rem;border-radius:6px;background:linear-gradient(145deg,var(--blue),var(--blue-deep));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+        .nav-links{display:flex;gap:1.2rem;list-style:none}
+        .nav-links a{color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:color .2s;letter-spacing:.04em}
+        .nav-links a:hover{color:var(--gold)}
+        @media(max-width:680px){.nav-links{display:none}}
+        .menu-toggle{display:none;flex-direction:column;justify-content:center;align-items:center;background:rgba(75,139,190,.1);border:1px solid var(--border);border-radius:6px;width:40px;height:40px;cursor:pointer;gap:4px}
+        .menu-toggle span{width:18px;height:2px;background:#fff;border-radius:2px;transition:.25s}
+        .menu-toggle.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+        .menu-toggle.active span:nth-child(2){opacity:0}
+        .menu-toggle.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+        @media(max-width:680px){.menu-toggle{display:flex}}
+        .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1050;opacity:0;visibility:hidden;transition:.2s;backdrop-filter:blur(4px)}
+        .drawer-overlay.active{opacity:1;visibility:visible}
+        .mobile-drawer{position:fixed;top:0;right:-300px;width:280px;height:100vh;background:var(--panel);border-left:1px solid var(--border);z-index:1100;display:flex;flex-direction:column;transition:right .3s;box-shadow:-5px 0 30px rgba(0,0,0,.5)}
+        .mobile-drawer.active{right:0}
+        .drawer-hd{padding:.8rem;border-bottom:1px solid var(--border);display:flex;justify-content:flex-end}
+        .drawer-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .drawer-body{flex:1;overflow-y:auto;padding:.8rem}
+        .drawer-body li{list-style:none;margin-bottom:.5rem}
+        .drawer-body a,.drawer-body button{display:flex;align-items:center;gap:.6rem;width:100%;padding:.7rem .9rem;background:rgba(75,139,190,.12);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .2s}
+        .drawer-body a:active,.drawer-body button:active{background:rgba(75,139,190,.3)}
+        .drawer-body i{color:var(--gold);width:1.2rem}
+        h1,h2,h3,h4,h5{font-family:'Syne',sans-serif;line-height:1.25;font-weight:700}
+        h1{font-size:1.6rem}
+        h2{font-size:1.25rem;margin-bottom:.5rem}
+        h3{font-size:.95rem}
+        h4{font-size:.85rem}
+        p{font-size:.82rem;color:var(--muted);line-height:1.7}
+        code{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#a5d6ff}
+        .section-label{font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem}
+        .section-label::before,.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+        .section-intro{max-width:640px;margin:0 auto .5rem;text-align:center}
+        .section-intro h2{color:var(--text)}
+        .section-intro p{font-size:.8rem}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:var(--btn-h);padding:0 1.4rem;border-radius:var(--btn-r);font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:all .2s;border:none;text-decoration:none;white-space:nowrap}
+        .btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;box-shadow:0 4px 14px rgba(75,139,190,.35)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(75,139,190,.45)}
+        .btn-primary:active{transform:scale(.97)}
+        .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+        .btn-outline:hover{border-color:var(--blue);background:rgba(75,139,190,.08)}
+        @media(max-width:480px){.btn{width:100%}}
+        .hero{padding:5rem 0 3rem;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(75,139,190,.18) 0%,transparent 70%)}
+        .hero-tag{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:40px;padding:.3rem .9rem;font-size:.68rem;font-weight:600;letter-spacing:.04em;margin-bottom:1.2rem;background:var(--card)}
+        .live-dot{width:7px;height:7px;background:var(--blue-lt);border-radius:50%;animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .hero h1{font-size:clamp(1.6rem,4vw,2.4rem);color:var(--gold);margin-bottom:.8rem}
+        .hero p.lead{font-size:.88rem;color:var(--muted);max-width:560px;margin-bottom:1.6rem;line-height:1.75}
+        .hero-btns{display:flex;flex-direction:column;gap:.6rem;margin-bottom:2rem}
+        .metrics-row{display:flex;flex-direction:column;gap:var(--gap);margin-bottom:2rem}
+        .metric-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center}
+        .metric-tile .num{font-size:1.4rem;font-weight:800;color:var(--gold);line-height:1.1}
+        .metric-tile .lbl{font-size:.68rem;color:var(--muted);margin-top:.2rem}
+        .metric-tile .stars i{color:#ffb83b;font-size:.65rem}
+        .code-preview{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden;margin-top:1.5rem}
+        .code-chrome{background:#0a1a24;padding:.6rem .9rem;display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--border)}
+        .dots{display:flex;gap:.35rem}
+        .dots span{width:10px;height:10px;border-radius:50%}
+        .dot-r{background:#ff5f56}.dot-y{background:#ffbd2e}.dot-g{background:#27c93f}
+        .win-title{font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-left:.4rem}
+        .code-body{padding:1rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.7}
+        .code-body pre{margin:0;white-space:pre-wrap;word-break:break-word}
+        .terminal{background:#0a1a24;border-top:1px solid var(--border);padding:.7rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80}
+        .card-grid{display:flex;flex-direction:column;gap:var(--gap)}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.55rem;transition:border-color .2s,transform .2s,box-shadow .2s;text-decoration:none;color:inherit;cursor:pointer;min-height:140px}
+        .card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 24px rgba(75,139,190,.16)}
+        .card:active{transform:scale(.98)}
+        .card-icon{font-size:1.5rem;line-height:1}
+        .card h3,.card h4{font-size:.82rem;color:var(--text)}
+        .card p{font-size:.74rem;margin:0}
+        .card-arrow{margin-top:auto;font-size:.65rem;color:var(--blue);opacity:0;transition:opacity .2s,transform .2s}
+        .card:hover .card-arrow{opacity:1;transform:translateX(3px)}
+        .card-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+        .lesson-count{font-size:.6rem;color:var(--teal);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.2);border-radius:20px;padding:.1rem .45rem}
+        .new-badge{font-size:.58rem;background:rgba(251,146,60,.15);color:var(--orange);border:1px solid rgba(251,146,60,.25);border-radius:20px;padding:.1rem .45rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+        .badge{display:inline-block;padding:.12rem .55rem;border-radius:20px;font-size:.6rem;font-weight:700}
+        .badge-beg{background:rgba(16,185,129,.15);color:#10b981}
+        .badge-int{background:rgba(245,158,11,.15);color:#f59e0b}
+        .badge-adv{background:rgba(139,92,246,.15);color:#a78bfa}
+        .badge-exp{background:rgba(239,68,68,.15);color:#f87171}
+        .badge-oop{background:rgba(75,139,190,.15);color:var(--blue-lt)}
+        .badge-new{background:rgba(251,146,60,.15);color:var(--orange)}
+        .tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+        .tag{font-size:.6rem;background:rgba(75,139,190,.1);border:1px solid rgba(75,139,190,.2);border-radius:20px;padding:.1rem .45rem;color:var(--blue-lt)}
+        .card.oop-enc{border-color:#2a6496}.card.oop-enc:hover{border-color:var(--blue)}
+        .card.oop-inh{border-color:#1a6b3a}.card.oop-inh:hover{border-color:#22c55e}
+        .card.oop-abs{border-color:#6b5700}.card.oop-abs:hover{border-color:var(--gold)}
+        .card.oop-pol{border-color:#6b3096}.card.oop-pol:hover{border-color:#a855f7}
+        .stats-2{display:flex;flex-direction:column;gap:var(--gap)}
+        .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center;min-height:80px;display:flex;flex-direction:column;justify-content:center}
+        .stat-card .big{font-size:1.5rem;font-weight:800;color:var(--gold)}
+        .stat-card .sm{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+        .checklist{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .checklist li{display:flex;gap:.55rem;align-items:flex-start;font-size:.78rem;color:var(--muted);padding:.5rem;border-bottom:1px dashed var(--border)}
+        .checklist li:last-child{border-bottom:none}
+        .checklist li span.check{color:var(--blue);flex-shrink:0;margin-top:.1rem}
+        .roadmap{display:flex;flex-direction:column;gap:1rem}
+        .roadmap-step{display:flex;flex-direction:column;gap:.6rem}
+        .step-num{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem}
+        .step-body{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;flex:1}
+        .step-title{font-size:.82rem;font-weight:700;color:var(--gold);margin-bottom:.3rem}
+        .table-wrap{overflow-x:auto;margin-top:1rem}
+        table{width:100%;border-collapse:collapse;font-size:.76rem;min-width:480px}
+        thead tr{background:var(--card);border-bottom:2px solid var(--blue)}
+        th{padding:.75rem .8rem;text-align:left}
+        th:first-child{color:var(--gold)}
+        th:nth-child(2){color:var(--blue)}
+        td{padding:.65rem .8rem;border-bottom:1px solid var(--border);color:var(--muted)}
+        td:nth-child(2){color:var(--green);font-weight:600}
+        tbody tr:nth-child(even){background:rgba(75,139,190,.03)}
+        .faq-list{display:flex;flex-direction:column;gap:.6rem}
+        .faq-item{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden}
+        .faq-q{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.1rem;cursor:pointer;gap:.8rem;min-height:var(--btn-h);background:transparent;border:none;width:100%;font-family:inherit;text-align:left;color:var(--text);font-weight:600;font-size:.8rem}
+        .faq-q h3{font-size:.8rem;font-weight:600;color:var(--text);flex:1;margin:0}
+        .faq-toggle{font-size:.9rem;color:var(--blue);width:20px;text-align:center;flex-shrink:0;transition:transform .25s}
+        .faq-item.open .faq-toggle{transform:rotate(45deg)}
+        .faq-a{max-height:0;overflow:hidden;transition:max-height .28s ease,padding .28s}
+        .faq-a.open{max-height:300px;padding:0 1.1rem 1rem}
+        .faq-a p{font-size:.78rem}
+        .instructor-wrap{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+        .avatar{width:120px;height:120px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:3rem;flex-shrink:0}
+        .creds{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .creds li{display:flex;align-items:center;gap:.6rem;font-size:.76rem;color:var(--muted);padding:.45rem 0;border-bottom:1px dashed var(--border)}
+        .creds li i{color:var(--gold);width:1rem}
+        .social-row{display:flex;flex-direction:row;gap:.5rem;margin-top:.8rem;flex-wrap:wrap}
+        .social-btn{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:.85rem;transition:.2s}
+        .social-btn:hover{border-color:var(--blue);color:var(--blue-lt)}
+        blockquote{font-family:'Crimson Pro',serif;font-style:italic;font-size:.9rem;color:var(--text);line-height:1.6;margin-bottom:.6rem}
+        .testi-meta{display:flex;align-items:center;gap:.6rem}
+        .testi-ava{width:32px;height:32px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+        .testi-name{font-size:.75rem;font-weight:700;color:var(--text)}
+        .testi-role{font-size:.68rem;color:var(--muted)}
+        .achiev{display:inline-block;margin-top:.6rem;padding:.18rem .65rem;border-radius:20px;font-size:.62rem;background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt)}
+        .cat-label{display:flex;align-items:center;gap:.5rem;font-size:.68rem;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin:1.8rem 0 .8rem}
+        .oop-block{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.3rem;margin-bottom:1.2rem}
+        .oop-block h3{font-size:.88rem;color:var(--gold);margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+        .oop-block p{font-size:.78rem;margin-bottom:.8rem}
+        .code-snippet{background:var(--code-bg);border-radius:6px;border-left:3px solid var(--blue);padding:.9rem 1rem;overflow-x:auto;margin-bottom:.7rem;position:relative}
+        .code-snippet pre{font-family:'JetBrains Mono',monospace;font-size:.73rem;line-height:1.65;color:var(--text);margin:0;white-space:pre-wrap;word-break:break-word}
+        .code-snippet .kw{color:#ff7b72;font-weight:600}
+        .code-snippet .fn{color:#d2a8ff}
+        .code-snippet .st{color:#a5d6ff}
+        .code-snippet .cl{color:#FFD966;font-weight:600}
+        .code-snippet .cmt{color:#546e7a;font-style:italic}
+        .code-snippet .num{color:#f78c6c}
+        .code-snippet .op{color:#89ddff}
+        .insight{background:rgba(75,139,190,.08);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.6rem .9rem;font-size:.75rem;color:var(--blue-lt)}
+        .note-warn{font-size:.74rem;color:var(--amber);font-style:italic;margin-top:.4rem}
+        .note-new{font-size:.74rem;color:var(--teal);font-style:italic;margin-top:.4rem}
+        .subscribe-box{background:linear-gradient(135deg,#1a2a3a,#0f1c2f);border:1px solid var(--border);border-radius:var(--card-r);padding:2rem 1.5rem;text-align:center}
+        .subscribe-box h3{font-size:.95rem;color:var(--text);margin-bottom:.3rem}
+        .sub-form{display:flex;flex-direction:column;gap:.7rem;max-width:340px;margin:1.2rem auto 0}
+        .sub-form input{height:var(--btn-h);padding:0 .9rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;width:100%;transition:border-color .2s}
+        .sub-form input:focus{border-color:var(--blue);outline:none}
+        .sub-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s}
+        .sub-form button:hover{background:var(--blue-deep)}
+        .sub-message{margin-top:.8rem;font-size:.78rem;display:none}
+        .sub-message.success{color:var(--green);display:block}
+        .sub-message.error{color:var(--red);display:block}
+        .share-box{text-align:center}
+        .share-row{display:flex;flex-direction:row;flex-wrap:wrap;gap:.6rem;margin-top:1rem;justify-content:center}
+        .share-btn{height:var(--btn-h);display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--border);border-radius:var(--btn-r);font-size:.74rem;color:var(--muted);text-decoration:none;transition:.2s;font-weight:600;background:var(--card);cursor:pointer;padding:0 1rem}
+        .share-btn:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.1)}
+        .share-btn:active{transform:scale(.96)}
+        .share-btn.copy-btn{border-color:rgba(75,139,190,.3)}
+        .share-btn.copy-btn:hover{border-color:var(--blue);background:rgba(75,139,190,.15)}
+        .floating-share{position:fixed;right:20px;bottom:80px;display:flex;flex-direction:column;gap:10px;z-index:900}
+        .floating-share .fs-btn{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:1.1rem;transition:.2s;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);position:relative}
+        .floating-share .fs-btn:hover{border-color:var(--blue);color:var(--blue-lt);transform:scale(1.08)}
+        .floating-share .fs-btn.fs-copy:hover{border-color:var(--gold);color:var(--gold)}
+        .floating-share .fs-btn .tooltip{position:absolute;right:56px;background:var(--panel);color:var(--text);padding:4px 12px;border-radius:6px;font-size:.65rem;font-weight:600;border:1px solid var(--border);opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+        .floating-share .fs-btn:hover .tooltip{opacity:1}
+        .back-top{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:900;transition:.2s;opacity:0;visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+        .back-top.visible{opacity:1;visibility:visible}
+        .back-top:hover{border-color:var(--blue);color:var(--blue-lt);transform:translateY(-2px)}
+        .comment-form{display:flex;flex-direction:column;gap:.7rem}
+        .comment-form input,.comment-form textarea{background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;padding:.7rem .9rem;width:100%;transition:border-color .2s}
+        .comment-form input{height:var(--btn-h)}
+        .comment-form textarea{min-height:80px;resize:vertical}
+        .comment-form input:focus,.comment-form textarea:focus{border-color:var(--blue);outline:none}
+        .comment-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;transition:.2s}
+        .comment-form button:hover{background:var(--blue-deep)}
+        .empty-state{text-align:center;padding:2.5rem;background:var(--card);border-radius:var(--card-r);border:1px solid var(--border)}
+        .empty-state i{font-size:2rem;color:var(--muted);display:block;margin-bottom:.6rem}
+        .empty-state p{font-size:.78rem}
+        .info-box{background:rgba(75,139,190,.06);border:1px solid rgba(75,139,190,.22);border-radius:var(--card-r);padding:1.1rem 1.3rem}
+        .info-box h4{font-size:.8rem;color:var(--blue-lt);display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem}
+        .info-box p{font-size:.76rem}
+        .ad-slot{text-align:center;padding:.8rem 0;background:var(--bg)}
+        .snippet-note{font-size:.65rem;color:var(--muted);margin-top:.3rem;padding-left:.5rem;opacity:.7}
+        .snippet-note i{margin-right:.3rem}
+        .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem}
+        .toc-grid a{display:flex;align-items:center;justify-content:center;text-align:center;padding:.7rem .8rem;background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:border-color .2s,color .2s,background .2s,transform .15s;min-height:48px;width:100%;line-height:1.4;word-break:break-word}
+        .toc-grid a:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.08);transform:translateY(-2px)}
+        .toc-grid a:active{transform:scale(.98)}
+        @media(max-width:480px){.toc-grid a{font-size:.65rem;padding:.6rem .5rem;min-height:40px}}
+        .page-footer{padding:3rem 0 1.5rem;background:#1a2535;border-top:1px solid var(--border)}
+        .footer-grid{display:flex;flex-direction:column;gap:1.2rem;margin-bottom:1.5rem}
+        .footer-col h5{font-size:.72rem;font-weight:800;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.7rem}
+        .footer-col ul{list-style:none}
+        .footer-col li{margin-bottom:.4rem}
+        .footer-col a{color:rgba(255,255,255,.65);text-decoration:none;font-size:.74rem;transition:color .2s}
+        .footer-col a:hover{color:#fff}
+        .copyright{border-top:1px solid var(--border);padding-top:1.2rem;text-align:center;font-size:.72rem;color:var(--muted)}
+        .copyright a{color:rgba(255,255,255,.5);text-decoration:none}
+        ::-webkit-scrollbar{width:5px;height:5px}
+        ::-webkit-scrollbar-track{background:var(--border)}
+        ::-webkit-scrollbar-thumb{background:var(--blue);border-radius:3px}
+        @media(max-width:480px){
+            .page-col{padding:0 .8rem}
+            section{padding:2rem 0}
+            .hero{padding:3.5rem 0 2rem}
+            .hero h1{font-size:1.3rem}
+            .floating-share{right:10px;bottom:70px;gap:8px}
+            .floating-share .fs-btn{width:40px;height:40px;font-size:.9rem}
+            .floating-share .fs-btn .tooltip{display:none}
+            .back-top{width:36px;height:36px;right:10px;bottom:10px;font-size:.9rem}
+            .share-row{flex-direction:column;align-items:center}
+            .share-btn{width:100%;max-width:240px}
+            .toc-grid{grid-template-columns:1fr 1fr;gap:.4rem}
+        }
+        @media(max-width:768px){
+            .floating-share{right:14px;bottom:76px;gap:8px}
+            .floating-share .fs-btn{width:42px;height:42px;font-size:1rem}
+            .floating-share .fs-btn .tooltip{display:none}
+        }
+        .code-container{position:relative;margin:1rem 0}
+        .code-header{background:#0a1a24;padding:.5rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);border-radius:var(--card-r) var(--card-r) 0 0;font-size:.72rem;flex-wrap:wrap;gap:.5rem}
+        .code-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+        .code-btn{padding:.35rem .8rem;font-size:.7rem;font-weight:600;border-radius:6px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;font-family:'Syne',sans-serif;border:none}
+        .copy-btn{background:rgba(75,139,190,.15);color:var(--blue-lt);border:1px solid rgba(75,139,190,.3)}
+        .copy-btn:hover{background:rgba(75,139,190,.25)}
+        .run-btn{background:var(--green);color:#000;border:none;font-weight:700}
+        .run-btn:hover{background:#34d399;transform:translateY(-1px)}
+        .run-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .output-panel{background:#0a1a24;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80;max-height:300px;overflow-y:auto;display:none;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+        .output-panel.error{color:#f87171}
+        .output-panel.loading{color:var(--blue-lt)}
+        .output-panel.file-warning{color:var(--amber);border-left:3px solid var(--amber);padding-left:1rem}
+        .code-container .code-snippet{border-radius:0;border-left:none;margin-bottom:0;padding:1rem}
+        .code-container .code-body{padding:1rem;border-radius:0}
+        .code-preview .code-container{margin:0}
+        .code-preview .code-header{border-radius:0}
+        .code-preview .output-panel{border-radius:0}
+        .code-preview .code-container .code-body{padding:1rem}
+        @media(max-width:480px){
+            .code-header{flex-direction:column;align-items:stretch;gap:.4rem}
+            .code-actions{justify-content:flex-start}
+            .code-btn{font-size:.65rem;padding:.25rem .6rem}
+            .output-panel{font-size:.7rem;padding:.7rem}
+        }
+        .intro-list,.outro-list{list-style:none;padding:0;margin:.6rem 0}
+        .intro-list li,.outro-list li{padding:.3rem 0 .3rem 1.8rem;position:relative;font-size:.8rem;color:var(--muted);line-height:1.6}
+        .intro-list li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+        .outro-list li::before{content:"✅";position:absolute;left:0}
+        .intro-em{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.8rem 2rem;margin:1.5rem 0 2rem;position:relative;overflow:hidden}
+        .curriculum-desc::before{content:"📜";position:absolute;top:-10px;right:10px;font-size:4rem;opacity:.06;transform:rotate(8deg)}
+        .curriculum-desc h2{color:var(--gold);font-size:1.2rem;margin-bottom:.6rem}
+        .curriculum-desc p{font-size:.85rem;color:var(--text);line-height:1.85;margin-bottom:.6rem}
+        .curriculum-desc .highlight{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc .gold{color:var(--gold);font-weight:600}
+        .curriculum-desc .desc-meta{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border)}
+        .curriculum-desc .desc-meta span{font-size:.7rem;color:var(--muted);display:inline-flex;align-items:center;gap:.4rem}
+        .curriculum-desc .desc-meta i{color:var(--gold);font-size:.7rem}
+        @media(max-width:480px){
+            .curriculum-desc{padding:1.2rem 1rem}
+            .curriculum-desc h2{font-size:1rem}
+            .curriculum-desc p{font-size:.78rem}
+            .curriculum-desc .desc-meta{flex-direction:column;gap:.4rem}
+        }
+        .subject-desc{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;padding:.8rem 1rem;background:rgba(75,139,190,.06);border-left:3px solid var(--blue);border-radius:4px;line-height:1.6}
+        .subject-desc strong{color:var(--text)}
+        .floating-toc{position:fixed;right:80px;bottom:80px;width:280px;max-height:60vh;background:var(--panel);border:1px solid var(--border);border-radius:var(--card-r);box-shadow:0 8px 32px rgba(0,0,0,.7);z-index:950;overflow:hidden;display:none;flex-direction:column;transition:opacity .25s ease,transform .25s ease;opacity:0;transform:translateY(12px)}
+        .floating-toc.open{display:flex;opacity:1;transform:translateY(0)}
+        .floating-toc .toc-header{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:rgba(75,139,190,.08);border-bottom:1px solid var(--border);font-weight:700;font-size:.8rem;color:var(--text)}
+        .floating-toc .toc-header button{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.2rem .4rem}
+        .floating-toc .toc-header button:hover{color:var(--text)}
+        .floating-toc .toc-body{overflow-y:auto;padding:.5rem 0;flex:1}
+        .floating-toc .toc-body a{display:block;padding:.4rem 1rem;font-size:.7rem;color:var(--muted);text-decoration:none;border-left:2px solid transparent;transition:background .15s,border-color .15s,color .15s}
+        .floating-toc .toc-body a:hover{background:rgba(75,139,190,.08);border-color:var(--blue);color:var(--text)}
+        .floating-toc .toc-body a:active{background:rgba(75,139,190,.15)}
+        .floating-toc .toc-body a.toc-highlight{border-color:var(--gold);color:var(--gold);background:rgba(255,217,102,.05)}
+        .floating-share .fs-btn.fs-toc{border-color:rgba(75,139,190,.3)}
+        .floating-share .fs-btn.fs-toc:hover{border-color:var(--gold);color:var(--gold)}
+        .run-local-label{display:inline-block;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--amber);padding:.15rem .6rem;border-radius:20px;font-size:.6rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:.4rem}
+        .local-warning-box{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);border-radius:6px;padding:.6rem .9rem;font-size:.74rem;color:var(--amber);margin:.6rem 0 .2rem;display:flex;align-items:flex-start;gap:.5rem}
+        .local-warning-box i{font-size:1rem;margin-top:.1rem;flex-shrink:0}
+        .project-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.5rem;transition:border-color .25s,transform .2s,box-shadow .25s;text-decoration:none;color:inherit;cursor:pointer;position:relative;overflow:hidden}
+        .project-card::after{content:"";position:absolute;inset:0;border-radius:var(--card-r);background:linear-gradient(135deg,rgba(75,139,190,.04),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+        .project-card:hover::after{opacity:1}
+        .project-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 10px 30px rgba(75,139,190,.18)}
+        .project-card:active{transform:scale(.98)}
+        .project-card .project-header{display:flex;align-items:flex-start;gap:.8rem}
+        .project-card .project-icon{font-size:2rem;line-height:1;flex-shrink:0;margin-top:.1rem}
+        .project-card .project-title-group{flex:1}
+        .project-card .project-title-group h4{font-size:.88rem;color:var(--text);margin-bottom:.1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+        .project-card .project-title-group .badge{font-size:.55rem;padding:.1rem .5rem;vertical-align:middle}
+        .project-card .project-desc{font-size:.76rem;color:var(--muted);line-height:1.6;margin:.2rem 0 .3rem}
+        .project-card .project-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 .3rem}
+        .project-card .project-tags .tag{font-size:.58rem;padding:.08rem .5rem}
+        .project-card .project-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.4rem;gap:.8rem;flex-wrap:wrap}
+        .project-card .project-footer .project-arrow{font-size:.7rem;color:var(--blue);display:flex;align-items:center;gap:.4rem;font-weight:600;transition:transform .2s,color .2s}
+        .project-card:hover .project-footer .project-arrow{transform:translateX(4px);color:var(--blue-lt)}
+        .project-card .project-demo-btn{background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt);padding:.2rem .9rem;border-radius:20px;font-size:.65rem;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s;font-family:'Syne',sans-serif;display:inline-flex;align-items:center;gap:.3rem}
+        .project-card .project-demo-btn:hover{background:rgba(75,139,190,.22);border-color:rgba(75,139,190,.45)}
+        .project-card .project-demo-btn:active{transform:scale(.96)}
+        .project-card .project-demo-output{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#4ade80;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .3s ease,opacity .3s ease;opacity:0;padding:0 .9rem;margin-top:0;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+        .project-card .project-demo-output.open{max-height:300px;padding:.7rem .9rem;opacity:1;margin-top:.4rem}
+        .project-card .project-demo-output.error{color:#f87171}
+        @media(max-width:480px){
+            .project-card .project-header{flex-direction:column;align-items:flex-start}
+            .project-card .project-footer{flex-direction:column;align-items:stretch;gap:.5rem}
+            .project-card .project-footer .project-arrow{justify-content:center}
+            .project-card .project-demo-btn{justify-content:center;padding:.4rem .9rem}
+        }
+        @media(max-width:768px){.floating-toc{right:10px;bottom:130px;width:220px;max-height:50vh}}
+    .card.is-soon{opacity:.62;cursor:default}.card.is-soon:hover{transform:none}.soon-badge{display:inline-block;margin-top:.5rem;font-size:.75rem;opacity:.85}
+/* adsense-collapse-unfilled */
+.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
+.ad-slot:has(> .adsbygoogle[data-ad-status="unfilled"]){display:none!important}
+</style>
+<style>
+.crumbs{font-size:.7rem;color:var(--muted);margin-bottom:.8rem}.crumbs a{color:var(--blue-lt);text-decoration:none}
+.lead{margin-bottom:1rem}
+section p+p{margin-top:.8rem}
+section h2{color:var(--text);margin-bottom:.8rem}
+.callout{display:flex;gap:.7rem;align-items:flex-start;border-radius:var(--card-r);padding:.9rem 1rem;margin:1.1rem 0;border:1px solid var(--border);background:var(--card)}
+.callout p{margin:0;font-size:.78rem}.callout-tip{border-left:3px solid var(--green)}.callout-warn{border-left:3px solid var(--amber)}.callout-info{border-left:3px solid var(--blue)}
+.explain{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:.9rem 1rem;margin:.9rem 0}
+.explain h4{color:var(--gold);font-size:.75rem;margin-bottom:.5rem;letter-spacing:.05em;text-transform:uppercase}
+.explain ol{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.explain li{display:flex;gap:.7rem;font-size:.76rem;color:var(--muted);line-height:1.6;align-items:flex-start}
+.explain .ln{flex:0 0 auto;min-width:3.6rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--blue-lt);background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.1rem .4rem;text-align:center}
+.expected{background:#07131b;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:.7rem 1rem}
+.expected-label{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.expected pre{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#86efac;white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.6}
+.code-container .output-panel.show,.output-panel[style*="block"]{display:block}
+.output-panel img.plot{max-width:100%;background:#fff;border-radius:8px;margin-top:.6rem;display:block}
+.local-badge{font-size:.62rem;color:var(--amber);border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:20px;padding:.1rem .55rem}
+.code-snippet pre{white-space:pre;word-break:normal;overflow-x:auto}
+.mistake h4{color:var(--text)}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;margin-bottom:1rem}
+.quiz-text{color:var(--text);margin-bottom:.7rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{text-align:left;background:rgba(75,139,190,.08);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.7rem .9rem;font-family:'Syne',sans-serif;font-size:.78rem;cursor:pointer;min-height:44px}
+.quiz-opt:hover{border-color:var(--blue)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(16,185,129,.15)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-why{margin-top:.7rem;font-size:.76rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:.8rem}
+.quiz-score{font-weight:800;color:var(--gold);text-align:center;padding:1rem}
+.card-grid .card{text-decoration:none}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="progress-bar-wrap"><div class="progress-bar" id="pbar"></div></div>
+<nav class="nav-bar" aria-label="Main navigation"><div class="nav-inner">
+<a href="/" class="brand" aria-label="Poetic Bytes Home"><div class="brand-icon">🐍</div>POETIC BYTES</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li><li><a href="/#toc">Curriculum</a></li>
+<li><a href="#lesson-1">Lessons</a></li><li><a href="#quiz">Quiz</a></li><li><a href="#faq">FAQ</a></li>
+</ul>
+<button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+</div></nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+<div class="drawer-hd"><button class="drawer-close" id="drawerClose" aria-label="Close navigation"><i class="fas fa-times"></i></button></div>
+<div class="drawer-body"><ul>
+<li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+<li><a href="/#toc"><i class="fas fa-book"></i>Curriculum</a></li>
+<li><a href="#lesson-1"><i class="fas fa-code"></i>Lessons</a></li>
+<li><a href="#quiz"><i class="fas fa-brain"></i>Quiz</a></li>
+<li><a href="#faq"><i class="fas fa-question-circle"></i>FAQ</a></li>
+</ul></div></div>
+<div class="floating-toc" id="floatingToc" role="navigation" aria-label="Quick table of contents">
+<div class="toc-header"><span>📚 Jump to</span><button id="tocCloseBtn" aria-label="Close table of contents"><i class="fas fa-times"></i></button></div>
+<div class="toc-body" id="tocBody"><a href="#intro">📖 Introduction</a><a href="#why">🎯 Why learn this</a><a href="#lesson-1">1. What an API call really contains</a><a href="#lesson-2">2. Your first GET and reading the response</a><a href="#lesson-3">3. Query parameters and building URLs</a><a href="#lesson-4">4. POST, JSON bodies and headers</a><a href="#lesson-5">5. Timeouts and error handling</a><a href="#lesson-6">6. Sessions: reuse connections and share defaults</a><a href="#lesson-7">7. Authentication: basic, bearer and API keys</a><a href="#lesson-8">8. Retries and exponential backoff</a><a href="#lesson-9">9. Pagination: getting every result</a><a href="#lesson-10">10. Testing your client and putting it together</a><a href="#mistakes">⚠️ Common mistakes</a><a href="#quiz">🧠 Quiz</a><a href="#faq">❓ FAQ</a><a href="#next">➡️ Next lessons</a></div></div>
+<div class="floating-share" id="floatingShare" role="toolbar" aria-label="Share options">
+<button class="fs-btn fs-toc" id="tocToggleBtn" aria-label="Open table of contents" aria-expanded="false"><i class="fas fa-list-ul"></i><span class="tooltip">Table of Contents</span></button>
+<button class="fs-btn fs-copy" id="copyLinkBtn" aria-label="Copy link"><i class="fas fa-link"></i><span class="tooltip">Copy link</span></button>
+<a href="#" class="fs-btn" id="shareFb" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i><span class="tooltip">Facebook</span></a>
+<a href="#" class="fs-btn" id="shareTw" target="_blank" rel="noopener" aria-label="Share on X"><i class="fab fa-twitter"></i><span class="tooltip">X</span></a>
+<a href="#" class="fs-btn" id="shareLi" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in"></i><span class="tooltip">LinkedIn</span></a>
+<a href="#" class="fs-btn" id="shareWa" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i><span class="tooltip">WhatsApp</span></a>
+</div>
+<button class="back-top" id="backTop" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<main id="main-content" style="padding-top:56px;">
+<section class="hero" aria-label="Lesson header"><div class="page-col">
+<div class="crumbs"><a href="/">Home</a> › <a href="/#toc">Curriculum</a> › Consuming APIs with requests</div>
+<div class="hero-tag"><span class="live-dot"></span> Updated for Python 3.12+ · November 2026</div>
+<h1>🔌 Consuming APIs with requests<br><span style="color:var(--blue-lt)">in Python</span></h1>
+<p class="lead">Learn the Python requests library for APIs: GET, POST, params, headers, JSON, timeouts, sessions, auth, retries and pagination, with runnable mock examples.</p>
+<div class="card-meta" style="margin-bottom:1.2rem;"><span class="badge badge-int">Intermediate</span>
+<span class="lesson-count">10 lessons</span><span class="lesson-count">≈ 65 min read</span>
+<span class="lesson-count">by Glenn Pansensoy</span></div>
+<div class="toc-grid"><a href="#lesson-1">1. What an API call really contains</a><a href="#lesson-2">2. Your first GET and reading the response</a><a href="#lesson-3">3. Query parameters and building URLs</a><a href="#lesson-4">4. POST, JSON bodies and headers</a><a href="#lesson-5">5. Timeouts and error handling</a><a href="#lesson-6">6. Sessions: reuse connections and share defaults</a><a href="#lesson-7">7. Authentication: basic, bearer and API keys</a><a href="#lesson-8">8. Retries and exponential backoff</a><a href="#lesson-9">9. Pagination: getting every result</a><a href="#lesson-10">10. Testing your client and putting it together</a></div>
+</div></section>
+
+<section id="intro"><div class="page-col"><div class="section-label">Introduction</div>
+<h2>What this lesson is about</h2><p>Almost every interesting program eventually needs to talk to another program over the network: fetch the weather, post a message to a chat channel, read a list of repositories, charge a card, or pull rows from a company&#x27;s internal service. Most of those conversations happen over HTTP, and in Python the friendliest tool for the job is the third-party <code>requests</code> library. You describe the request in a line or two of Python, and you get back an object with the status code, the headers and the body already decoded.</p><p>Calling an API looks easy in a tutorial and then goes wrong in production. The server is slow, so your script hangs forever. It returns a 429 because you asked too often. It returns an HTML error page when your code expected JSON. A list of results arrives in pages and you only processed the first one. Real API code is mostly about handling those cases calmly, and that is what I want you to learn here, not just the happy path.</p><p>I have organised this lesson as a ladder. We start with what an HTTP exchange actually contains, then the first GET, query parameters, POST with JSON, timeouts and errors, sessions, authentication, retries and pagination, and finally how to test all of it. The <code>requests</code> package cannot run inside a web page, so the real code is marked static and you run it on your own computer. Next to each one I have written a runnable teaching version that uses a small fake response class and <code>unittest.mock</code>, so you can experiment with the logic right here and see the same output every time.</p>
+<h3 style="margin-top:1.2rem;color:var(--gold);">What you will learn</h3><ul class="checklist"><li><span class="check">✓</span><span>What a request and a response contain: method, URL, headers, status code and body</span></li><li><span class="check">✓</span><span>How to send GET requests with query parameters and read JSON safely</span></li><li><span class="check">✓</span><span>How to send POST requests with <code>json=</code> and <code>data=</code> and why they differ</span></li><li><span class="check">✓</span><span>How to set timeouts and handle <code>Timeout</code>, <code>ConnectionError</code> and <code>HTTPError</code></span></li><li><span class="check">✓</span><span>How a <code>Session</code> reuses connections and shares headers, cookies and auth</span></li><li><span class="check">✓</span><span>How basic auth, bearer tokens and API keys are really sent</span></li><li><span class="check">✓</span><span>How to retry with exponential backoff and respect <code>Retry-After</code></span></li><li><span class="check">✓</span><span>How to walk paginated results and test your client without the network</span></li></ul></div></section>
+
+<section id="why"><div class="page-col"><div class="section-label">Why it matters</div>
+<h2>Why programmers should learn this</h2><ul class="checklist"><li><span class="check">★</span><span>Nearly every modern service, from payment providers to weather feeds to your own company&#x27;s backend, exposes an HTTP API, so this skill unlocks automation, data collection and integrations.</span></li><li><span class="check">★</span><span>Knowing timeouts, retries and status checks is what separates a script that works on your laptop from a job that keeps running overnight when the network misbehaves.</span></li><li><span class="check">★</span><span>Understanding what <code>requests</code> sends on the wire makes API documentation and error messages much easier to read, because every doc is really describing methods, headers and bodies.</span></li><li><span class="check">★</span><span>Writing a client you can test with fakes means your tests are fast, free and deterministic, and they never hit a real service or burn through a rate limit.</span></li><li><span class="check">★</span><span>The same ideas carry straight into other tools such as <code>httpx</code>, <code>aiohttp</code>, JavaScript&#x27;s <code>fetch</code> and command line <code>curl</code>, so the time you spend here is not tied to one library.</span></li></ul></div></section>
+
+<section id="lesson-1" aria-labelledby="lesson-1-h"><div class="page-col">
+<div class="section-label">Lesson 1 of 10</div>
+<h2 id="lesson-1-h">What an API call really contains</h2>
+<p>An HTTP exchange is two blocks of text. Your program sends a <strong>request</strong>: a method such as <code>GET</code> or <code>POST</code>, a path, a set of headers, and sometimes a body. The server answers with a <strong>response</strong>: a status line with a three digit code, a set of headers, and usually a body. Everything <code>requests</code> does is a convenient way to write the first block and read the second. When something goes wrong, thinking in these terms is the fastest way to find the bug.</p>
+<p>The status code tells you the outcome in broad strokes. Codes starting with 2 mean success (<code>200 OK</code>, <code>201 Created</code>, <code>204 No Content</code>). Codes starting with 3 are redirects. Codes starting with 4 mean you made a mistake: <code>400</code> bad request, <code>401</code> not authenticated, <code>403</code> not allowed, <code>404</code> not found, <code>429</code> too many requests. Codes starting with 5 mean the server failed, and these are often temporary. That 4xx versus 5xx split matters a great deal later, because you should usually retry a 503 but never retry a 400.</p>
+<p>Headers are key and value pairs that describe the message. <code>Content-Type</code> says how to read the body, <code>Authorization</code> carries credentials, <code>Accept</code> says what format you would like back, and <code>Retry-After</code> tells you how long to wait. Header names are case insensitive. To make this concrete, the block below takes a raw response as text, exactly as it travels over the network, and pulls it apart by hand. You will see that there is no magic in it.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Pulling a raw HTTP response apart</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import json
+
+raw_response = (
+    &quot;HTTP/1.1 200 OK\r\n&quot;
+    &quot;Content-Type: application/json; charset=utf-8\r\n&quot;
+    &quot;X-RateLimit-Remaining: 58\r\n&quot;
+    &quot;\r\n&quot;
+    &#x27;{&quot;login&quot;: &quot;octocat&quot;, &quot;public_repos&quot;: 8}&#x27;
+)
+
+head, _, body = raw_response.partition(&quot;\r\n\r\n&quot;)
+status_line, *header_lines = head.split(&quot;\r\n&quot;)
+version, code, reason = status_line.split(&quot; &quot;, 2)
+
+headers = {}
+for line in header_lines:
+    name, _, value = line.partition(&quot;:&quot;)
+    headers[name.strip().lower()] = value.strip()
+
+print(&quot;status:&quot;, int(code), reason)
+print(&quot;content type:&quot;, headers[&quot;content-type&quot;])
+print(&quot;remaining:&quot;, int(headers[&quot;x-ratelimit-remaining&quot;]))
+
+data = json.loads(body)
+print(&quot;login:&quot;, data[&quot;login&quot;], &quot;| repos:&quot;, data[&quot;public_repos&quot;])</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>status: 200 OK
+content type: application/json; charset=utf-8
+remaining: 58
+login: octocat | repos: 8</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-9</span><span>A response is plain text: a status line, header lines, a blank line, then the body. Here it is built from a few string pieces joined by <code>\r\n</code>.</span></li><li><span class="ln">11</span><span>The first blank line (<code>\r\n\r\n</code>) separates the head from the body, so <code>partition</code> splits there.</span></li><li><span class="ln">12-13</span><span>The first line of the head is the status line; the rest are header lines. Split the status line into protocol version, code and reason phrase.</span></li><li><span class="ln">15-18</span><span>Turn each <code>Name: value</code> line into a dictionary entry. Lower-casing the name makes lookups case insensitive, like real HTTP headers.</span></li><li><span class="ln">20-22</span><span>Print the numeric status, the content type and the rate limit header converted to an int.</span></li><li><span class="ln">24-25</span><span>The body is just text, so <code>json.loads</code> turns it into a dictionary you can index.</span></li></ol></div>
+<p>This is exactly what a <code>requests.Response</code> object gives you, already organised: <code>resp.status_code</code>, <code>resp.reason</code>, <code>resp.headers</code> and <code>resp.json()</code>. Install the library first, ideally inside a virtual environment, then we will make a real call.</p>
+</div></section>
+<section id="lesson-2" aria-labelledby="lesson-2-h"><div class="page-col">
+<div class="section-label">Lesson 2 of 10</div>
+<h2 id="lesson-2-h">Your first GET and reading the response</h2>
+<p>A GET request asks the server for a resource and should never change anything on the server. With <code>requests</code> it is one function call. The two attributes you will use constantly are <code>resp.status_code</code> and <code>resp.json()</code>. Use <code>resp.text</code> when the body is plain text or HTML, and <code>resp.content</code> when you need the raw bytes, for example for an image.</p>
+<p>Notice the <code>timeout=10</code> argument in the real example. By default <code>requests</code> waits forever, and a script that waits forever is a script that never finishes. I will say more about this later, but make it a habit from your very first call: always pass a timeout. Also notice that a 404 does not raise an exception by itself. The call succeeded in the sense that a server answered, so you have to look at the status yourself or call <code>resp.raise_for_status()</code>.</p>
+<p>Because the real library needs a network, I want you to be able to practise the logic without it. The runnable block below defines a small <code>FakeResponse</code> class with the same attributes as the real thing, then uses <code>unittest.mock.patch.object</code> to swap the <code>get</code> function for one that returns a prepared fake. This is the technique professionals use to test API code, and it gives the same output on every run. Read the mock call details at the end: they show you exactly how your function called the library.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Install requests</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>python -m pip install requests</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span>Install the library into the active environment. Use a virtual environment so the version is isolated per project.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">A real GET request</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import requests
+
+resp = requests.get(
+    &quot;https://api.example.com/users/octocat&quot;,
+    headers={&quot;Accept&quot;: &quot;application/json&quot;},
+    timeout=10,
+)
+
+print(resp.status_code)
+print(resp.headers[&quot;Content-Type&quot;])
+data = resp.json()
+print(data[&quot;login&quot;])</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span>Import the library.</span></li><li><span class="ln">3-7</span><span>Send a GET. <code>headers</code> adds an <code>Accept</code> header, and <code>timeout=10</code> gives up after ten seconds instead of waiting forever.</span></li><li><span class="ln">9-10</span><span>Print the numeric status and a response header; header lookup is case insensitive.</span></li><li><span class="ln">11-12</span><span>Decode the JSON body into a normal Python dictionary and read one key.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Faking requests.get with FakeResponse and mock</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import json
+import types
+from unittest import mock
+
+class HTTPError(Exception):
+    pass
+
+class FakeResponse:
+    &quot;&quot;&quot;A tiny stand-in for requests.Response.&quot;&quot;&quot;
+    def __init__(self, status_code=200, payload=None, headers=None):
+        self.status_code = status_code
+        self.text = json.dumps(payload)
+        self.headers = headers or {}
+
+    @property
+    def ok(self):
+        return self.status_code &lt; 400
+
+    def json(self):
+        return json.loads(self.text)
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise HTTPError(f&quot;{self.status_code} error&quot;)
+
+# a stand-in for the real module, so this runs without a network
+requests = types.SimpleNamespace(get=None)
+
+def get_repo_count(username):
+    resp = requests.get(f&quot;https://api.example.com/users/{username}&quot;, timeout=5)
+    resp.raise_for_status()
+    return resp.json()[&quot;public_repos&quot;]
+
+good = FakeResponse(200, {&quot;public_repos&quot;: 8})
+with mock.patch.object(requests, &quot;get&quot;, return_value=good) as fake_get:
+    print(&quot;repos:&quot;, get_repo_count(&quot;octocat&quot;))
+    print(&quot;called with:&quot;, fake_get.call_args)
+
+missing = FakeResponse(404, {&quot;message&quot;: &quot;Not Found&quot;})
+with mock.patch.object(requests, &quot;get&quot;, return_value=missing):
+    try:
+        get_repo_count(&quot;ghost&quot;)
+    except HTTPError as err:
+        print(&quot;caught:&quot;, err)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>repos: 8
+called with: call(&#x27;https://api.example.com/users/octocat&#x27;, timeout=5)
+caught: 404 error</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-3</span><span>Standard library imports: <code>json</code> to encode the fake body, <code>types</code> for a simple namespace, and <code>unittest.mock</code> for patching.</span></li><li><span class="ln">5-6</span><span>A stand-in for <code>requests.HTTPError</code>, so we can raise something realistic.</span></li><li><span class="ln">8-14</span><span><code>FakeResponse</code> stores a status code, a text body and headers, just like the real class.</span></li><li><span class="ln">16-22</span><span><code>ok</code> is true below 400, and <code>json()</code> decodes the stored text. Real <code>requests</code> behaves the same way.</span></li><li><span class="ln">24-26</span><span><code>raise_for_status</code> raises for any 4xx or 5xx code and does nothing otherwise.</span></li><li><span class="ln">28-29</span><span>A fake <code>requests</code> module with one attribute, <code>get</code>, which tests will replace.</span></li><li><span class="ln">31-34</span><span>The function under test: call the API, check the status, return one field.</span></li><li><span class="ln">36-39</span><span><code>patch.object</code> temporarily replaces <code>requests.get</code> with a mock that returns our fake. Inside the <code>with</code> block the function never touches a network, and <code>call_args</code> records how it was called.</span></li><li><span class="ln">41-46</span><span>Same idea for a 404: the function should raise, and we catch the error to prove it.</span></li></ol></div>
+<p>In a real project you would write <code>mock.patch(&quot;myapp.client.requests.get&quot;)</code> against the module that imports <code>requests</code>. The rule is to patch the name where it is looked up, not where it is defined.</p>
+</div></section>
+<section id="lesson-3" aria-labelledby="lesson-3-h"><div class="page-col">
+<div class="section-label">Lesson 3 of 10</div>
+<h2 id="lesson-3-h">Query parameters and building URLs</h2>
+<p>Most GET endpoints accept options in the query string, the part of the URL after the question mark, such as <code>?q=python&amp;per_page=20</code>. You could glue this together with string formatting, but you would immediately meet quoting problems: spaces, ampersands, accents and non-ASCII characters all need percent encoding. The right way is to hand <code>requests</code> a dictionary through <code>params=</code> and let it encode everything correctly.</p>
+<p>A list value becomes a repeated key, so <code>{&quot;tag&quot;: [&quot;a&quot;, &quot;b&quot;]}</code> is sent as <code>tag=a&amp;tag=b</code>, which is how many APIs expect multiple values. A value of <code>None</code> is dropped, which is handy for optional filters: you can build one dictionary with every possible filter and leave the unused ones as <code>None</code>. After the call, <code>resp.url</code> shows the final URL that was actually requested, which is the best debugging tool you have when results look wrong.</p>
+<p>The standard library has the same machinery in <code>urllib.parse</code>, and since it works in any Python, I can show you the idea in the runnable block below. <code>urlencode</code> turns a dictionary into a query string, and <code>parse_qs</code> reverses it. If you ever wonder why a plus sign or <code>%20</code> appears in a URL, this is where it comes from.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">How params become a query string</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>from urllib.parse import urlencode, urlsplit, parse_qs
+
+params = {&quot;q&quot;: &quot;python web apis&quot;, &quot;per_page&quot;: 2, &quot;tag&quot;: [&quot;http&quot;, &quot;json&quot;]}
+query = urlencode(params, doseq=True)
+print(query)
+
+url = &quot;https://api.example.com/search?&quot; + query
+parts = urlsplit(url)
+print(&quot;path :&quot;, parts.path)
+print(&quot;query:&quot;, parse_qs(parts.query))
+
+optional = {&quot;q&quot;: &quot;cats&quot;, &quot;lang&quot;: None, &quot;page&quot;: 3}
+clean = {k: v for k, v in optional.items() if v is not None}
+print(urlencode(clean))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>q=python+web+apis&amp;per_page=2&amp;tag=http&amp;tag=json
+path : /search
+query: {&#x27;q&#x27;: [&#x27;python web apis&#x27;], &#x27;per_page&#x27;: [&#x27;2&#x27;], &#x27;tag&#x27;: [&#x27;http&#x27;, &#x27;json&#x27;]}
+q=cats&amp;page=3</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span><code>urlencode</code> builds query strings; <code>urlsplit</code> and <code>parse_qs</code> take them apart again.</span></li><li><span class="ln">3-5</span><span>A dictionary of options, including a list value. <code>doseq=True</code> repeats the key for each list item, and the space in the text becomes a plus sign.</span></li><li><span class="ln">7-10</span><span>Attach the query to a URL, split the URL into parts, and parse the query back into a dictionary of lists.</span></li><li><span class="ln">12-14</span><span><code>requests</code> skips parameters whose value is <code>None</code>. This dictionary comprehension does the same, so you can see the effect.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Params, status checks and resp.url (real requests)</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import requests
+
+resp = requests.get(
+    &quot;https://api.example.com/search&quot;,
+    params={&quot;q&quot;: &quot;python web apis&quot;, &quot;per_page&quot;: 2, &quot;tag&quot;: [&quot;http&quot;, &quot;json&quot;]},
+    timeout=10,
+)
+print(resp.url)
+resp.raise_for_status()
+for item in resp.json()[&quot;items&quot;]:
+    print(item[&quot;name&quot;])
+
+try:
+    bad = requests.get(&quot;https://api.example.com/missing&quot;, timeout=10)
+    bad.raise_for_status()
+except requests.HTTPError as err:
+    print(&quot;failed:&quot;, err.response.status_code)</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-7</span><span>Pass a dictionary as <code>params</code>; <code>requests</code> encodes it and appends it to the URL.</span></li><li><span class="ln">8</span><span><code>resp.url</code> shows the exact URL that was sent, which is invaluable when debugging.</span></li><li><span class="ln">9-11</span><span>Raise on 4xx and 5xx, then loop through the items in the decoded JSON.</span></li><li><span class="ln">13-17</span><span><code>raise_for_status</code> raises <code>requests.HTTPError</code>. The error carries the response, so you can read <code>err.response.status_code</code>.</span></li></ol></div>
+</div></section>
+<section id="lesson-4" aria-labelledby="lesson-4-h"><div class="page-col">
+<div class="section-label">Lesson 4 of 10</div>
+<h2 id="lesson-4-h">POST, JSON bodies and headers</h2>
+<p>A POST request sends data to the server, usually to create something. The body can be encoded in different ways, and <code>requests</code> has a separate argument for each. Use <code>json=</code> when the API expects JSON: the library serialises your dictionary and sets <code>Content-Type: application/json</code> for you. Use <code>data=</code> with a dictionary for classic HTML form encoding (<code>application/x-www-form-urlencoded</code>). Passing a dictionary to <code>data=</code> when the API wants JSON is one of the most common mistakes, and the server often answers with a confusing 400 or 415.</p>
+<p>Headers customise the request. Common ones are <code>Accept</code> (what format you want), <code>Authorization</code> (credentials), <code>User-Agent</code> (who you are; some APIs ask you to set a descriptive one) and custom ones like <code>X-Request-ID</code>. Pass them as a dictionary. Anything you set yourself wins over the library&#x27;s default, so you can override even <code>Content-Type</code> when you must.</p>
+<p>Different success codes carry different meanings. A create usually answers <code>201 Created</code>, often with a <code>Location</code> header pointing to the new resource and the created object in the body. A delete often answers <code>204 No Content</code>, which has an empty body, so calling <code>resp.json()</code> on it would fail. Always check the status before you decode. The runnable block builds a request description the way <code>requests</code> does, so you can compare what <code>json=</code> and <code>data=</code> actually put on the wire.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">json= versus data= on the wire</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import json
+from urllib.parse import urlencode
+
+def build_request(method, url, params=None, headers=None, json_body=None, data=None):
+    sent = {&quot;User-Agent&quot;: &quot;demo-client/1.0&quot;, &quot;Accept&quot;: &quot;*/*&quot;}
+    sent.update(headers or {})
+    body = None
+    if params:
+        url += (&quot;&amp;&quot; if &quot;?&quot; in url else &quot;?&quot;) + urlencode(params, doseq=True)
+    if json_body is not None:
+        body = json.dumps(json_body)
+        sent.setdefault(&quot;Content-Type&quot;, &quot;application/json&quot;)
+    elif data is not None:
+        body = urlencode(data)
+        sent.setdefault(&quot;Content-Type&quot;, &quot;application/x-www-form-urlencoded&quot;)
+    return method.upper(), url, sent, body
+
+for label, kwargs in [
+    (&quot;json=&quot;, dict(json_body={&quot;title&quot;: &quot;Buy milk&quot;, &quot;done&quot;: False})),
+    (&quot;data=&quot;, dict(data={&quot;title&quot;: &quot;Buy milk&quot;, &quot;done&quot;: False})),
+]:
+    method, url, sent, body = build_request(
+        &quot;post&quot;, &quot;https://api.example.com/todos&quot;, headers={&quot;X-Request-ID&quot;: &quot;abc123&quot;}, **kwargs
+    )
+    print(label, method, url)
+    print(&quot;  Content-Type:&quot;, sent[&quot;Content-Type&quot;])
+    print(&quot;  X-Request-ID:&quot;, sent[&quot;X-Request-ID&quot;])
+    print(&quot;  body:&quot;, body)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>json= POST https://api.example.com/todos
+  Content-Type: application/json
+  X-Request-ID: abc123
+  body: {&quot;title&quot;: &quot;Buy milk&quot;, &quot;done&quot;: false}
+data= POST https://api.example.com/todos
+  Content-Type: application/x-www-form-urlencoded
+  X-Request-ID: abc123
+  body: title=Buy+milk&amp;done=False</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4-5</span><span>A small function that mimics how a client prepares a request: start with default headers, then let the caller&#x27;s headers override them.</span></li><li><span class="ln">7-9</span><span>Query parameters are appended to the URL, using <code>&amp;</code> if a query already exists.</span></li><li><span class="ln">10-12</span><span>With a JSON body the dictionary is serialised and <code>Content-Type</code> defaults to JSON.</span></li><li><span class="ln">13-15</span><span>With form data the dictionary is URL encoded instead, and the content type changes to match.</span></li><li><span class="ln">16</span><span>Return the pieces so we can inspect them.</span></li><li><span class="ln">18-21</span><span>Run the same payload through both paths.</span></li><li><span class="ln">22-27</span><span>Print the method, URL, the content type and the body. Notice that the JSON body has quotes and braces while the form body is <code>key=value</code> pairs.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">POST with json= and data= (real requests)</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import requests
+
+resp = requests.post(
+    &quot;https://api.example.com/items&quot;,
+    json={&quot;name&quot;: &quot;notebook&quot;, &quot;qty&quot;: 3},
+    headers={&quot;X-Request-ID&quot;: &quot;abc123&quot;},
+    timeout=10,
+)
+print(resp.status_code)
+print(resp.headers.get(&quot;Location&quot;))
+print(resp.json())
+
+form = requests.post(
+    &quot;https://api.example.com/form&quot;,
+    data={&quot;username&quot;: &quot;glenn&quot;, &quot;remember&quot;: &quot;1&quot;},
+    timeout=10,
+)
+print(form.status_code)
+
+gone = requests.delete(&quot;https://api.example.com/items/1&quot;, timeout=10)
+if gone.status_code == 204:
+    print(&quot;deleted, no body to decode&quot;)</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-8</span><span><code>json=</code> serialises the dictionary and sets the JSON content type. We add one custom header.</span></li><li><span class="ln">9-11</span><span>A create normally answers 201; the <code>Location</code> header, if present, points at the new resource. Use <code>.get</code> because a header may be absent.</span></li><li><span class="ln">13-18</span><span><code>data=</code> sends classic form fields instead.</span></li><li><span class="ln">20-22</span><span>A delete often returns 204 with an empty body, so check the status instead of calling <code>.json()</code>.</span></li></ol></div>
+<div class="callout callout-warn"><span>⚠️</span><p>Never put secrets such as passwords or tokens in a URL query string. URLs are stored in server logs and browser history. Send credentials in headers or in the request body.</p></div>
+</div></section>
+<section id="lesson-5" aria-labelledby="lesson-5-h"><div class="page-col">
+<div class="section-label">Lesson 5 of 10</div>
+<h2 id="lesson-5-h">Timeouts and error handling</h2>
+<p>Networks fail in several different ways, and <code>requests</code> gives each a different exception, all inheriting from <code>requests.RequestException</code>. A <code>ConnectTimeout</code> or <code>ReadTimeout</code> (both are <code>requests.Timeout</code>) means the server was too slow. A <code>requests.ConnectionError</code> means it could not connect at all: DNS failure, refused connection, no network. A <code>requests.HTTPError</code> is only raised when you call <code>raise_for_status()</code> on a 4xx or 5xx response. And a <code>ValueError</code> (specifically <code>requests.JSONDecodeError</code>) comes from <code>resp.json()</code> when the body is not valid JSON, which happens whenever a proxy or error page answers instead of the API.</p>
+<p>The <code>timeout</code> argument can be a single number, applied to both connecting and reading, or a tuple <code>(connect, read)</code>. Note what the read timeout means: it is the maximum time between bytes arriving, not a limit on the total download. A slow trickle can still run for a long time. For hard limits on total time, wrap the work in your own deadline logic, or use a library with a total timeout option.</p>
+<p>My preferred pattern is a small function that makes one call and translates every failure into a result the rest of the program understands. That way the messy details stay in one place. The runnable block below simulates five scripted outcomes with stand-in exception classes that mirror the real hierarchy, so you can see the decision logic. In the static block after it I show the same structure with the real exceptions, ordered from most specific to most general.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Classifying failures (simulation)</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import json
+
+class RequestException(Exception): pass
+class Timeout(RequestException): pass
+class ConnectionError_(RequestException): pass
+class HTTPError(RequestException): pass
+
+class FakeResponse:
+    def __init__(self, status, body):
+        self.status_code, self.text = status, body
+    def raise_for_status(self):
+        if self.status_code &gt;= 400:
+            raise HTTPError(f&quot;HTTP {self.status_code}&quot;)
+    def json(self):
+        return json.loads(self.text)
+
+def scripted_call(step):
+    if step == &quot;slow&quot;:
+        raise Timeout(&quot;read timed out&quot;)
+    if step == &quot;offline&quot;:
+        raise ConnectionError_(&quot;name resolution failed&quot;)
+    if step == &quot;missing&quot;:
+        return FakeResponse(404, &#x27;{&quot;message&quot;: &quot;no such user&quot;}&#x27;)
+    if step == &quot;html&quot;:
+        return FakeResponse(200, &quot;&lt;html&gt;Maintenance&lt;/html&gt;&quot;)
+    return FakeResponse(200, &#x27;{&quot;name&quot;: &quot;Ada&quot;}&#x27;)
+
+def fetch(step):
+    try:
+        resp = scripted_call(step)
+        resp.raise_for_status()
+        return {&quot;ok&quot;: True, &quot;data&quot;: resp.json()}
+    except Timeout:
+        return {&quot;ok&quot;: False, &quot;why&quot;: &quot;timeout, try again later&quot;}
+    except ConnectionError_:
+        return {&quot;ok&quot;: False, &quot;why&quot;: &quot;cannot reach the server&quot;}
+    except HTTPError as err:
+        return {&quot;ok&quot;: False, &quot;why&quot;: f&quot;server said {err}&quot;}
+    except ValueError:
+        return {&quot;ok&quot;: False, &quot;why&quot;: &quot;reply was not JSON&quot;}
+
+for step in [&quot;fine&quot;, &quot;slow&quot;, &quot;offline&quot;, &quot;missing&quot;, &quot;html&quot;]:
+    print(f&quot;{step:8}&quot;, fetch(step))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>fine     {&#x27;ok&#x27;: True, &#x27;data&#x27;: {&#x27;name&#x27;: &#x27;Ada&#x27;}}
+slow     {&#x27;ok&#x27;: False, &#x27;why&#x27;: &#x27;timeout, try again later&#x27;}
+offline  {&#x27;ok&#x27;: False, &#x27;why&#x27;: &#x27;cannot reach the server&#x27;}
+missing  {&#x27;ok&#x27;: False, &#x27;why&#x27;: &#x27;server said HTTP 404&#x27;}
+html     {&#x27;ok&#x27;: False, &#x27;why&#x27;: &#x27;reply was not JSON&#x27;}</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-6</span><span>Stand-in exceptions with the same family tree as the real ones: everything inherits from one base class.</span></li><li><span class="ln">8-15</span><span>A minimal fake response that raises on error codes and decodes JSON on request.</span></li><li><span class="ln">17-26</span><span>A scripted fake of the network: each keyword triggers one failure mode, including an HTML page returned with a 200 status.</span></li><li><span class="ln">28-41</span><span>The function to study. Make the call, check the status, decode, and translate each exception into a plain result dictionary. Order matters: catch specific exceptions before general ones.</span></li><li><span class="ln">43-44</span><span>Run all five scenarios. The HTML page raises <code>ValueError</code> from <code>json.loads</code>, which the last handler catches.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Timeouts and exceptions (real requests)</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import requests
+
+def fetch_json(url):
+    try:
+        resp = requests.get(url, timeout=(3.05, 10))
+        resp.raise_for_status()
+        return resp.json()
+    except requests.Timeout:
+        print(&quot;too slow, try again later&quot;)
+    except requests.ConnectionError:
+        print(&quot;could not connect&quot;)
+    except requests.HTTPError as err:
+        print(&quot;bad status:&quot;, err.response.status_code)
+    except requests.JSONDecodeError:
+        print(&quot;body was not valid JSON&quot;)
+    except requests.RequestException as err:
+        print(&quot;something else went wrong:&quot;, err)
+    return None
+
+print(fetch_json(&quot;https://api.example.com/users/octocat&quot;))</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">5</span><span>A tuple timeout: up to 3.05 seconds to connect and 10 seconds waiting for data between bytes.</span></li><li><span class="ln">6-7</span><span>Check for HTTP errors, then decode the body.</span></li><li><span class="ln">8-17</span><span>Catch the specific exceptions first and the general <code>RequestException</code> last. <code>requests.JSONDecodeError</code> covers an invalid body.</span></li><li><span class="ln">18</span><span>Return <code>None</code> when anything failed, so the caller can test for it.</span></li><li><span class="ln">20</span><span>Call the function with a URL; on success it prints the decoded dictionary.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>Wrap every network call in a function like this and return something simple. The rest of your program then deals in data and clear errors, not in library exceptions.</p></div>
+</div></section>
+<div class="ad-slot page-col"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+<section id="lesson-6" aria-labelledby="lesson-6-h"><div class="page-col">
+<div class="section-label">Lesson 6 of 10</div>
+<h2 id="lesson-6-h">Sessions: reuse connections and share defaults</h2>
+<p>Calling <code>requests.get</code> repeatedly opens a fresh connection each time, with a new TCP handshake and TLS negotiation on every call. A <code>requests.Session</code> keeps connections alive and reuses them, which makes many calls to the same host noticeably faster. It also remembers state: headers you set on the session go out with every request, cookies the server sets are sent back automatically, and you can set one <code>auth</code> value for all calls.</p>
+<p>Use a session as a context manager so connections are closed properly, <code>with requests.Session() as s:</code>. Per-request arguments are merged with the session&#x27;s defaults, and the per-request value wins. One important gotcha: a <code>Session</code> has no default timeout, and there is no setting to give it one. A common fix is to subclass it and apply a default in <code>request</code>, as in the static example below.</p>
+<p>To see why this design is handy, the runnable block builds a miniature <code>FakeSession</code> that merges default headers with per-call headers, stores cookies from a response and counts how many connections it needed. Real <code>requests</code> is far more capable, but the mental model is the same: a session is a bundle of defaults plus a connection pool.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">A miniature session</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class FakeSession:
+    def __init__(self):
+        self.headers = {&quot;User-Agent&quot;: &quot;demo/1.0&quot;}
+        self.cookies = {}
+        self.open_hosts = set()
+        self.connections_opened = 0
+        self.log = []
+
+    def request(self, method, url, headers=None):
+        host = url.split(&quot;/&quot;)[2]
+        if host not in self.open_hosts:
+            self.open_hosts.add(host)
+            self.connections_opened += 1
+        sent = {**self.headers, **(headers or {})}
+        if self.cookies:
+            sent[&quot;Cookie&quot;] = &quot;; &quot;.join(f&quot;{k}={v}&quot; for k, v in sorted(self.cookies.items()))
+        self.log.append((method, url, sent))
+        if url.endswith(&quot;/login&quot;):
+            self.cookies[&quot;session_id&quot;] = &quot;s-42&quot;
+        return sent
+
+s = FakeSession()
+s.headers[&quot;Accept&quot;] = &quot;application/json&quot;
+s.request(&quot;GET&quot;, &quot;https://api.example.com/login&quot;)
+s.request(&quot;GET&quot;, &quot;https://api.example.com/profile&quot;, headers={&quot;Accept&quot;: &quot;text/plain&quot;})
+s.request(&quot;GET&quot;, &quot;https://api.example.com/orders&quot;)
+
+for method, url, sent in s.log:
+    print(method, url.split(&quot;example.com&quot;)[1], &quot;|&quot;, sent.get(&quot;Accept&quot;), &quot;|&quot;, sent.get(&quot;Cookie&quot;))
+print(&quot;connections opened:&quot;, s.connections_opened)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>GET /login | application/json | None
+GET /profile | text/plain | session_id=s-42
+GET /orders | application/json | session_id=s-42
+connections opened: 1</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-7</span><span>The session holds default headers, a cookie jar, a set of hosts with an open connection, a counter and a log.</span></li><li><span class="ln">10-14</span><span>Work out the host from the URL. Only the first request to a host needs a new connection; later ones reuse it.</span></li><li><span class="ln">15</span><span>Merge session headers with per-call headers; the second dictionary wins on a clash.</span></li><li><span class="ln">16-18</span><span>If cookies exist, build a <code>Cookie</code> header from them, sorted so the output is stable. Then record the request.</span></li><li><span class="ln">19-20</span><span>The login response sets a cookie, like a real server would.</span></li><li><span class="ln">23-27</span><span>Create the session, set a default header, then make three calls. The second overrides <code>Accept</code>.</span></li><li><span class="ln">29-31</span><span>Print what each call sent and how many connections were needed. The cookie appears only after login, and one connection serves all three requests.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">A real Session with a default timeout</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import requests
+
+class TimeoutSession(requests.Session):
+    def __init__(self, timeout=10):
+        super().__init__()
+        self.default_timeout = timeout
+
+    def request(self, method, url, **kwargs):
+        kwargs.setdefault(&quot;timeout&quot;, self.default_timeout)
+        return super().request(method, url, **kwargs)
+
+with TimeoutSession(timeout=5) as session:
+    session.headers.update({&quot;Accept&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;poetic-bytes-demo/1.0&quot;})
+    first = session.get(&quot;https://api.example.com/users/octocat&quot;)
+    second = session.get(&quot;https://api.example.com/search&quot;, params={&quot;q&quot;: &quot;python&quot;})
+    print(first.status_code, second.status_code)
+    print(session.cookies.get_dict())</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-6</span><span>Subclass <code>Session</code> and remember a default timeout.</span></li><li><span class="ln">8-10</span><span>Every call funnels through <code>request</code>. <code>setdefault</code> adds the timeout only when the caller did not pass one.</span></li><li><span class="ln">12</span><span>Use the session as a context manager so its connection pool closes cleanly.</span></li><li><span class="ln">13</span><span>Headers set here are sent with every request made through the session.</span></li><li><span class="ln">14-16</span><span>Two calls reuse the same connection; per-call <code>params</code> are merged in.</span></li><li><span class="ln">17</span><span>Cookies set by the server are stored on the session; <code>get_dict()</code> shows them.</span></li></ol></div>
+</div></section>
+<section id="lesson-7" aria-labelledby="lesson-7-h"><div class="page-col">
+<div class="section-label">Lesson 7 of 10</div>
+<h2 id="lesson-7-h">Authentication: basic, bearer and API keys</h2>
+<p>Most real APIs need to know who you are. The three schemes you will meet most often are all simple once you see what goes over the wire. <strong>Basic auth</strong> joins <code>username:password</code>, encodes it with base64 and sends <code>Authorization: Basic &lt;encoded&gt;</code>. <strong>Bearer tokens</strong> send <code>Authorization: Bearer &lt;token&gt;</code>, and are used by OAuth based APIs and most modern services. <strong>API keys</strong> are sent in a header such as <code>X-API-Key</code>, or occasionally as a query parameter. Read the provider&#x27;s documentation to see which one they use and which header name.</p>
+<p>In <code>requests</code>, <code>auth=(user, password)</code> handles basic auth for you, and for the others you set the header yourself. Never hard code a secret in your source file. Read it from an environment variable, and keep local development values in a file that is excluded from version control. If a token ever appears in a repository, treat it as stolen and rotate it. Also remember that basic auth is only safe over HTTPS, because base64 is an encoding, not encryption.</p>
+<p>The block below shows that base64 point in action, so you never confuse encoding with security. It encodes and decodes a basic auth header, and builds a bearer header from a token read from a fake environment dictionary. Notice how little is going on: authentication is just one more header.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">What auth headers really look like</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import base64
+
+def basic_header(user, password):
+    raw = f&quot;{user}:{password}&quot;.encode(&quot;utf-8&quot;)
+    return &quot;Basic &quot; + base64.b64encode(raw).decode(&quot;ascii&quot;)
+
+def bearer_header(token):
+    return f&quot;Bearer {token}&quot;
+
+fake_env = {&quot;API_TOKEN&quot;: &quot;tok_live_example123&quot;}
+
+h1 = basic_header(&quot;glenn&quot;, &quot;s3cret&quot;)
+print(h1)
+
+encoded = h1.split(&quot; &quot;, 1)[1]
+print(&quot;anyone can decode it:&quot;, base64.b64decode(encoded).decode())
+
+headers = {&quot;Authorization&quot;: bearer_header(fake_env[&quot;API_TOKEN&quot;])}
+print(headers)
+
+masked = headers[&quot;Authorization&quot;][:12] + &quot;...&quot;
+print(&quot;safe to log:&quot;, masked)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>Basic Z2xlbm46czNjcmV0
+anyone can decode it: glenn:s3cret
+{&#x27;Authorization&#x27;: &#x27;Bearer tok_live_example123&#x27;}
+safe to log: Bearer tok_l...</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-5</span><span>Basic auth: join user and password with a colon, base64 encode the bytes, and prefix the word <code>Basic</code>.</span></li><li><span class="ln">7-8</span><span>Bearer auth is just the word <code>Bearer</code> and the token.</span></li><li><span class="ln">10</span><span>A dictionary standing in for <code>os.environ</code>; real code reads the token from the environment.</span></li><li><span class="ln">12-13</span><span>Build and print a basic header.</span></li><li><span class="ln">15-16</span><span>Decode it back to prove that base64 hides nothing. This is why basic auth needs HTTPS.</span></li><li><span class="ln">18-19</span><span>Build the bearer header as a dictionary, ready to pass as <code>headers=</code>.</span></li><li><span class="ln">21-22</span><span>When logging, mask all but the first few characters so secrets never reach log files.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Auth with real requests</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import os
+import requests
+
+token = os.environ[&quot;API_TOKEN&quot;]
+
+# bearer token in a header
+resp = requests.get(
+    &quot;https://api.example.com/private&quot;,
+    headers={&quot;Authorization&quot;: f&quot;Bearer {token}&quot;},
+    timeout=10,
+)
+print(resp.status_code)
+
+# basic auth: requests builds the header for you
+resp = requests.get(
+    &quot;https://api.example.com/private&quot;,
+    auth=(&quot;glenn&quot;, os.environ[&quot;API_PASSWORD&quot;]),
+    timeout=10,
+)
+
+# API key in a custom header, set once on a session
+with requests.Session() as session:
+    session.headers[&quot;X-API-Key&quot;] = os.environ[&quot;API_KEY&quot;]
+    print(session.get(&quot;https://api.example.com/private&quot;, timeout=10).status_code)</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4</span><span>Read the secret from an environment variable; a <code>KeyError</code> here is a good early warning that setup is incomplete.</span></li><li><span class="ln">6-12</span><span>Bearer token: build the <code>Authorization</code> header yourself.</span></li><li><span class="ln">14-19</span><span>Basic auth: pass a <code>(user, password)</code> tuple and the library encodes it.</span></li><li><span class="ln">21-24</span><span>An API key in a custom header, attached once to a session so every call includes it.</span></li></ol></div>
+<div class="callout callout-warn"><span>⚠️</span><p>A 401 means the server does not know who you are (missing or bad credentials). A 403 means it knows you but you are not allowed. Telling them apart saves a lot of debugging.</p></div>
+</div></section>
+<section id="lesson-8" aria-labelledby="lesson-8-h"><div class="page-col">
+<div class="section-label">Lesson 8 of 10</div>
+<h2 id="lesson-8-h">Retries and exponential backoff</h2>
+<p>Some failures are temporary: a 503 while a server restarts, a 429 because you went over a rate limit, a connection reset. Retrying is the right answer for those, but only if you do it politely. Hammering a struggling server in a tight loop makes things worse. The standard approach is <strong>exponential backoff</strong>: wait one second, then two, then four, with a cap. Adding a little random <strong>jitter</strong> stops thousands of clients from retrying at the very same instant.</p>
+<p>Equally important is knowing what not to retry. A 400, 401, 403 or 404 will fail the same way every time, so retrying only wastes effort. Be careful with non-idempotent methods too. Retrying a POST that creates an order might create two orders if the first request actually succeeded but the response was lost. Retry GET, HEAD, PUT and DELETE freely; retry POST only when the API supports an idempotency key. If a response includes a <code>Retry-After</code> header, obey it: the server is telling you exactly how long to wait.</p>
+<p>The runnable block implements the whole policy in about twenty lines, with an injected <code>sleep</code> function so it records the waits instead of really sleeping. The random generator is seeded so the output is the same each run. In real projects you rarely write this yourself: <code>urllib3</code>, which powers <code>requests</code>, ships a <code>Retry</code> class that you attach to a session through an adapter, as in the static example.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Backoff with jitter and Retry-After</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import random
+
+class FakeResponse:
+    def __init__(self, status, headers=None):
+        self.status_code = status
+        self.headers = headers or {}
+
+RETRYABLE = {429, 500, 502, 503, 504}
+
+def get_with_retries(call, max_attempts=5, base=0.5, cap=8.0, sleep=None, rng=None):
+    waits = []
+    for attempt in range(1, max_attempts + 1):
+        resp = call()
+        if resp.status_code not in RETRYABLE:
+            return resp, waits
+        if attempt == max_attempts:
+            break
+        if &quot;Retry-After&quot; in resp.headers:
+            delay = float(resp.headers[&quot;Retry-After&quot;])
+        else:
+            delay = rng.uniform(0, min(cap, base * 2 ** attempt))
+        waits.append(round(delay, 2))
+        sleep(delay)
+    return resp, waits
+
+script = iter([
+    FakeResponse(503),
+    FakeResponse(429, {&quot;Retry-After&quot;: &quot;3&quot;}),
+    FakeResponse(502),
+    FakeResponse(200),
+])
+slept = []
+resp, waits = get_with_retries(lambda: next(script), sleep=slept.append, rng=random.Random(7))
+print(&quot;final status:&quot;, resp.status_code)
+print(&quot;waits:&quot;, waits)
+print(&quot;total waited:&quot;, round(sum(slept), 2))
+
+resp, waits = get_with_retries(lambda: FakeResponse(404), sleep=slept.append, rng=random.Random(7))
+print(&quot;404 retried?&quot;, bool(waits))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>final status: 200
+waits: [0.32, 3.0, 0.6]
+total waited: 3.93
+404 retried? False</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-6</span><span>A tiny fake response with a status and headers.</span></li><li><span class="ln">8</span><span>Only these statuses are worth retrying: rate limiting and server side failures.</span></li><li><span class="ln">10-12</span><span>The retry helper takes the call to make, limits, and injected <code>sleep</code> and random generator so it is easy to test.</span></li><li><span class="ln">13-16</span><span>Make the call. If the status is not retryable, return immediately, even for errors like 404.</span></li><li><span class="ln">17-18</span><span>Stop after the last attempt instead of sleeping for nothing.</span></li><li><span class="ln">19-23</span><span>Prefer the server&#x27;s <code>Retry-After</code> value. Otherwise use full jitter: a random delay between zero and an exponentially growing ceiling that is capped.</span></li><li><span class="ln">24-26</span><span>Record the delay, then wait. Here <code>sleep</code> just appends to a list.</span></li><li><span class="ln">28-33</span><span>A scripted sequence of responses: 503, 429 with a three second hint, 502, then success.</span></li><li><span class="ln">34-39</span><span>Run it and print the final status, the delays chosen and their total. The seeded generator makes them repeatable.</span></li><li><span class="ln">41-42</span><span>A 404 is returned at once, with no waiting.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Retry adapter for a real Session</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+retry = Retry(
+    total=4,
+    backoff_factor=0.5,
+    status_forcelist=[429, 500, 502, 503, 504],
+    allowed_methods=[&quot;GET&quot;, &quot;HEAD&quot;, &quot;OPTIONS&quot;],
+    respect_retry_after_header=True,
+)
+adapter = HTTPAdapter(max_retries=retry)
+
+session = requests.Session()
+for prefix in (&quot;https://&quot;, &quot;http://&quot;):
+    session.mount(prefix, adapter)
+
+resp = session.get(&quot;https://api.example.com/flaky&quot;, timeout=10)
+print(resp.status_code)</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">5-11</span><span>Describe the policy: up to four retries, a growing delay controlled by <code>backoff_factor</code>, retry only on these statuses, only for safe methods, and honour <code>Retry-After</code>.</span></li><li><span class="ln">12</span><span>Wrap the policy in an adapter, the object that actually sends requests for a session.</span></li><li><span class="ln">14-16</span><span>Mount the adapter for both URL prefixes so every request through the session follows the policy.</span></li><li><span class="ln">18-19</span><span>Calls now retry automatically. If all attempts fail on a status in the list, <code>requests</code> raises <code>RetryError</code>, so catch <code>requests.RequestException</code> as before.</span></li></ol></div>
+</div></section>
+<section id="lesson-9" aria-labelledby="lesson-9-h"><div class="page-col">
+<div class="section-label">Lesson 9 of 10</div>
+<h2 id="lesson-9-h">Pagination: getting every result</h2>
+<p>APIs rarely return everything at once. A list of ten thousand items is split into pages, and you must keep asking until you have them all. There are three common styles. <strong>Page number</strong> pagination uses <code>?page=2&amp;per_page=50</code>. <strong>Offset and limit</strong> uses <code>?offset=100&amp;limit=50</code>. <strong>Cursor</strong> pagination returns an opaque token like <code>next_cursor</code> that you pass back, which stays correct even when data changes while you read. Some APIs also send a <code>Link</code> header with a <code>rel=&quot;next&quot;</code> URL, and <code>requests</code> parses it into <code>resp.links</code>.</p>
+<p>The Python tool that fits all of these is a <strong>generator</strong>. A function that <code>yield</code>s each item hides the paging loop from the caller, who simply writes <code>for item in all_items(): ...</code>. Because generators are lazy, the next page is fetched only when needed, so you can stop early without downloading everything. Always keep a safety valve such as a maximum page count, so a buggy server that never stops returning a next link cannot trap you in an endless loop.</p>
+<p>I wrote two runnable examples. The first pages through a fake API using a page number and stops when a page comes back short. The second follows <code>Link</code> headers, parsing them with a regular expression. Both use a fake <code>fetch</code> function in place of the network, so you can see the generator logic on its own.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Paging with a generator</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import re
+
+ITEMS = [f&quot;item-{n}&quot; for n in range(1, 8)]
+
+def fake_fetch_page(page, per_page):
+    start = (page - 1) * per_page
+    return {&quot;items&quot;: ITEMS[start:start + per_page], &quot;page&quot;: page}
+
+def all_items(per_page=3, max_pages=50):
+    for page in range(1, max_pages + 1):
+        data = fake_fetch_page(page, per_page)
+        yield from data[&quot;items&quot;]
+        if len(data[&quot;items&quot;]) &lt; per_page:
+            return
+
+print(list(all_items()))
+
+# Link header style
+def fake_fetch_link(url):
+    page = int(url.rsplit(&quot;=&quot;, 1)[1])
+    body = ITEMS[(page - 1) * 3: page * 3]
+    link = &quot;&quot;
+    if page * 3 &lt; len(ITEMS):
+        link = f&#x27;&lt;https://api.example.com/items?page={page + 1}&gt;; rel=&quot;next&quot;&#x27;
+    return body, link
+
+def parse_next(link_header):
+    match = re.search(r&#x27;&lt;([^&gt;]+)&gt;;\s*rel=&quot;next&quot;&#x27;, link_header)
+    return match.group(1) if match else None
+
+def follow_links(first_url):
+    url = first_url
+    while url:
+        body, link = fake_fetch_link(url)
+        yield from body
+        url = parse_next(link)
+
+print(list(follow_links(&quot;https://api.example.com/items?page=1&quot;)))
+first_two = []
+for item in follow_links(&quot;https://api.example.com/items?page=1&quot;):
+    first_two.append(item)
+    if len(first_two) == 2:
+        break
+print(first_two)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>[&#x27;item-1&#x27;, &#x27;item-2&#x27;, &#x27;item-3&#x27;, &#x27;item-4&#x27;, &#x27;item-5&#x27;, &#x27;item-6&#x27;, &#x27;item-7&#x27;]
+[&#x27;item-1&#x27;, &#x27;item-2&#x27;, &#x27;item-3&#x27;, &#x27;item-4&#x27;, &#x27;item-5&#x27;, &#x27;item-6&#x27;, &#x27;item-7&#x27;]
+[&#x27;item-1&#x27;, &#x27;item-2&#x27;]</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3</span><span>Seven fake records. With three per page we get pages of 3, 3 and 1.</span></li><li><span class="ln">5-7</span><span>A fake API call that slices the list by page number.</span></li><li><span class="ln">9-14</span><span>The generator asks for page 1, 2, 3... and <code>yield from</code> hands each item to the caller. A short page means we reached the end. <code>max_pages</code> is the safety valve.</span></li><li><span class="ln">16</span><span>Collect every item into a list to show the loop hid the paging.</span></li><li><span class="ln">19-25</span><span>A second fake API that returns a body plus a <code>Link</code> header pointing at the next page, and no link on the last one.</span></li><li><span class="ln">27-29</span><span>Extract the <code>rel=&quot;next&quot;</code> URL from a header with a regular expression, or return <code>None</code>.</span></li><li><span class="ln">31-36</span><span>Follow links until none remain, yielding items as we go.</span></li><li><span class="ln">38-44</span><span>Because generators are lazy, breaking out of the loop after two items stops further page fetches.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Pagination with real requests</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import requests
+
+def iter_items(session, url, params=None, max_pages=100):
+    pages = 0
+    while url and pages &lt; max_pages:
+        resp = session.get(url, params=params, timeout=10)
+        resp.raise_for_status()
+        yield from resp.json()[&quot;items&quot;]
+        url = resp.links.get(&quot;next&quot;, {}).get(&quot;url&quot;)
+        params = None          # the next url already contains the query
+        pages += 1
+
+with requests.Session() as session:
+    names = [item[&quot;name&quot;] for item in iter_items(session, &quot;https://api.example.com/items&quot;, {&quot;per_page&quot;: 50})]
+    print(len(names), &quot;items&quot;)</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-4</span><span>A generator that takes a session, a start URL and optional first-page params, and counts pages as a safety valve.</span></li><li><span class="ln">5-8</span><span>Fetch a page, fail loudly on errors, and yield each item.</span></li><li><span class="ln">9</span><span><code>resp.links</code> is a dictionary parsed from the <code>Link</code> header; take the <code>next</code> URL, or <code>None</code> when absent.</span></li><li><span class="ln">10</span><span>Clear <code>params</code> after the first request, because the next URL already includes its own query string.</span></li><li><span class="ln">13-15</span><span>Consume the generator with a list comprehension and report how many items arrived.</span></li></ol></div>
+</div></section>
+<section id="lesson-10" aria-labelledby="lesson-10-h"><div class="page-col">
+<div class="section-label">Lesson 10 of 10</div>
+<h2 id="lesson-10-h">Testing your client and putting it together</h2>
+<p>A good API client is a small class that owns the base URL, the session, the timeout and the error translation, and exposes methods named after what your program wants, such as <code>get_user</code> or <code>create_todo</code>. The rest of your code never builds URLs or inspects status codes. This keeps the dirty details in one file and makes the code far easier to test.</p>
+<p>There are two practical ways to test it. The first is mocking, as we have done in this lesson: replace the session with a fake that returns prepared responses, then assert on the result and on the calls made. This is fast and needs nothing installed. The second is to start a real server on your own machine, on a random free port, and point the client at it. Python&#x27;s <code>http.server</code> plus a thread is enough, and it checks that the real <code>requests</code> code really works over a real socket, including headers and JSON bodies. I recommend both: mocks for the logic, one or two local server tests for the wiring.</p>
+<p>The runnable block builds an <code>ApiClient</code> that takes a session as an argument (dependency injection), and tests it with a fake session. The static block shows a self contained local server test using only the standard library and <code>requests</code>, which you can run on your own computer. A third option is the third party <code>responses</code> or <code>requests-mock</code> packages, which patch <code>requests</code> for you with a friendlier interface; they are worth knowing once your test suite grows.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">A client you can test without a network</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import json
+
+class ApiError(Exception):
+    pass
+
+class FakeResponse:
+    def __init__(self, status, payload):
+        self.status_code = status
+        self._payload = payload
+    def json(self):
+        return self._payload
+
+class FakeSession:
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.calls = []
+    def request(self, method, url, **kwargs):
+        self.calls.append((method, url, kwargs))
+        return self.responses.pop(0)
+
+class ApiClient:
+    def __init__(self, base_url, session, timeout=10):
+        self.base_url = base_url.rstrip(&quot;/&quot;)
+        self.session = session
+        self.timeout = timeout
+
+    def _call(self, method, path, **kwargs):
+        resp = self.session.request(method, self.base_url + path, timeout=self.timeout, **kwargs)
+        if resp.status_code &gt;= 400:
+            raise ApiError(f&quot;{method} {path} failed with {resp.status_code}&quot;)
+        return resp.json()
+
+    def get_todo(self, todo_id):
+        return self._call(&quot;GET&quot;, f&quot;/todos/{todo_id}&quot;)
+
+    def create_todo(self, title):
+        return self._call(&quot;POST&quot;, &quot;/todos&quot;, json={&quot;title&quot;: title})
+
+session = FakeSession([
+    FakeResponse(200, {&quot;id&quot;: 1, &quot;title&quot;: &quot;Write lesson&quot;}),
+    FakeResponse(201, {&quot;id&quot;: 2, &quot;title&quot;: &quot;Test client&quot;}),
+    FakeResponse(404, {&quot;message&quot;: &quot;not found&quot;}),
+])
+client = ApiClient(&quot;https://api.example.com/&quot;, session)
+
+print(client.get_todo(1))
+print(client.create_todo(&quot;Test client&quot;))
+try:
+    client.get_todo(99)
+except ApiError as err:
+    print(&quot;ApiError:&quot;, err)
+
+for method, url, kwargs in session.calls:
+    print(method, url, sorted(kwargs))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>{&#x27;id&#x27;: 1, &#x27;title&#x27;: &#x27;Write lesson&#x27;}
+{&#x27;id&#x27;: 2, &#x27;title&#x27;: &#x27;Test client&#x27;}
+ApiError: GET /todos/99 failed with 404
+GET https://api.example.com/todos/1 [&#x27;timeout&#x27;]
+POST https://api.example.com/todos [&#x27;json&#x27;, &#x27;timeout&#x27;]
+GET https://api.example.com/todos/99 [&#x27;timeout&#x27;]</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-4</span><span>One error type for the whole client, so callers need only one <code>except</code>.</span></li><li><span class="ln">6-11</span><span>A fake response with a status and a payload.</span></li><li><span class="ln">13-19</span><span>A fake session that hands out prepared responses in order and records every call.</span></li><li><span class="ln">21-35</span><span>The client: it stores the base URL and timeout, and a single <code>_call</code> method adds the timeout, checks the status and decodes JSON.</span></li><li><span class="ln">37-41</span><span>Public methods read like the domain: get a todo, create a todo.</span></li><li><span class="ln">43-48</span><span>Script three responses (success, created, not found) and build the client with the fake session.</span></li><li><span class="ln">50-56</span><span>Exercise the client; the third call should raise <code>ApiError</code>.</span></li><li><span class="ln">58-59</span><span>Inspect the recorded calls to confirm every request carried a timeout, and that the POST carried a JSON body.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Test against a real local server</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import requests
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, status, payload):
+        body = json.dumps(payload).encode()
+        self.send_response(status)
+        self.send_header(&quot;Content-Type&quot;, &quot;application/json&quot;)
+        self.send_header(&quot;Content-Length&quot;, str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path == &quot;/todos/1&quot;:
+            self._send(200, {&quot;id&quot;: 1, &quot;title&quot;: &quot;Write lesson&quot;})
+        else:
+            self._send(404, {&quot;message&quot;: &quot;not found&quot;})
+
+    def do_POST(self):
+        length = int(self.headers.get(&quot;Content-Length&quot;, 0))
+        data = json.loads(self.rfile.read(length))
+        self._send(201, {&quot;id&quot;: 2, **data})
+
+    def log_message(self, *args):
+        pass  # keep test output quiet
+
+server = ThreadingHTTPServer((&quot;127.0.0.1&quot;, 0), Handler)
+base = f&quot;http://127.0.0.1:{server.server_port}&quot;
+threading.Thread(target=server.serve_forever, daemon=True).start()
+
+try:
+    print(requests.get(f&quot;{base}/todos/1&quot;, timeout=5).json())
+    created = requests.post(f&quot;{base}/todos&quot;, json={&quot;title&quot;: &quot;Test client&quot;}, timeout=5)
+    print(created.status_code, created.json())
+    print(requests.get(f&quot;{base}/todos/99&quot;, timeout=5).status_code)
+finally:
+    server.shutdown()</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-5</span><span>Standard library pieces for a tiny server plus <code>requests</code> as the client under test.</span></li><li><span class="ln">7-14</span><span>A handler base: a helper that sends a JSON response with the correct headers and length.</span></li><li><span class="ln">16-20</span><span>GET returns a todo for one known path and a 404 for everything else.</span></li><li><span class="ln">22-25</span><span>POST reads exactly <code>Content-Length</code> bytes of the request body, decodes the JSON and echoes it back with an id and a 201 status.</span></li><li><span class="ln">27-28</span><span>Silence the default per-request logging.</span></li><li><span class="ln">30-32</span><span>Port 0 asks the operating system for any free port. Start the server in a background daemon thread.</span></li><li><span class="ln">34-40</span><span>Call it with real <code>requests</code> code, then shut the server down in <code>finally</code> so the thread ends.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>Mock to test your logic quickly, and use a local server for one or two tests that prove the real library, real headers and real JSON all fit together.</p></div>
+</div></section>
+
+<section id="mistakes"><div class="page-col"><div class="section-label">Avoid these</div>
+<h2>Common mistakes</h2><div class="card-grid"><div class="card mistake"><h4>❌ Forgetting the timeout</h4><p><code>requests</code> waits forever by default, so one unresponsive server can freeze your whole program. Pass <code>timeout=</code> on every call, or use a session subclass that applies a default.</p></div><div class="card mistake"><h4>❌ Assuming a 404 or 500 raises an exception</h4><p>A response with an error status is still a successful network call. Either test <code>resp.ok</code> and the status code yourself or call <code>resp.raise_for_status()</code> right after the request.</p></div><div class="card mistake"><h4>❌ Using data= when the API expects JSON</h4><p><code>data=</code> sends form encoding. If the API documentation shows a JSON body, use <code>json=</code> so the content type and the encoding both match.</p></div><div class="card mistake"><h4>❌ Retrying everything</h4><p>Retrying a 400, 401 or 404 never helps, and retrying a non-idempotent POST can create duplicates. Retry temporary failures (429 and 5xx) on safe methods, with backoff.</p></div><div class="card mistake"><h4>❌ Hard coding secrets</h4><p>A token pasted into source code ends up in version control. Read secrets from environment variables, mask them in logs, and rotate any that leak.</p></div></div></div></section>
+
+<section id="quiz"><div class="page-col"><div class="section-label">Check yourself</div>
+<h2>Quick quiz</h2><p>Tap an answer. I explain every one, right or wrong.</p>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q1.</strong> What does <code>resp.raise_for_status()</code> do?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Retries the request</button><button class="quiz-opt" type="button" data-i="1">Raises an exception for 4xx and 5xx status codes</button><button class="quiz-opt" type="button" data-i="2">Decodes the JSON body</button><button class="quiz-opt" type="button" data-i="3">Closes the connection</button></div><div class="quiz-why" hidden>It does nothing for successful responses and raises <code>requests.HTTPError</code> for client and server errors.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q2.</strong> You want the API to receive a JSON body. Which argument should you use?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">data=</button><button class="quiz-opt" type="button" data-i="1">params=</button><button class="quiz-opt" type="button" data-i="2">json=</button><button class="quiz-opt" type="button" data-i="3">files=</button></div><div class="quiz-why" hidden><code>json=</code> serialises your object and sets <code>Content-Type: application/json</code>; <code>data=</code> would form encode it.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q3.</strong> What does <code>timeout=(3, 10)</code> mean?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">3 retries over 10 seconds</button><button class="quiz-opt" type="button" data-i="1">10 seconds to connect and 3 to read</button><button class="quiz-opt" type="button" data-i="2">3 seconds to connect and 10 seconds between bytes when reading</button><button class="quiz-opt" type="button" data-i="3">A total limit of 13 seconds</button></div><div class="quiz-why" hidden>The tuple is (connect timeout, read timeout). The read timeout limits the gap between received bytes, not the whole download.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q4.</strong> Why use a <code>Session</code> for many calls to one host?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">It makes calls asynchronous</button><button class="quiz-opt" type="button" data-i="1">It reuses connections and shares headers, cookies and auth</button><button class="quiz-opt" type="button" data-i="2">It disables TLS checks</button><button class="quiz-opt" type="button" data-i="3">It adds a default timeout automatically</button></div><div class="quiz-why" hidden>A session keeps a connection pool and merges its default headers, cookies and auth into every request. It does not add a default timeout.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q5.</strong> Which status should you normally retry with backoff?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">400 Bad Request</button><button class="quiz-opt" type="button" data-i="1">404 Not Found</button><button class="quiz-opt" type="button" data-i="2">503 Service Unavailable</button><button class="quiz-opt" type="button" data-i="3">401 Unauthorized</button></div><div class="quiz-why" hidden>503 and 429 are typically temporary. 400, 401 and 404 will fail the same way on every attempt.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q6.</strong> Why is base64 in basic auth not a security feature?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">It is too slow</button><button class="quiz-opt" type="button" data-i="1">It is only an encoding that anyone can reverse, so HTTPS is required</button><button class="quiz-opt" type="button" data-i="2">It only works for ASCII</button><button class="quiz-opt" type="button" data-i="3">It expires quickly</button></div><div class="quiz-why" hidden>Base64 can be decoded by anyone who sees it. Basic auth is only acceptable over an encrypted HTTPS connection.</div></div>
+<div class="quiz-score" id="quizScore" hidden></div></div></section>
+
+<section id="faq"><div class="page-col"><div class="section-label">FAQ</div>
+<h2>Frequently asked questions</h2><div class="faq-list"><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Is requests part of the Python standard library?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>No. It is a third-party package that you install with pip. The standard library has <code>urllib.request</code> and <code>http.client</code>, which work but are more verbose. Many projects also use <code>httpx</code>, which has a very similar API and adds async support.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Does requests support async code?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Not directly: calls block the thread. For concurrent requests in async programs use <code>httpx</code> or <code>aiohttp</code>, or run <code>requests</code> in a thread pool. The ideas in this lesson (timeouts, retries, pagination, testing) apply to them as well.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>How do I send files or download large files?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Use <code>files={&quot;file&quot;: open(path, &quot;rb&quot;)}</code> to upload multipart data. To download without loading everything into memory, pass <code>stream=True</code> and read the body in pieces with <code>resp.iter_content(chunk_size=8192)</code>, ideally inside a <code>with</code> block so the connection is released.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Why does resp.json() raise an error?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>The body was not valid JSON. Common causes are an HTML error or login page, an empty body (for example after a 204), or a server returning plain text. Check the status code and <code>resp.headers.get(&quot;Content-Type&quot;)</code> before decoding.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Is it legal to call any website&#x27;s API?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Not automatically. Read the provider&#x27;s terms of use and rate limits, identify your client with a sensible <code>User-Agent</code> where requested, and keep your request rate polite. Official documentation tells you what is allowed.</p></div></div></div></div></section>
+
+<section id="summary"><div class="page-col"><div class="section-label">Recap</div>
+<h2>Key takeaways</h2><ul class="checklist"><li><span class="check">✓</span><span>An HTTP exchange is a request (method, URL, headers, body) and a response (status, headers, body); <code>requests</code> just makes both easy to handle.</span></li><li><span class="check">✓</span><span>Always pass a timeout, and decide explicitly how to treat 4xx and 5xx responses with <code>raise_for_status()</code>.</span></li><li><span class="check">✓</span><span>Use <code>params=</code> for query strings, <code>json=</code> for JSON bodies and <code>data=</code> for form bodies.</span></li><li><span class="check">✓</span><span>A <code>Session</code> reuses connections and shares headers, cookies and auth; retries and backoff belong on the session.</span></li><li><span class="check">✓</span><span>Retry only temporary failures on safe methods, honour <code>Retry-After</code>, and hide paging behind a generator.</span></li><li><span class="check">✓</span><span>Wrap the API in a small client class, test the logic with fakes and mocks, and verify the wiring with a local server.</span></li></ul></div></section>
+
+<section id="next"><div class="page-col"><div class="section-label">Keep going</div>
+<h2>Next lessons</h2><div class="card-grid"><a class="card" href="python-json-csv.html"><div class="card-icon">📘</div><h4>Json Csv</h4><p>Continue learning on Poetic Bytes.</p></a><a class="card" href="python-web-scraping.html"><div class="card-icon">📘</div><h4>Web Scraping</h4><p>Continue learning on Poetic Bytes.</p></a><a class="card" href="python-fastapi.html"><div class="card-icon">⚡</div><div class="card-meta"><h4>FastAPI &amp; Modern APIs</h4></div><p>Async endpoints, Pydantic validation, auto docs, and JWT authentication.</p></a><a class="card" href="python-testing-pytest.html"><div class="card-icon">📘</div><h4>Testing Pytest</h4><p>Continue learning on Poetic Bytes.</p></a></div>
+<p style="margin-top:1.2rem;"><a class="btn btn-outline" href="/#toc"><i class="fas fa-list"></i> Back to the full curriculum</a></p></div></section>
+</main>
+
+<footer class="page-footer" aria-label="Site footer">
+        <div class="page-col">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h5>Guided Tracks</h5>
+                    <ul>
+                        <li><a href="beginners.html">First-time dev</a></li>
+                        <li><a href="data-science.html">Data &amp; statistics</a></li>
+                        <li><a href="backend.html">Backend / Django</a></li>
+                        <li><a href="aiml.html">ML fundamentals</a></li>
+                        <li><a href="web-development.html">Web Development</a></li>
+                        <li><a href="automation.html">Automation</a></li>
+                        <li><a href="sample-programs.html">Sample Programs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>New Modules</h5>
+                    <ul>
+                        <li><a href="python-sets.html">Python Sets</a></li>
+                        <li><a href="python-modules.html">Modules &amp; Packages</a></li>
+                        <li><a href="python-exceptions.html">Exception Handling</a></li>
+                        <li><a href="python-iterators.html">Iterators &amp; Generators</a></li>
+                        <li><a href="python-async.html">Async &amp; Concurrency</a></li>
+                        <li><a href="python-decorators.html">Decorators In Depth</a></li>
+                        <li><a href="python-type-hints.html">Type Hints &amp; mypy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Toolkit</h5>
+                    <ul>
+                        <li><a href="/#debugging-heading">Debugging Guide</a></li>
+                        <li><a href="/#testing-heading">Unit Testing</a></li>
+                        <li><a href="programming-history.html">History of Python</a></li>
+                        <li><a href="cheat-sheet.html">Cheatsheets</a></li>
+                        <li><a href="snippet-library.html">Snippet library</a></li>
+                        <li><a href="code-runner.html">Code runner</a></li>
+                        <li><a href="design-patterns.html">Design Patterns</a></li>
+                        <li><a href="coding-concepts.html">Coding Concepts</a></li>
+                        <li><a href="algorithm-history.html">History of Algorithm</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Connect</h5>
+                    <ul>
+                        <li><a href="https://www.facebook.com/Glenn-Pansensoy" rel="noopener">Facebook</a></li>
+                        <li><a href="https://www.linkedin.com/in/glenn-pansensoy" rel="noopener">LinkedIn</a></li>
+                        <li><a href="https://twitter.com/PoeticGlenn" rel="noopener">Twitter</a></li>
+                        <li><a href="https://www.instagram.com/glennpansensoy" rel="noopener">Instagram</a></li>
+                        <li><a href="https://github.com/pansensoyglenn-dev" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Policies</h5>
+                    <ul>
+                        <li><a href="/#instructor">About</a></li>
+                        <li><a href="privacy.html">Data privacy</a></li>
+                        <li><a href="terms.html">Terms</a></li>
+                        <li><a href="cookie.html">Cookies</a></li>
+                        <li><a href="disclaimer.html">Disclaimers</a></li>
+                        <li><a href="accessibility.html">Accessibility</a></li>
+                        <li><a href="sitemap.html">Sitemap</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2026 Poetic Bytes · Written and maintained by <a href="https://www.linkedin.com/in/glenn-pansensoy">Glenn Junsay Pansensoy</a>.</p>
+                <p style="margin-top:.4rem;">Built with <i class="fab fa-python" style="color:#4B8BBE;"></i> | <a href="contact.html">Contact</a></p>
+            </div>
+        </div>
+    </footer>
+
+<script>
+(function(){'use strict';
+function qs(s,c){return (c||document).querySelector(s)}function qsa(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))}
+var pbar=qs('#pbar');window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;if(pbar)pbar.style.width=Math.min(p,100)+'%';var bt=qs('#backTop');if(bt)bt.classList.toggle('visible',window.scrollY>500)},{passive:true});
+var bt=qs('#backTop');if(bt)bt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+/* drawer */
+var mt=qs('#menuToggle'),dr=qs('#mobileDrawer'),ov=qs('#drawerOverlay'),dc=qs('#drawerClose');
+function od(){mt.classList.add('active');dr.classList.add('active');ov.classList.add('active')}
+function cd(){mt.classList.remove('active');dr.classList.remove('active');ov.classList.remove('active')}
+if(mt){mt.addEventListener('click',function(){dr.classList.contains('active')?cd():od()});ov.addEventListener('click',cd);dc.addEventListener('click',cd);qsa('a',dr).forEach(function(a){a.addEventListener('click',cd)});document.addEventListener('keydown',function(e){if(e.key==='Escape')cd()})}
+/* toc + share */
+var tt=qs('#tocToggleBtn'),tp=qs('#floatingToc'),tcl=qs('#tocCloseBtn');
+if(tt&&tp){tt.addEventListener('click',function(){var o=tp.classList.toggle('open');tt.setAttribute('aria-expanded',o?'true':'false')});tcl.addEventListener('click',function(){tp.classList.remove('open');tt.setAttribute('aria-expanded','false')});qsa('a',tp).forEach(function(a){a.addEventListener('click',function(){tp.classList.remove('open')})})}
+var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);
+function sh(id,href){var e=qs(id);if(e)e.href=href}
+sh('#shareFb','https://www.facebook.com/sharer/sharer.php?u='+u);sh('#shareTw','https://twitter.com/intent/tweet?url='+u+'&text='+t);sh('#shareLi','https://www.linkedin.com/sharing/share-offsite/?url='+u);sh('#shareWa','https://wa.me/?text='+t+'%20'+u);
+var cl=qs('#copyLinkBtn');if(cl)cl.addEventListener('click',function(){if(navigator.clipboard){navigator.clipboard.writeText(location.href)}});
+/* faq */
+qsa('.faq-q').forEach(function(q){function tog(){var a=q.nextElementSibling;var o=a.classList.contains('open');qsa('.faq-a.open').forEach(function(x){x.classList.remove('open');x.previousElementSibling.setAttribute('aria-expanded','false')});if(!o){a.classList.add('open');q.setAttribute('aria-expanded','true')}}
+q.addEventListener('click',tog);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}})});
+/* quiz */
+var total=qsa('.quiz-q').length,done=0,right=0;
+qsa('.quiz-q').forEach(function(q){var ans=parseInt(q.getAttribute('data-answer'),10);var opts=qsa('.quiz-opt',q);
+opts.forEach(function(o,i){o.addEventListener('click',function(){if(q.getAttribute('data-done'))return;q.setAttribute('data-done','1');done++;
+if(i===ans){o.classList.add('correct');right++}else{o.classList.add('wrong');opts[ans].classList.add('correct')}
+qs('.quiz-why',q).hidden=false;
+if(done===total){var s=qs('#quizScore');s.hidden=false;s.textContent='You scored '+right+' out of '+total+(right===total?' — perfect! 🎉':'. Re-read the explanations and try again.')}})})});
+/* copy buttons + python runner */
+function copyText(btn,text){var ok=function(){var o=btn.innerHTML;btn.innerHTML='<i class="fas fa-check"></i> Copied!';setTimeout(function(){btn.innerHTML=o},1800)};
+if(navigator.clipboard){navigator.clipboard.writeText(text).then(ok).catch(function(){fb(text,ok)})}else{fb(text,ok)}}
+function fb(text,ok){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(ta)}
+var pyP=null;
+function getPy(){if(!pyP){pyP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js';
+s.onload=function(){loadPyodide().then(res,rej)};s.onerror=function(){pyP=null;rej(new Error('Could not download the Python runtime. Check your connection and try again.'))};document.head.appendChild(s)})}return pyP}
+var PRE="import matplotlib\nmatplotlib.use('AGG')\nimport matplotlib.pyplot as __plt, io as __io, base64 as __b64\n__figs=[]\ndef __show(*a,**k):\n    for n in __plt.get_fignums():\n        b=__io.BytesIO()\n        __plt.figure(n).savefig(b,format='png',dpi=90,bbox_inches='tight')\n        __figs.append(__b64.b64encode(b.getvalue()).decode())\n    __plt.close('all')\n__plt.show=__show\n";
+async function runBlock(box){var code=qs('pre',box).textContent;var out=qs('.output-panel',box);var btn=qs('.run-btn',box);
+var pk=(box.getAttribute('data-packages')||'').split(',').filter(Boolean);var orig=btn.innerHTML;
+btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Running…';out.style.display='block';out.className='output-panel loading';out.textContent='Loading Python runtime… (first run can take 10–20 seconds)';
+try{var py=await getPy();
+if(pk.length){out.textContent='Loading packages: '+pk.join(', ')+'…';await py.loadPackage(pk)}
+var buf=[];py.setStdout({batched:function(s){buf.push(s)}});py.setStderr({batched:function(s){buf.push(s)}});
+var ns=py.globals.get('dict')();var plots=[];
+if(pk.indexOf('matplotlib')>-1){await py.runPythonAsync(PRE,{globals:ns})}
+await py.runPythonAsync(code,{globals:ns});
+if(pk.indexOf('matplotlib')>-1){var f=ns.get('__figs');if(f){plots=f.toJs();f.destroy()}}
+ns.destroy();out.className='output-panel';out.style.color='#4ade80';out.textContent=buf.join('\n')||(plots.length?'':'✓ Ran successfully (no output).');
+plots.forEach(function(b){var im=document.createElement('img');im.className='plot';im.alt='Plot output';im.src='data:image/png;base64,'+b;out.appendChild(im)});
+}catch(err){out.className='output-panel error';out.style.color='#f87171';var m=String(err.message||err).trim().split('\n');out.textContent='Error:\n'+m.slice(-10).join('\n')}
+finally{btn.disabled=false;btn.innerHTML=orig}}
+qsa('.code-container').forEach(function(box){var pre=qs('pre',box);var cb=qs('.copy-btn',box);var rb=qs('.run-btn',box);
+if(cb)cb.addEventListener('click',function(){copyText(cb,pre.textContent)});
+if(rb)rb.addEventListener('click',function(){runBlock(box)})});
+})();
+</script>
+</body>
+</html>
