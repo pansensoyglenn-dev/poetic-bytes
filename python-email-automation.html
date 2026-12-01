@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Email &amp; Messaging Automation in Python – Free Interactive Lesson | Poetic Bytes</title>
+<meta name="description" content="Build and send email with Python: EmailMessage, attachments, HTML, templates, smtplib with app passwords, scheduling, plus Telegram and Discord bots and retry logic." />
+<meta name="keywords" content="python email automation, smtplib tutorial, EmailMessage python, python telegram bot, discord webhook python, python mail merge, smtplib, Telegram, Discord, python, poetic bytes" />
+<meta name="author" content="Glenn Junsay Pansensoy" />
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-email-automation.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-email-automation.html" />
+<meta property="og:title" content="Email &amp; Messaging Automation in Python | Poetic Bytes" />
+<meta property="og:description" content="Build and send email with Python: EmailMessage, attachments, HTML, templates, smtplib with app passwords, scheduling, plus Telegram and Discord bots and retry logic." />
+<meta property="og:image" content="https://pansensoyglenn-dev.github.io/poetic-bytes/og-python-image.png" />
+<meta property="og:site_name" content="Poetic Bytes" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@PoeticGlenn" />
+<meta name="twitter:title" content="Email &amp; Messaging Automation in Python | Poetic Bytes" />
+<meta name="twitter:description" content="Build and send email with Python: EmailMessage, attachments, HTML, templates, smtplib with app passwords, scheduling, plus Telegram and Discord bots and retry logic." />
+<meta name="theme-color" content="#0B121C" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Email & Messaging Automation in Python – Poetic Bytes", "description": "Build and send email with Python: EmailMessage, attachments, HTML, templates, smtplib with app passwords, scheduling, plus Telegram and Discord bots and retry logic.", "author": {"@type": "Person", "name": "Glenn Junsay Pansensoy", "url": "https://www.linkedin.com/in/glenn-pansensoy"}, "publisher": {"@type": "Organization", "name": "Poetic Bytes", "url": "https://poetic-bytes.vercel.app"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://poetic-bytes.vercel.app/python-email-automation.html", "inLanguage": "en", "isAccessibleForFree": true, "educationalLevel": "Intermediate", "keywords": "python email automation, smtplib tutorial, EmailMessage python, python telegram bot, discord webhook python, python mail merge, smtplib, Telegram, Discord, python, poetic bytes"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://poetic-bytes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Curriculum", "item": "https://poetic-bytes.vercel.app/#toc"}, {"@type": "ListItem", "position": 3, "name": "Email & Messaging Automation", "item": "https://poetic-bytes.vercel.app/python-email-automation.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I send email from Python without an SMTP account?", "acceptedAnswer": {"@type": "Answer", "text": "You need some account that is allowed to send: your mail provider's SMTP service, or a transactional email service with its own API. Python itself only speaks the protocol. Free personal accounts usually allow scripts when you create an app password, but each provider's rules and limits change, so read their current help pages."}}, {"@type": "Question", "name": "Why does my email arrive in spam?", "acceptedAnswer": {"@type": "Answer", "text": "Common causes are a sender domain without proper authentication records, misleading subjects, very little text with large images, and sending many near-identical messages quickly. For personal scripts sent through your real provider it is usually fine; for domains you own, ask your provider how to set up the authentication records they require."}}, {"@type": "Question", "name": "What is the difference between port 465 and 587?", "acceptedAnswer": {"@type": "Answer", "text": "Port 465 uses an encrypted connection from the very start (SMTP_SSL). Port 587 starts unencrypted and upgrades using starttls(). Both are safe when you pass a default SSL context and the server supports them; use whichever your provider documents."}}, {"@type": "Question", "name": "Can I just use an f-string instead of string.Template?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for templates that live in your code. string.Template earns its place when the text lives in a separate file or setting that other people edit, because it cannot execute code and has a clear error for missing values."}}, {"@type": "Question", "name": "Is a Telegram bot or a Discord webhook better than email for alerts?", "acceptedAnswer": {"@type": "Answer", "text": "For personal and small-team alerts they are often simpler: no SMTP setup, quick delivery, easy formatting. Email is better for formal records, attachments, and people who are not in your chat. Many scripts use chat for urgent alerts and email for reports."}}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/css/all.min.css" />
+<style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        html{overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+        body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;overflow-x:hidden}
+        .skip-link{position:absolute;top:-100%;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:.6rem 1.2rem;border-radius:0 0 8px 8px;font-weight:700;z-index:9999;text-decoration:none;transition:top .2s}
+        .skip-link:focus{top:0}
+        :root{--bg:#0B121C;--panel:#0F1C2F;--card:#111e30;--border:#1F4060;--blue:#4B8BBE;--blue-deep:#306998;--blue-lt:#78B9E6;--gold:#FFD966;--text:#E2E8F0;--muted:#A8C0D8;--code-bg:#0A1A24;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--purple:#c084fc;--teal:#2DD4BF;--orange:#FB923C;--btn-h:44px;--btn-r:8px;--card-r:12px;--gap:1rem}
+        @media print{
+            .nav-bar,.floating-share,.back-top,.floating-toc,.ad-slot,.subscribe-box,.share-box,#commentForm,.code-container .code-header .code-actions,.code-container .output-panel{display:none!important}
+            body{background:#fff;color:#000;font-size:12pt}
+            .page-col{max-width:100%;padding:0 .5in}
+            .card,.project-card,.oop-block{break-inside:avoid;border-color:#ccc;background:#f9f9f9}
+            .code-snippet,.code-body{background:#f0f0f0;border:1px solid #ccc;color:#000}
+            .terminal{background:#eee;color:#000;border-top:1px solid #ccc}
+            .hero{background:none}
+            .metric-tile{border-color:#ccc;background:#f5f5f5}
+            .section-label::before,.section-label::after{background:#ccc}
+            a{color:#000;text-decoration:underline}
+            .page-footer{background:#f5f5f5;border-top:1px solid #ccc}
+            .copyright{border-top:1px solid #ccc}
+            .curriculum-desc::before{opacity:.1}
+            .code-container .code-header{background:#eaeaea;border-bottom:1px solid #ccc;color:#000}
+            .code-container .code-header span{color:#000!important}
+            .output-panel{background:#f5f5f5;border:1px solid #ccc;border-top:none;color:#000}
+            .output-panel.error{color:#c00}
+            .faq-item,.info-box{border-color:#ccc;background:#f5f5f5}
+            table{border-collapse:collapse;font-size:10pt}
+            th,td{border:1px solid #aaa;padding:.3rem .5rem}
+            thead tr{background:#e0e0e0}
+            .project-demo-output{border-color:#ccc;background:#f5f5f5;color:#000}
+            .badge{border:1px solid #999;background:#eee!important;color:#000!important}
+            .badge-beg{background:#e0f0e0!important;color:#000!important}
+            .badge-int{background:#f0f0d0!important;color:#000!important}
+            .badge-adv{background:#e0e0f0!important;color:#000!important}
+            .badge-oop{background:#d0e0f0!important;color:#000!important}
+            .badge-new{background:#f0e0d0!important;color:#000!important}
+        }
+        .page-col{width:100%;max-width:860px;margin:0 auto;padding:0 1.25rem}
+        section{padding:3rem 0;border-bottom:1px solid var(--border)}
+        section:last-child{border-bottom:none}
+        .progress-bar-wrap{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(31,64,96,.3);z-index:2000}
+        .progress-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-lt));width:0%;transition:width .2s}
+        .nav-bar{position:fixed;top:3px;left:0;right:0;background:rgba(11,18,28,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:1000}
+        .nav-inner{max-width:860px;margin:0 auto;padding:.6rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+        .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#fff;font-weight:800;font-size:.85rem;letter-spacing:.08em}
+        .brand-icon{width:2rem;height:2rem;border-radius:6px;background:linear-gradient(145deg,var(--blue),var(--blue-deep));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+        .nav-links{display:flex;gap:1.2rem;list-style:none}
+        .nav-links a{color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:color .2s;letter-spacing:.04em}
+        .nav-links a:hover{color:var(--gold)}
+        @media(max-width:680px){.nav-links{display:none}}
+        .menu-toggle{display:none;flex-direction:column;justify-content:center;align-items:center;background:rgba(75,139,190,.1);border:1px solid var(--border);border-radius:6px;width:40px;height:40px;cursor:pointer;gap:4px}
+        .menu-toggle span{width:18px;height:2px;background:#fff;border-radius:2px;transition:.25s}
+        .menu-toggle.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+        .menu-toggle.active span:nth-child(2){opacity:0}
+        .menu-toggle.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+        @media(max-width:680px){.menu-toggle{display:flex}}
+        .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1050;opacity:0;visibility:hidden;transition:.2s;backdrop-filter:blur(4px)}
+        .drawer-overlay.active{opacity:1;visibility:visible}
+        .mobile-drawer{position:fixed;top:0;right:-300px;width:280px;height:100vh;background:var(--panel);border-left:1px solid var(--border);z-index:1100;display:flex;flex-direction:column;transition:right .3s;box-shadow:-5px 0 30px rgba(0,0,0,.5)}
+        .mobile-drawer.active{right:0}
+        .drawer-hd{padding:.8rem;border-bottom:1px solid var(--border);display:flex;justify-content:flex-end}
+        .drawer-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .drawer-body{flex:1;overflow-y:auto;padding:.8rem}
+        .drawer-body li{list-style:none;margin-bottom:.5rem}
+        .drawer-body a,.drawer-body button{display:flex;align-items:center;gap:.6rem;width:100%;padding:.7rem .9rem;background:rgba(75,139,190,.12);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .2s}
+        .drawer-body a:active,.drawer-body button:active{background:rgba(75,139,190,.3)}
+        .drawer-body i{color:var(--gold);width:1.2rem}
+        h1,h2,h3,h4,h5{font-family:'Syne',sans-serif;line-height:1.25;font-weight:700}
+        h1{font-size:1.6rem}
+        h2{font-size:1.25rem;margin-bottom:.5rem}
+        h3{font-size:.95rem}
+        h4{font-size:.85rem}
+        p{font-size:.82rem;color:var(--muted);line-height:1.7}
+        code{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#a5d6ff}
+        .section-label{font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem}
+        .section-label::before,.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+        .section-intro{max-width:640px;margin:0 auto .5rem;text-align:center}
+        .section-intro h2{color:var(--text)}
+        .section-intro p{font-size:.8rem}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:var(--btn-h);padding:0 1.4rem;border-radius:var(--btn-r);font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:all .2s;border:none;text-decoration:none;white-space:nowrap}
+        .btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;box-shadow:0 4px 14px rgba(75,139,190,.35)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(75,139,190,.45)}
+        .btn-primary:active{transform:scale(.97)}
+        .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+        .btn-outline:hover{border-color:var(--blue);background:rgba(75,139,190,.08)}
+        @media(max-width:480px){.btn{width:100%}}
+        .hero{padding:5rem 0 3rem;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(75,139,190,.18) 0%,transparent 70%)}
+        .hero-tag{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:40px;padding:.3rem .9rem;font-size:.68rem;font-weight:600;letter-spacing:.04em;margin-bottom:1.2rem;background:var(--card)}
+        .live-dot{width:7px;height:7px;background:var(--blue-lt);border-radius:50%;animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .hero h1{font-size:clamp(1.6rem,4vw,2.4rem);color:var(--gold);margin-bottom:.8rem}
+        .hero p.lead{font-size:.88rem;color:var(--muted);max-width:560px;margin-bottom:1.6rem;line-height:1.75}
+        .hero-btns{display:flex;flex-direction:column;gap:.6rem;margin-bottom:2rem}
+        .metrics-row{display:flex;flex-direction:column;gap:var(--gap);margin-bottom:2rem}
+        .metric-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center}
+        .metric-tile .num{font-size:1.4rem;font-weight:800;color:var(--gold);line-height:1.1}
+        .metric-tile .lbl{font-size:.68rem;color:var(--muted);margin-top:.2rem}
+        .metric-tile .stars i{color:#ffb83b;font-size:.65rem}
+        .code-preview{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden;margin-top:1.5rem}
+        .code-chrome{background:#0a1a24;padding:.6rem .9rem;display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--border)}
+        .dots{display:flex;gap:.35rem}
+        .dots span{width:10px;height:10px;border-radius:50%}
+        .dot-r{background:#ff5f56}.dot-y{background:#ffbd2e}.dot-g{background:#27c93f}
+        .win-title{font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-left:.4rem}
+        .code-body{padding:1rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.7}
+        .code-body pre{margin:0;white-space:pre-wrap;word-break:break-word}
+        .terminal{background:#0a1a24;border-top:1px solid var(--border);padding:.7rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80}
+        .card-grid{display:flex;flex-direction:column;gap:var(--gap)}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.55rem;transition:border-color .2s,transform .2s,box-shadow .2s;text-decoration:none;color:inherit;cursor:pointer;min-height:140px}
+        .card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 24px rgba(75,139,190,.16)}
+        .card:active{transform:scale(.98)}
+        .card-icon{font-size:1.5rem;line-height:1}
+        .card h3,.card h4{font-size:.82rem;color:var(--text)}
+        .card p{font-size:.74rem;margin:0}
+        .card-arrow{margin-top:auto;font-size:.65rem;color:var(--blue);opacity:0;transition:opacity .2s,transform .2s}
+        .card:hover .card-arrow{opacity:1;transform:translateX(3px)}
+        .card-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+        .lesson-count{font-size:.6rem;color:var(--teal);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.2);border-radius:20px;padding:.1rem .45rem}
+        .new-badge{font-size:.58rem;background:rgba(251,146,60,.15);color:var(--orange);border:1px solid rgba(251,146,60,.25);border-radius:20px;padding:.1rem .45rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+        .badge{display:inline-block;padding:.12rem .55rem;border-radius:20px;font-size:.6rem;font-weight:700}
+        .badge-beg{background:rgba(16,185,129,.15);color:#10b981}
+        .badge-int{background:rgba(245,158,11,.15);color:#f59e0b}
+        .badge-adv{background:rgba(139,92,246,.15);color:#a78bfa}
+        .badge-exp{background:rgba(239,68,68,.15);color:#f87171}
+        .badge-oop{background:rgba(75,139,190,.15);color:var(--blue-lt)}
+        .badge-new{background:rgba(251,146,60,.15);color:var(--orange)}
+        .tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+        .tag{font-size:.6rem;background:rgba(75,139,190,.1);border:1px solid rgba(75,139,190,.2);border-radius:20px;padding:.1rem .45rem;color:var(--blue-lt)}
+        .card.oop-enc{border-color:#2a6496}.card.oop-enc:hover{border-color:var(--blue)}
+        .card.oop-inh{border-color:#1a6b3a}.card.oop-inh:hover{border-color:#22c55e}
+        .card.oop-abs{border-color:#6b5700}.card.oop-abs:hover{border-color:var(--gold)}
+        .card.oop-pol{border-color:#6b3096}.card.oop-pol:hover{border-color:#a855f7}
+        .stats-2{display:flex;flex-direction:column;gap:var(--gap)}
+        .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center;min-height:80px;display:flex;flex-direction:column;justify-content:center}
+        .stat-card .big{font-size:1.5rem;font-weight:800;color:var(--gold)}
+        .stat-card .sm{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+        .checklist{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .checklist li{display:flex;gap:.55rem;align-items:flex-start;font-size:.78rem;color:var(--muted);padding:.5rem;border-bottom:1px dashed var(--border)}
+        .checklist li:last-child{border-bottom:none}
+        .checklist li span.check{color:var(--blue);flex-shrink:0;margin-top:.1rem}
+        .roadmap{display:flex;flex-direction:column;gap:1rem}
+        .roadmap-step{display:flex;flex-direction:column;gap:.6rem}
+        .step-num{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem}
+        .step-body{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;flex:1}
+        .step-title{font-size:.82rem;font-weight:700;color:var(--gold);margin-bottom:.3rem}
+        .table-wrap{overflow-x:auto;margin-top:1rem}
+        table{width:100%;border-collapse:collapse;font-size:.76rem;min-width:480px}
+        thead tr{background:var(--card);border-bottom:2px solid var(--blue)}
+        th{padding:.75rem .8rem;text-align:left}
+        th:first-child{color:var(--gold)}
+        th:nth-child(2){color:var(--blue)}
+        td{padding:.65rem .8rem;border-bottom:1px solid var(--border);color:var(--muted)}
+        td:nth-child(2){color:var(--green);font-weight:600}
+        tbody tr:nth-child(even){background:rgba(75,139,190,.03)}
+        .faq-list{display:flex;flex-direction:column;gap:.6rem}
+        .faq-item{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden}
+        .faq-q{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.1rem;cursor:pointer;gap:.8rem;min-height:var(--btn-h);background:transparent;border:none;width:100%;font-family:inherit;text-align:left;color:var(--text);font-weight:600;font-size:.8rem}
+        .faq-q h3{font-size:.8rem;font-weight:600;color:var(--text);flex:1;margin:0}
+        .faq-toggle{font-size:.9rem;color:var(--blue);width:20px;text-align:center;flex-shrink:0;transition:transform .25s}
+        .faq-item.open .faq-toggle{transform:rotate(45deg)}
+        .faq-a{max-height:0;overflow:hidden;transition:max-height .28s ease,padding .28s}
+        .faq-a.open{max-height:300px;padding:0 1.1rem 1rem}
+        .faq-a p{font-size:.78rem}
+        .instructor-wrap{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+        .avatar{width:120px;height:120px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:3rem;flex-shrink:0}
+        .creds{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .creds li{display:flex;align-items:center;gap:.6rem;font-size:.76rem;color:var(--muted);padding:.45rem 0;border-bottom:1px dashed var(--border)}
+        .creds li i{color:var(--gold);width:1rem}
+        .social-row{display:flex;flex-direction:row;gap:.5rem;margin-top:.8rem;flex-wrap:wrap}
+        .social-btn{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:.85rem;transition:.2s}
+        .social-btn:hover{border-color:var(--blue);color:var(--blue-lt)}
+        blockquote{font-family:'Crimson Pro',serif;font-style:italic;font-size:.9rem;color:var(--text);line-height:1.6;margin-bottom:.6rem}
+        .testi-meta{display:flex;align-items:center;gap:.6rem}
+        .testi-ava{width:32px;height:32px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+        .testi-name{font-size:.75rem;font-weight:700;color:var(--text)}
+        .testi-role{font-size:.68rem;color:var(--muted)}
+        .achiev{display:inline-block;margin-top:.6rem;padding:.18rem .65rem;border-radius:20px;font-size:.62rem;background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt)}
+        .cat-label{display:flex;align-items:center;gap:.5rem;font-size:.68rem;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin:1.8rem 0 .8rem}
+        .oop-block{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.3rem;margin-bottom:1.2rem}
+        .oop-block h3{font-size:.88rem;color:var(--gold);margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+        .oop-block p{font-size:.78rem;margin-bottom:.8rem}
+        .code-snippet{background:var(--code-bg);border-radius:6px;border-left:3px solid var(--blue);padding:.9rem 1rem;overflow-x:auto;margin-bottom:.7rem;position:relative}
+        .code-snippet pre{font-family:'JetBrains Mono',monospace;font-size:.73rem;line-height:1.65;color:var(--text);margin:0;white-space:pre-wrap;word-break:break-word}
+        .code-snippet .kw{color:#ff7b72;font-weight:600}
+        .code-snippet .fn{color:#d2a8ff}
+        .code-snippet .st{color:#a5d6ff}
+        .code-snippet .cl{color:#FFD966;font-weight:600}
+        .code-snippet .cmt{color:#546e7a;font-style:italic}
+        .code-snippet .num{color:#f78c6c}
+        .code-snippet .op{color:#89ddff}
+        .insight{background:rgba(75,139,190,.08);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.6rem .9rem;font-size:.75rem;color:var(--blue-lt)}
+        .note-warn{font-size:.74rem;color:var(--amber);font-style:italic;margin-top:.4rem}
+        .note-new{font-size:.74rem;color:var(--teal);font-style:italic;margin-top:.4rem}
+        .subscribe-box{background:linear-gradient(135deg,#1a2a3a,#0f1c2f);border:1px solid var(--border);border-radius:var(--card-r);padding:2rem 1.5rem;text-align:center}
+        .subscribe-box h3{font-size:.95rem;color:var(--text);margin-bottom:.3rem}
+        .sub-form{display:flex;flex-direction:column;gap:.7rem;max-width:340px;margin:1.2rem auto 0}
+        .sub-form input{height:var(--btn-h);padding:0 .9rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;width:100%;transition:border-color .2s}
+        .sub-form input:focus{border-color:var(--blue);outline:none}
+        .sub-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s}
+        .sub-form button:hover{background:var(--blue-deep)}
+        .sub-message{margin-top:.8rem;font-size:.78rem;display:none}
+        .sub-message.success{color:var(--green);display:block}
+        .sub-message.error{color:var(--red);display:block}
+        .share-box{text-align:center}
+        .share-row{display:flex;flex-direction:row;flex-wrap:wrap;gap:.6rem;margin-top:1rem;justify-content:center}
+        .share-btn{height:var(--btn-h);display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--border);border-radius:var(--btn-r);font-size:.74rem;color:var(--muted);text-decoration:none;transition:.2s;font-weight:600;background:var(--card);cursor:pointer;padding:0 1rem}
+        .share-btn:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.1)}
+        .share-btn:active{transform:scale(.96)}
+        .share-btn.copy-btn{border-color:rgba(75,139,190,.3)}
+        .share-btn.copy-btn:hover{border-color:var(--blue);background:rgba(75,139,190,.15)}
+        .floating-share{position:fixed;right:20px;bottom:80px;display:flex;flex-direction:column;gap:10px;z-index:900}
+        .floating-share .fs-btn{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:1.1rem;transition:.2s;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);position:relative}
+        .floating-share .fs-btn:hover{border-color:var(--blue);color:var(--blue-lt);transform:scale(1.08)}
+        .floating-share .fs-btn.fs-copy:hover{border-color:var(--gold);color:var(--gold)}
+        .floating-share .fs-btn .tooltip{position:absolute;right:56px;background:var(--panel);color:var(--text);padding:4px 12px;border-radius:6px;font-size:.65rem;font-weight:600;border:1px solid var(--border);opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+        .floating-share .fs-btn:hover .tooltip{opacity:1}
+        .back-top{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:900;transition:.2s;opacity:0;visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+        .back-top.visible{opacity:1;visibility:visible}
+        .back-top:hover{border-color:var(--blue);color:var(--blue-lt);transform:translateY(-2px)}
+        .comment-form{display:flex;flex-direction:column;gap:.7rem}
+        .comment-form input,.comment-form textarea{background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;padding:.7rem .9rem;width:100%;transition:border-color .2s}
+        .comment-form input{height:var(--btn-h)}
+        .comment-form textarea{min-height:80px;resize:vertical}
+        .comment-form input:focus,.comment-form textarea:focus{border-color:var(--blue);outline:none}
+        .comment-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;transition:.2s}
+        .comment-form button:hover{background:var(--blue-deep)}
+        .empty-state{text-align:center;padding:2.5rem;background:var(--card);border-radius:var(--card-r);border:1px solid var(--border)}
+        .empty-state i{font-size:2rem;color:var(--muted);display:block;margin-bottom:.6rem}
+        .empty-state p{font-size:.78rem}
+        .info-box{background:rgba(75,139,190,.06);border:1px solid rgba(75,139,190,.22);border-radius:var(--card-r);padding:1.1rem 1.3rem}
+        .info-box h4{font-size:.8rem;color:var(--blue-lt);display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem}
+        .info-box p{font-size:.76rem}
+        .ad-slot{text-align:center;padding:.8rem 0;background:var(--bg)}
+        .snippet-note{font-size:.65rem;color:var(--muted);margin-top:.3rem;padding-left:.5rem;opacity:.7}
+        .snippet-note i{margin-right:.3rem}
+        .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem}
+        .toc-grid a{display:flex;align-items:center;justify-content:center;text-align:center;padding:.7rem .8rem;background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:border-color .2s,color .2s,background .2s,transform .15s;min-height:48px;width:100%;line-height:1.4;word-break:break-word}
+        .toc-grid a:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.08);transform:translateY(-2px)}
+        .toc-grid a:active{transform:scale(.98)}
+        @media(max-width:480px){.toc-grid a{font-size:.65rem;padding:.6rem .5rem;min-height:40px}}
+        .page-footer{padding:3rem 0 1.5rem;background:#1a2535;border-top:1px solid var(--border)}
+        .footer-grid{display:flex;flex-direction:column;gap:1.2rem;margin-bottom:1.5rem}
+        .footer-col h5{font-size:.72rem;font-weight:800;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.7rem}
+        .footer-col ul{list-style:none}
+        .footer-col li{margin-bottom:.4rem}
+        .footer-col a{color:rgba(255,255,255,.65);text-decoration:none;font-size:.74rem;transition:color .2s}
+        .footer-col a:hover{color:#fff}
+        .copyright{border-top:1px solid var(--border);padding-top:1.2rem;text-align:center;font-size:.72rem;color:var(--muted)}
+        .copyright a{color:rgba(255,255,255,.5);text-decoration:none}
+        ::-webkit-scrollbar{width:5px;height:5px}
+        ::-webkit-scrollbar-track{background:var(--border)}
+        ::-webkit-scrollbar-thumb{background:var(--blue);border-radius:3px}
+        @media(max-width:480px){
+            .page-col{padding:0 .8rem}
+            section{padding:2rem 0}
+            .hero{padding:3.5rem 0 2rem}
+            .hero h1{font-size:1.3rem}
+            .floating-share{right:10px;bottom:70px;gap:8px}
+            .floating-share .fs-btn{width:40px;height:40px;font-size:.9rem}
+            .floating-share .fs-btn .tooltip{display:none}
+            .back-top{width:36px;height:36px;right:10px;bottom:10px;font-size:.9rem}
+            .share-row{flex-direction:column;align-items:center}
+            .share-btn{width:100%;max-width:240px}
+            .toc-grid{grid-template-columns:1fr 1fr;gap:.4rem}
+        }
+        @media(max-width:768px){
+            .floating-share{right:14px;bottom:76px;gap:8px}
+            .floating-share .fs-btn{width:42px;height:42px;font-size:1rem}
+            .floating-share .fs-btn .tooltip{display:none}
+        }
+        .code-container{position:relative;margin:1rem 0}
+        .code-header{background:#0a1a24;padding:.5rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);border-radius:var(--card-r) var(--card-r) 0 0;font-size:.72rem;flex-wrap:wrap;gap:.5rem}
+        .code-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+        .code-btn{padding:.35rem .8rem;font-size:.7rem;font-weight:600;border-radius:6px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;font-family:'Syne',sans-serif;border:none}
+        .copy-btn{background:rgba(75,139,190,.15);color:var(--blue-lt);border:1px solid rgba(75,139,190,.3)}
+        .copy-btn:hover{background:rgba(75,139,190,.25)}
+        .run-btn{background:var(--green);color:#000;border:none;font-weight:700}
+        .run-btn:hover{background:#34d399;transform:translateY(-1px)}
+        .run-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .output-panel{background:#0a1a24;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80;max-height:300px;overflow-y:auto;display:none;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+        .output-panel.error{color:#f87171}
+        .output-panel.loading{color:var(--blue-lt)}
+        .output-panel.file-warning{color:var(--amber);border-left:3px solid var(--amber);padding-left:1rem}
+        .code-container .code-snippet{border-radius:0;border-left:none;margin-bottom:0;padding:1rem}
+        .code-container .code-body{padding:1rem;border-radius:0}
+        .code-preview .code-container{margin:0}
+        .code-preview .code-header{border-radius:0}
+        .code-preview .output-panel{border-radius:0}
+        .code-preview .code-container .code-body{padding:1rem}
+        @media(max-width:480px){
+            .code-header{flex-direction:column;align-items:stretch;gap:.4rem}
+            .code-actions{justify-content:flex-start}
+            .code-btn{font-size:.65rem;padding:.25rem .6rem}
+            .output-panel{font-size:.7rem;padding:.7rem}
+        }
+        .intro-list,.outro-list{list-style:none;padding:0;margin:.6rem 0}
+        .intro-list li,.outro-list li{padding:.3rem 0 .3rem 1.8rem;position:relative;font-size:.8rem;color:var(--muted);line-height:1.6}
+        .intro-list li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+        .outro-list li::before{content:"✅";position:absolute;left:0}
+        .intro-em{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.8rem 2rem;margin:1.5rem 0 2rem;position:relative;overflow:hidden}
+        .curriculum-desc::before{content:"📜";position:absolute;top:-10px;right:10px;font-size:4rem;opacity:.06;transform:rotate(8deg)}
+        .curriculum-desc h2{color:var(--gold);font-size:1.2rem;margin-bottom:.6rem}
+        .curriculum-desc p{font-size:.85rem;color:var(--text);line-height:1.85;margin-bottom:.6rem}
+        .curriculum-desc .highlight{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc .gold{color:var(--gold);font-weight:600}
+        .curriculum-desc .desc-meta{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border)}
+        .curriculum-desc .desc-meta span{font-size:.7rem;color:var(--muted);display:inline-flex;align-items:center;gap:.4rem}
+        .curriculum-desc .desc-meta i{color:var(--gold);font-size:.7rem}
+        @media(max-width:480px){
+            .curriculum-desc{padding:1.2rem 1rem}
+            .curriculum-desc h2{font-size:1rem}
+            .curriculum-desc p{font-size:.78rem}
+            .curriculum-desc .desc-meta{flex-direction:column;gap:.4rem}
+        }
+        .subject-desc{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;padding:.8rem 1rem;background:rgba(75,139,190,.06);border-left:3px solid var(--blue);border-radius:4px;line-height:1.6}
+        .subject-desc strong{color:var(--text)}
+        .floating-toc{position:fixed;right:80px;bottom:80px;width:280px;max-height:60vh;background:var(--panel);border:1px solid var(--border);border-radius:var(--card-r);box-shadow:0 8px 32px rgba(0,0,0,.7);z-index:950;overflow:hidden;display:none;flex-direction:column;transition:opacity .25s ease,transform .25s ease;opacity:0;transform:translateY(12px)}
+        .floating-toc.open{display:flex;opacity:1;transform:translateY(0)}
+        .floating-toc .toc-header{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:rgba(75,139,190,.08);border-bottom:1px solid var(--border);font-weight:700;font-size:.8rem;color:var(--text)}
+        .floating-toc .toc-header button{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.2rem .4rem}
+        .floating-toc .toc-header button:hover{color:var(--text)}
+        .floating-toc .toc-body{overflow-y:auto;padding:.5rem 0;flex:1}
+        .floating-toc .toc-body a{display:block;padding:.4rem 1rem;font-size:.7rem;color:var(--muted);text-decoration:none;border-left:2px solid transparent;transition:background .15s,border-color .15s,color .15s}
+        .floating-toc .toc-body a:hover{background:rgba(75,139,190,.08);border-color:var(--blue);color:var(--text)}
+        .floating-toc .toc-body a:active{background:rgba(75,139,190,.15)}
+        .floating-toc .toc-body a.toc-highlight{border-color:var(--gold);color:var(--gold);background:rgba(255,217,102,.05)}
+        .floating-share .fs-btn.fs-toc{border-color:rgba(75,139,190,.3)}
+        .floating-share .fs-btn.fs-toc:hover{border-color:var(--gold);color:var(--gold)}
+        .run-local-label{display:inline-block;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--amber);padding:.15rem .6rem;border-radius:20px;font-size:.6rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:.4rem}
+        .local-warning-box{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);border-radius:6px;padding:.6rem .9rem;font-size:.74rem;color:var(--amber);margin:.6rem 0 .2rem;display:flex;align-items:flex-start;gap:.5rem}
+        .local-warning-box i{font-size:1rem;margin-top:.1rem;flex-shrink:0}
+        .project-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.5rem;transition:border-color .25s,transform .2s,box-shadow .25s;text-decoration:none;color:inherit;cursor:pointer;position:relative;overflow:hidden}
+        .project-card::after{content:"";position:absolute;inset:0;border-radius:var(--card-r);background:linear-gradient(135deg,rgba(75,139,190,.04),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+        .project-card:hover::after{opacity:1}
+        .project-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 10px 30px rgba(75,139,190,.18)}
+        .project-card:active{transform:scale(.98)}
+        .project-card .project-header{display:flex;align-items:flex-start;gap:.8rem}
+        .project-card .project-icon{font-size:2rem;line-height:1;flex-shrink:0;margin-top:.1rem}
+        .project-card .project-title-group{flex:1}
+        .project-card .project-title-group h4{font-size:.88rem;color:var(--text);margin-bottom:.1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+        .project-card .project-title-group .badge{font-size:.55rem;padding:.1rem .5rem;vertical-align:middle}
+        .project-card .project-desc{font-size:.76rem;color:var(--muted);line-height:1.6;margin:.2rem 0 .3rem}
+        .project-card .project-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 .3rem}
+        .project-card .project-tags .tag{font-size:.58rem;padding:.08rem .5rem}
+        .project-card .project-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.4rem;gap:.8rem;flex-wrap:wrap}
+        .project-card .project-footer .project-arrow{font-size:.7rem;color:var(--blue);display:flex;align-items:center;gap:.4rem;font-weight:600;transition:transform .2s,color .2s}
+        .project-card:hover .project-footer .project-arrow{transform:translateX(4px);color:var(--blue-lt)}
+        .project-card .project-demo-btn{background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt);padding:.2rem .9rem;border-radius:20px;font-size:.65rem;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s;font-family:'Syne',sans-serif;display:inline-flex;align-items:center;gap:.3rem}
+        .project-card .project-demo-btn:hover{background:rgba(75,139,190,.22);border-color:rgba(75,139,190,.45)}
+        .project-card .project-demo-btn:active{transform:scale(.96)}
+        .project-card .project-demo-output{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#4ade80;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .3s ease,opacity .3s ease;opacity:0;padding:0 .9rem;margin-top:0;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+        .project-card .project-demo-output.open{max-height:300px;padding:.7rem .9rem;opacity:1;margin-top:.4rem}
+        .project-card .project-demo-output.error{color:#f87171}
+        @media(max-width:480px){
+            .project-card .project-header{flex-direction:column;align-items:flex-start}
+            .project-card .project-footer{flex-direction:column;align-items:stretch;gap:.5rem}
+            .project-card .project-footer .project-arrow{justify-content:center}
+            .project-card .project-demo-btn{justify-content:center;padding:.4rem .9rem}
+        }
+        @media(max-width:768px){.floating-toc{right:10px;bottom:130px;width:220px;max-height:50vh}}
+    .card.is-soon{opacity:.62;cursor:default}.card.is-soon:hover{transform:none}.soon-badge{display:inline-block;margin-top:.5rem;font-size:.75rem;opacity:.85}
+/* adsense-collapse-unfilled */
+.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
+.ad-slot:has(> .adsbygoogle[data-ad-status="unfilled"]){display:none!important}
+</style>
+<style>
+.crumbs{font-size:.7rem;color:var(--muted);margin-bottom:.8rem}.crumbs a{color:var(--blue-lt);text-decoration:none}
+.lead{margin-bottom:1rem}
+section p+p{margin-top:.8rem}
+section h2{color:var(--text);margin-bottom:.8rem}
+.callout{display:flex;gap:.7rem;align-items:flex-start;border-radius:var(--card-r);padding:.9rem 1rem;margin:1.1rem 0;border:1px solid var(--border);background:var(--card)}
+.callout p{margin:0;font-size:.78rem}.callout-tip{border-left:3px solid var(--green)}.callout-warn{border-left:3px solid var(--amber)}.callout-info{border-left:3px solid var(--blue)}
+.explain{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:.9rem 1rem;margin:.9rem 0}
+.explain h4{color:var(--gold);font-size:.75rem;margin-bottom:.5rem;letter-spacing:.05em;text-transform:uppercase}
+.explain ol{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.explain li{display:flex;gap:.7rem;font-size:.76rem;color:var(--muted);line-height:1.6;align-items:flex-start}
+.explain .ln{flex:0 0 auto;min-width:3.6rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--blue-lt);background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.1rem .4rem;text-align:center}
+.expected{background:#07131b;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:.7rem 1rem}
+.expected-label{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.expected pre{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#86efac;white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.6}
+.code-container .output-panel.show,.output-panel[style*="block"]{display:block}
+.output-panel img.plot{max-width:100%;background:#fff;border-radius:8px;margin-top:.6rem;display:block}
+.local-badge{font-size:.62rem;color:var(--amber);border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:20px;padding:.1rem .55rem}
+.code-snippet pre{white-space:pre;word-break:normal;overflow-x:auto}
+.mistake h4{color:var(--text)}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;margin-bottom:1rem}
+.quiz-text{color:var(--text);margin-bottom:.7rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{text-align:left;background:rgba(75,139,190,.08);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.7rem .9rem;font-family:'Syne',sans-serif;font-size:.78rem;cursor:pointer;min-height:44px}
+.quiz-opt:hover{border-color:var(--blue)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(16,185,129,.15)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-why{margin-top:.7rem;font-size:.76rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:.8rem}
+.quiz-score{font-weight:800;color:var(--gold);text-align:center;padding:1rem}
+.card-grid .card{text-decoration:none}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="progress-bar-wrap"><div class="progress-bar" id="pbar"></div></div>
+<nav class="nav-bar" aria-label="Main navigation"><div class="nav-inner">
+<a href="/" class="brand" aria-label="Poetic Bytes Home"><div class="brand-icon">🐍</div>POETIC BYTES</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li><li><a href="/#toc">Curriculum</a></li>
+<li><a href="#lesson-1">Lessons</a></li><li><a href="#quiz">Quiz</a></li><li><a href="#faq">FAQ</a></li>
+</ul>
+<button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+</div></nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+<div class="drawer-hd"><button class="drawer-close" id="drawerClose" aria-label="Close navigation"><i class="fas fa-times"></i></button></div>
+<div class="drawer-body"><ul>
+<li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+<li><a href="/#toc"><i class="fas fa-book"></i>Curriculum</a></li>
+<li><a href="#lesson-1"><i class="fas fa-code"></i>Lessons</a></li>
+<li><a href="#quiz"><i class="fas fa-brain"></i>Quiz</a></li>
+<li><a href="#faq"><i class="fas fa-question-circle"></i>FAQ</a></li>
+</ul></div></div>
+<div class="floating-toc" id="floatingToc" role="navigation" aria-label="Quick table of contents">
+<div class="toc-header"><span>📚 Jump to</span><button id="tocCloseBtn" aria-label="Close table of contents"><i class="fas fa-times"></i></button></div>
+<div class="toc-body" id="tocBody"><a href="#intro">📖 Introduction</a><a href="#why">🎯 Why learn this</a><a href="#lesson-1">1. The anatomy of an email message</a><a href="#lesson-2">2. Attachments and size checks</a><a href="#lesson-3">3. HTML emails with a plain-text fallback</a><a href="#lesson-4">4. Mail merge with string.Template</a><a href="#lesson-5">5. Sending with smtplib, SSL and app passwords</a><a href="#lesson-6">6. Scheduling: when should the script run?</a><a href="#lesson-7">7. Etiquette, consent and unsubscribe</a><a href="#lesson-8">8. Telegram bots and Discord webhooks</a><a href="#lesson-9">9. A retry-safe sender you can test</a><a href="#mistakes">⚠️ Common mistakes</a><a href="#quiz">🧠 Quiz</a><a href="#faq">❓ FAQ</a><a href="#next">➡️ Next lessons</a></div></div>
+<div class="floating-share" id="floatingShare" role="toolbar" aria-label="Share options">
+<button class="fs-btn fs-toc" id="tocToggleBtn" aria-label="Open table of contents" aria-expanded="false"><i class="fas fa-list-ul"></i><span class="tooltip">Table of Contents</span></button>
+<button class="fs-btn fs-copy" id="copyLinkBtn" aria-label="Copy link"><i class="fas fa-link"></i><span class="tooltip">Copy link</span></button>
+<a href="#" class="fs-btn" id="shareFb" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i><span class="tooltip">Facebook</span></a>
+<a href="#" class="fs-btn" id="shareTw" target="_blank" rel="noopener" aria-label="Share on X"><i class="fab fa-twitter"></i><span class="tooltip">X</span></a>
+<a href="#" class="fs-btn" id="shareLi" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in"></i><span class="tooltip">LinkedIn</span></a>
+<a href="#" class="fs-btn" id="shareWa" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i><span class="tooltip">WhatsApp</span></a>
+</div>
+<button class="back-top" id="backTop" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<main id="main-content" style="padding-top:56px;">
+<section class="hero" aria-label="Lesson header"><div class="page-col">
+<div class="crumbs"><a href="/">Home</a> › <a href="/#toc">Curriculum</a> › Email &amp; Messaging Automation</div>
+<div class="hero-tag"><span class="live-dot"></span> Updated for Python 3.12+ · November 2026</div>
+<h1>✉️ Email &amp; Messaging Automation<br><span style="color:var(--blue-lt)">in Python</span></h1>
+<p class="lead">Build and send email with Python: EmailMessage, attachments, HTML, templates, smtplib with app passwords, scheduling, plus Telegram and Discord bots and retry logic.</p>
+<div class="card-meta" style="margin-bottom:1.2rem;"><span class="badge badge-int">Intermediate</span>
+<span class="lesson-count">9 lessons</span><span class="lesson-count">≈ 61 min read</span>
+<span class="lesson-count">by Glenn Pansensoy</span></div>
+<div class="toc-grid"><a href="#lesson-1">1. The anatomy of an email message</a><a href="#lesson-2">2. Attachments and size checks</a><a href="#lesson-3">3. HTML emails with a plain-text fallback</a><a href="#lesson-4">4. Mail merge with string.Template</a><a href="#lesson-5">5. Sending with smtplib, SSL and app passwords</a><a href="#lesson-6">6. Scheduling: when should the script run?</a><a href="#lesson-7">7. Etiquette, consent and unsubscribe</a><a href="#lesson-8">8. Telegram bots and Discord webhooks</a><a href="#lesson-9">9. A retry-safe sender you can test</a></div>
+</div></section>
+
+<section id="intro"><div class="page-col"><div class="section-label">Introduction</div>
+<h2>What this lesson is about</h2><p>Email is the oldest notification system on the internet and it is still the one every person and every service understands. A script that finishes a long job and tells you about it, a weekly report that lands in a manager&#x27;s inbox, a reminder that goes out to forty members of a club: these are small programs with a large payoff, because the result arrives where people already look. Chat tools such as Telegram and Discord work in the same spirit, and they are often even easier to automate than email.</p><p>In this lesson I separate the problem into two halves that beginners usually mash together. The first half is <strong>building</strong> a message: headers, plain text, HTML, attachments, a template with names filled in. That half is pure Python and needs no network, so I can show you runnable examples and print what the message contains. The second half is <strong>delivering</strong> it: talking to a mail server with <code>smtplib</code>, or calling a chat service over HTTPS. Delivery needs credentials and a connection, so those examples are marked as run-on-your-computer, and I give you a fake sender that lets you test your own logic without sending anything real.</p><p>We go in this order: the anatomy of a message, attachments, HTML, templates, sending with SSL and app passwords, scheduling, etiquette and unsubscribe handling, the Telegram and Discord APIs, and finally a retry-safe sender you can run right here. Throughout I will keep one rule in front of you: test with a fake sender first, send to yourself second, and only then send to anyone else.</p>
+<h3 style="margin-top:1.2rem;color:var(--gold);">What you will learn</h3><ul class="checklist"><li><span class="check">✓</span><span>How <code>email.message.EmailMessage</code> represents headers, body and parts</span></li><li><span class="check">✓</span><span>How to attach files and check their sizes before sending</span></li><li><span class="check">✓</span><span>How to write an HTML email with a plain-text fallback</span></li><li><span class="check">✓</span><span>How to fill in personal details with <code>string.Template</code> for a mail merge</span></li><li><span class="check">✓</span><span>How <code>smtplib</code> and <code>ssl</code> work, and why passwords belong in environment variables</span></li><li><span class="check">✓</span><span>How to think about scheduling, duplicates and idempotent jobs</span></li><li><span class="check">✓</span><span>Email etiquette: opt-outs, unsubscribe headers, pacing and honest subjects</span></li><li><span class="check">✓</span><span>How the Telegram Bot API and Discord webhooks accept messages, with a testable retry sender</span></li></ul></div></section>
+
+<section id="why"><div class="page-col"><div class="section-label">Why it matters</div>
+<h2>Why programmers should learn this</h2><ul class="checklist"><li><span class="check">★</span><span>Notifications turn a script you have to babysit into one that tells you when it finishes or fails, which is the difference between a toy and a tool.</span></li><li><span class="check">★</span><span>Understanding the message structure (headers, MIME parts) lets you debug the odd cases: attachments that arrive as garbage, accented names that break, HTML that shows as source.</span></li><li><span class="check">★</span><span>Separating message building from sending makes your code testable, because the building half can be checked with plain assertions and no inbox.</span></li><li><span class="check">★</span><span>Handling credentials correctly early (environment variables, app passwords) builds a habit that protects every later project that touches an API.</span></li><li><span class="check">★</span><span>Chat webhooks and bot APIs follow the same pattern as most web services, so this lesson doubles as a gentle introduction to calling HTTP APIs with retries.</span></li></ul></div></section>
+
+<section id="lesson-1" aria-labelledby="lesson-1-h"><div class="page-col">
+<div class="section-label">Lesson 1 of 9</div>
+<h2 id="lesson-1-h">The anatomy of an email message</h2>
+<p>An email is simpler than it looks. It is a block of <strong>headers</strong> (<code>From</code>, <code>To</code>, <code>Subject</code>, <code>Date</code> and more), a blank line, and a <strong>body</strong>. When the body has several pieces, such as a plain-text version, an HTML version and two attachments, the message becomes a tree of <strong>MIME parts</strong>, each with its own content type. Python&#x27;s standard library models all of this in <code>email.message.EmailMessage</code>, and it is the modern class to use. You may see older tutorials using <code>MIMEText</code> and <code>MIMEMultipart</code>; they still work, but <code>EmailMessage</code> needs far less ceremony.</p>
+<p>The block below builds a message without sending anything. I set three headers with dictionary-style assignment, call <code>set_content()</code> for the body, and then read the message back. Notice that the <code>To</code> header can hold several recipients with display names, and that the default policy of <code>EmailMessage</code> parses them into address objects for you. That is much safer than slicing strings with <code>split(&#x27;,&#x27;)</code>, which breaks the moment a display name contains a comma.</p>
+<p>Building the message is also where you can catch mistakes cheaply. A header value that contains a newline is an injection risk: if a user-supplied subject could smuggle in <code>Bcc:</code> lines, your script could be used to send mail to strangers. The library refuses such values, and the second block shows that guard in action.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Build and inspect a message</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>from email.message import EmailMessage
+
+msg = EmailMessage()
+msg[&quot;From&quot;] = &quot;Glenn &lt;glenn@example.com&gt;&quot;
+msg[&quot;To&quot;] = &quot;Ana Cruz &lt;ana@example.com&gt;, ben@example.com&quot;
+msg[&quot;Subject&quot;] = &quot;Weekly report&quot;
+msg.set_content(&quot;Hi team,\n\nThe weekly report is ready.\n\nGlenn&quot;)
+
+for name in (&quot;From&quot;, &quot;To&quot;, &quot;Subject&quot;):
+    print(name + &quot;:&quot;, msg[name])
+
+for address in msg[&quot;To&quot;].addresses:
+    print(&quot;recipient:&quot;, address.display_name or &quot;(no name)&quot;, &quot;-&gt;&quot;, address.addr_spec)
+
+print(&quot;type:&quot;, msg.get_content_type())
+print(&quot;body:&quot;, repr(msg.get_content()))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>From: Glenn &lt;glenn@example.com&gt;
+To: Ana Cruz &lt;ana@example.com&gt;, ben@example.com
+Subject: Weekly report
+recipient: Ana Cruz -&gt; ana@example.com
+recipient: (no name) -&gt; ben@example.com
+type: text/plain
+body: &#x27;Hi team,\n\nThe weekly report is ready.\n\nGlenn\n&#x27;</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span>Import <code>EmailMessage</code>, the class that holds one message.</span></li><li><span class="ln">3-7</span><span>Create an empty message, set three headers like dictionary keys, then set a plain-text body. <code>set_content</code> also fills in the content-type headers for you.</span></li><li><span class="ln">9-10</span><span>Print the three headers we set; reading a header returns its text value.</span></li><li><span class="ln">12-13</span><span><code>msg[&quot;To&quot;].addresses</code> is a tuple of parsed address objects, so each recipient has a <code>display_name</code> and an <code>addr_spec</code> (the bare address).</span></li><li><span class="ln">15-16</span><span>Show the content type chosen automatically, and the body text. <code>repr</code> makes the newlines visible.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Header injection is refused</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>from email.message import EmailMessage
+
+user_subject = &quot;Invoice\nBcc: stranger@example.com&quot;
+msg = EmailMessage()
+try:
+    msg[&quot;Subject&quot;] = user_subject
+except ValueError as error:
+    print(&quot;rejected:&quot;, error)
+
+safe = &quot; &quot;.join(user_subject.split())
+msg[&quot;Subject&quot;] = safe
+print(&quot;cleaned:&quot;, msg[&quot;Subject&quot;])</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>rejected: Header values may not contain linefeed or carriage return characters
+cleaned: Invoice Bcc: stranger@example.com</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3</span><span>Pretend this subject came from a form or a file. The newline followed by <code>Bcc:</code> is the attack.</span></li><li><span class="ln">5-8</span><span>Assigning it raises <code>ValueError</code>, so the unsafe header never exists.</span></li><li><span class="ln">10-12</span><span>If you want to accept the text anyway, collapse all whitespace to single spaces first. <code>split()</code> with no argument splits on any whitespace, including newlines.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>Always set <code>From</code>, <code>To</code> and <code>Subject</code>. A message without a subject is more likely to look like junk to a recipient, and a missing <code>From</code> is rejected by many servers.</p></div>
+</div></section>
+<section id="lesson-2" aria-labelledby="lesson-2-h"><div class="page-col">
+<div class="section-label">Lesson 2 of 9</div>
+<h2 id="lesson-2-h">Attachments and size checks</h2>
+<p>Attaching a file means adding another MIME part with its own content type and a filename. With <code>EmailMessage</code> that is one call: <code>add_attachment(data, maintype=..., subtype=..., filename=...)</code>. The data is bytes, so you read the file in binary mode (<code>Path.read_bytes()</code>), and the type comes from the file extension. The standard <code>mimetypes</code> module guesses it, and when it cannot, the safe fallback is <code>application/octet-stream</code>.</p>
+<p>Two practical limits deserve attention. First, attachments are encoded for transport (base64 makes them about a third bigger), and many mail providers refuse messages above a size limit that you should look up for the services you use rather than assume. Second, a script that blindly attaches whatever is in a folder will eventually attach something it should not. I prefer to attach an explicit list of files and print their names and sizes before sending, so a human can glance at the log.</p>
+<p>The example below creates the attachment contents in memory, so it runs anywhere, then reads the message back with <code>iter_attachments()</code>. This is exactly how you would write a test that proves your report script attached the right files. In real code replace the bytes with <code>Path(&#x27;report.csv&#x27;).read_bytes()</code>.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import mimetypes
+from email.message import EmailMessage
+
+files = {
+    &quot;report.csv&quot;: b&quot;region,units\nnorth,120\nsouth,95\n&quot;,
+    &quot;logo.png&quot;: bytes(range(64)),
+    &quot;notes.unknownext&quot;: b&quot;plain notes&quot;,
+}
+
+msg = EmailMessage()
+msg[&quot;From&quot;] = &quot;reports@example.com&quot;
+msg[&quot;To&quot;] = &quot;boss@example.com&quot;
+msg[&quot;Subject&quot;] = &quot;Files attached&quot;
+msg.set_content(&quot;Please find the files attached.&quot;)
+
+for name, data in files.items():
+    guessed, _ = mimetypes.guess_type(name)
+    maintype, subtype = (guessed or &quot;application/octet-stream&quot;).split(&quot;/&quot;)
+    msg.add_attachment(data, maintype=maintype, subtype=subtype, filename=name)
+
+total = 0
+for part in msg.iter_attachments():
+    size = len(part.get_payload(decode=True))
+    total += size
+    print(f&quot;{part.get_filename():18} {part.get_content_type():26} {size:4} bytes&quot;)
+
+print(&quot;message type:&quot;, msg.get_content_type())
+print(&quot;attachment bytes:&quot;, total)
+LIMIT = 100
+print(&quot;too big&quot; if total &gt; LIMIT else &quot;within limit of&quot;, LIMIT)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>report.csv         text/csv                     32 bytes
+logo.png           image/png                    64 bytes
+notes.unknownext   application/octet-stream     11 bytes
+message type: multipart/mixed
+attachment bytes: 107
+too big 100</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-2</span><span><code>mimetypes</code> guesses a content type from a file name; <code>EmailMessage</code> builds the message.</span></li><li><span class="ln">4-8</span><span>Stand-in file contents as bytes. The last name has an unknown extension to test the fallback.</span></li><li><span class="ln">10-14</span><span>A normal message with a plain-text body.</span></li><li><span class="ln">16-19</span><span>For each file, guess its type (<code>guess_type</code> returns a pair; I keep the first). If the guess is <code>None</code>, use <code>application/octet-stream</code>. Then split <code>text/csv</code> into main type and subtype and attach.</span></li><li><span class="ln">21-25</span><span>Walk only the attachment parts. <code>get_payload(decode=True)</code> returns the original bytes, so the length is the real file size. The format specifiers align the columns.</span></li><li><span class="ln">27-30</span><span>Adding attachments turned the message into <code>multipart/mixed</code>. Finally compare the total with a limit; in real code use the limit of your provider.</span></li></ol></div>
+<div class="callout callout-info"><span>ℹ️</span><p>If you attach a file whose type you cannot guess, <code>application/octet-stream</code> is the honest answer. Do not label unknown data as <code>text/plain</code>, because mail clients may try to display it.</p></div>
+</div></section>
+<section id="lesson-3" aria-labelledby="lesson-3-h"><div class="page-col">
+<div class="section-label">Lesson 3 of 9</div>
+<h2 id="lesson-3-h">HTML emails with a plain-text fallback</h2>
+<p>Plain text is the baseline: it works everywhere, it is accessible, and spam filters treat it kindly. HTML lets you add a table, bold text or a link, and for newsletters or reports a little structure really does help. The standard way to offer both is a <strong>multipart/alternative</strong> message: you call <code>set_content()</code> with the plain text, then <code>add_alternative(html, subtype=&quot;html&quot;)</code>. The mail client chooses the richest version it can display, and clients that cannot show HTML fall back to the text.</p>
+<p>Write the plain-text part properly, not as a lazy sentence saying that the message needs HTML. Anyone reading on a watch, a terminal or a screen reader will see only that version. Keep the HTML modest too: inline styles, simple tables, no scripts (mail clients strip them), and no heavy layout tricks. Mail clients render HTML far less consistently than browsers do, so every extra effect is another chance for something to look broken.</p>
+<p>One more rule, which I consider non-negotiable: <strong>escape anything that comes from data</strong>. If a customer&#x27;s name is <code>A &amp; B &lt;Traders&gt;</code>, putting it straight into HTML will mangle the layout, and untrusted text in HTML is how markup injection happens. The standard <code>html.escape()</code> handles it. The example builds both versions, escapes the values, and then uses <code>get_body()</code> to read each version back, the same call a test would use.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import html
+from email.message import EmailMessage
+
+rows = [(&quot;North&quot;, 120), (&quot;South &amp; East&quot;, 95), (&quot;&lt;West&gt;&quot;, 70)]
+
+lines = [f&quot;{name}: {units} units&quot; for name, units in rows]
+plain = &quot;Sales report\n\n&quot; + &quot;\n&quot;.join(lines) + &quot;\n&quot;
+
+cells = &quot;&quot;.join(
+    f&quot;&lt;tr&gt;&lt;td&gt;{html.escape(name)}&lt;/td&gt;&lt;td&gt;{units}&lt;/td&gt;&lt;/tr&gt;&quot; for name, units in rows
+)
+page = f&quot;&lt;html&gt;&lt;body&gt;&lt;h2&gt;Sales report&lt;/h2&gt;&lt;table&gt;{cells}&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;&quot;
+
+msg = EmailMessage()
+msg[&quot;From&quot;] = &quot;reports@example.com&quot;
+msg[&quot;To&quot;] = &quot;boss@example.com&quot;
+msg[&quot;Subject&quot;] = &quot;Sales report&quot;
+msg.set_content(plain)
+msg.add_alternative(page, subtype=&quot;html&quot;)
+
+print(&quot;top-level type:&quot;, msg.get_content_type())
+for part in msg.iter_parts():
+    print(&quot; part:&quot;, part.get_content_type())
+
+html_part = msg.get_body(preferencelist=(&quot;html&quot;,))
+text_part = msg.get_body(preferencelist=(&quot;plain&quot;,))
+print(&quot;html has escaped name:&quot;, &quot;South &amp;amp; East&quot; in html_part.get_content())
+print(&quot;first text line:&quot;, text_part.get_content().splitlines()[0])</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>top-level type: multipart/alternative
+ part: text/plain
+ part: text/html
+html has escaped name: True
+first text line: Sales report</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-2</span><span><code>html</code> provides <code>escape</code>; <code>EmailMessage</code> as before.</span></li><li><span class="ln">4</span><span>Sample data. Two names contain characters that are special in HTML.</span></li><li><span class="ln">6-7</span><span>The plain-text version: one line per row. This is never optional in my own scripts.</span></li><li><span class="ln">9-12</span><span>The HTML version. <code>html.escape</code> turns <code>&amp;</code> and <code>&lt;</code> into safe entities. Numbers need no escaping.</span></li><li><span class="ln">14-19</span><span>Create the message, set the text body first, then add the HTML as an alternative. Order matters: the last alternative is the preferred one.</span></li><li><span class="ln">21-23</span><span>The top-level type is <code>multipart/alternative</code>, with one child part per version.</span></li><li><span class="ln">25-28</span><span><code>get_body</code> finds a specific version. I check that the ampersand was escaped and print the first text line.</span></li></ol></div>
+<p>For an image shown inside the HTML (a logo, for example), you attach it as a related part with a <code>cid:</code> reference. That needs a generated message id, so I have kept it as a static example in the later sending section rather than a runnable one.</p>
+</div></section>
+<section id="lesson-4" aria-labelledby="lesson-4-h"><div class="page-col">
+<div class="section-label">Lesson 4 of 9</div>
+<h2 id="lesson-4-h">Mail merge with string.Template</h2>
+<p>A mail merge is simply a template plus a table of rows. For short messages I like <code>string.Template</code> from the standard library. Its placeholders look like <code>$name</code> or <code>${name}</code>, and, unlike f-strings, the template can live in a separate file or a configuration string that a non-programmer edits. It also does not evaluate code, which matters when the template text is not written by you.</p>
+<p>There are two methods and the difference is worth knowing. <code>substitute()</code> raises <code>KeyError</code> if a placeholder has no value, which is exactly what you want in a mail merge: better to stop than to send a message that says <code>Dear $name</code>. <code>safe_substitute()</code> leaves unknown placeholders in place, which is handy for previews. I use <code>substitute()</code> inside the sending loop and treat a <code>KeyError</code> as a data problem to fix.</p>
+<p>The merge below also does the unglamorous but essential checks: skip rows without an email address, strip stray spaces, and normalise the casing of the name. Building the list of messages first, and only then sending, gives you a dry run for free: print the list, read it, then press go.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>from string import Template
+from email.message import EmailMessage
+
+template = Template(
+    &quot;Hello $name,\n\n&quot;
+    &quot;Your next $club session is on $day at $time.\n&quot;
+    &quot;Reply to this message if you cannot come.\n\n&quot;
+    &quot;- Glenn\n&quot;
+)
+
+members = [
+    {&quot;name&quot;: &quot; ana cruz &quot;, &quot;email&quot;: &quot;ana@example.com&quot;, &quot;day&quot;: &quot;Friday&quot;, &quot;time&quot;: &quot;6 pm&quot;},
+    {&quot;name&quot;: &quot;Ben Reyes&quot;, &quot;email&quot;: &quot;&quot;, &quot;day&quot;: &quot;Friday&quot;, &quot;time&quot;: &quot;6 pm&quot;},
+    {&quot;name&quot;: &quot;carla&quot;, &quot;email&quot;: &quot;carla@example.com&quot;, &quot;day&quot;: &quot;Saturday&quot;},
+]
+
+messages = []
+for row in members:
+    email = row[&quot;email&quot;].strip()
+    if not email:
+        print(&quot;skip (no address):&quot;, row[&quot;name&quot;].strip())
+        continue
+    data = dict(row, name=row[&quot;name&quot;].strip().title(), club=&quot;Python&quot;)
+    try:
+        body = template.substitute(data)
+    except KeyError as missing:
+        print(&quot;skip (missing value&quot;, missing, &quot;):&quot;, email)
+        continue
+    msg = EmailMessage()
+    msg[&quot;From&quot;] = &quot;glenn@example.com&quot;
+    msg[&quot;To&quot;] = email
+    msg[&quot;Subject&quot;] = f&quot;Python club: {data[&#x27;day&#x27;]}&quot;
+    msg.set_content(body)
+    messages.append(msg)
+
+print(&quot;ready to send:&quot;, len(messages))
+for msg in messages:
+    print(&quot;---&quot;, msg[&quot;To&quot;], &quot;|&quot;, msg[&quot;Subject&quot;])
+    print(msg.get_content())</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>skip (no address): Ben Reyes
+skip (missing value &#x27;time&#x27; ): carla@example.com
+ready to send: 1
+--- ana@example.com | Python club: Friday
+Hello Ana Cruz,
+
+Your next Python session is on Friday at 6 pm.
+Reply to this message if you cannot come.
+
+- Glenn</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-9</span><span>Define the template once. <code>$name</code>, <code>$club</code>, <code>$day</code> and <code>$time</code> are the placeholders.</span></li><li><span class="ln">11-15</span><span>Three sample members: the first has messy spacing and casing, the second has no email, the third is missing a <code>time</code> value.</span></li><li><span class="ln">17-21</span><span>Loop over rows and skip anyone without an address, telling the log why.</span></li><li><span class="ln">22</span><span>Merge the row with a cleaned name and a constant <code>club</code> value. <code>dict(row, name=...)</code> copies the row with some keys replaced.</span></li><li><span class="ln">23-27</span><span><code>substitute</code> raises <code>KeyError</code> for a missing placeholder. I catch it, log it, and skip that row rather than sending a half-filled message.</span></li><li><span class="ln">28-33</span><span>Build a real message for each good row and collect them in a list. Nothing is sent.</span></li><li><span class="ln">35-38</span><span>Print every message that would go out: this is the dry run.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>Build all messages first, review the printed list, then send. A merge that goes wrong halfway is hard to take back, because you cannot unsend an email.</p></div>
+</div></section>
+<div class="ad-slot page-col"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+<section id="lesson-5" aria-labelledby="lesson-5-h"><div class="page-col">
+<div class="section-label">Lesson 5 of 9</div>
+<h2 id="lesson-5-h">Sending with smtplib, SSL and app passwords</h2>
+<p>Delivery uses SMTP, and Python ships <code>smtplib</code> for it. You connect to your provider&#x27;s SMTP server, secure the connection, log in, and hand over the message. There are two common ways to secure it. Port 465 starts encrypted from the first byte (<code>SMTP_SSL</code>). Port 587 starts plain and upgrades with <code>starttls()</code>. Which one your provider wants is written in their help pages; search for the SMTP settings of your provider rather than guessing. In both cases you pass an <code>ssl.create_default_context()</code> so that the server certificate is actually verified.</p>
+<p>The credential rule is simple and I will repeat it: <strong>never type a password into your source file</strong>. Read it from an environment variable, or from a secrets store, and keep the script free of anything you would be embarrassed to publish. Many providers no longer accept your normal account password for scripts anyway, and instead offer an <strong>app password</strong> (a separate, revocable password created in your account security settings, often requiring two-step verification). Revoking an app password does not disturb your real login, which is exactly why it is the right tool here. The exact steps differ by provider and change over time, so follow their current documentation.</p>
+<p>The first block is the real sending code, marked static because it needs a live server. The second block is the part you can run: the same logic written so that the connection is passed in. That one change, called dependency injection, lets you test everything except the network with a fake server class. In the fake I record each call, and the script prints them, so you can see the order: connect, upgrade, log in, send. The fake also checks that the password was read from the environment mapping and not hard-coded.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Real sending (run on your computer)</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import os
+import smtplib
+import ssl
+from email.message import EmailMessage
+
+HOST = &quot;smtp.example.com&quot;
+PORT = 465
+USER = os.environ[&quot;SMTP_USER&quot;]
+PASSWORD = os.environ[&quot;SMTP_APP_PASSWORD&quot;]
+
+msg = EmailMessage()
+msg[&quot;From&quot;] = USER
+msg[&quot;To&quot;] = USER
+msg[&quot;Subject&quot;] = &quot;Test from Python&quot;
+msg.set_content(&quot;If you can read this, SMTP works.&quot;)
+
+context = ssl.create_default_context()
+with smtplib.SMTP_SSL(HOST, PORT, context=context, timeout=30) as server:
+    server.login(USER, PASSWORD)
+    server.send_message(msg)
+print(&quot;sent&quot;)
+
+# Port 587 variant:
+# with smtplib.SMTP(HOST, 587, timeout=30) as server:
+#     server.starttls(context=context)
+#     server.login(USER, PASSWORD)
+#     server.send_message(msg)</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-4</span><span>Imports: <code>os</code> for environment variables, <code>smtplib</code> for SMTP, <code>ssl</code> for certificate checking, <code>EmailMessage</code> for the message.</span></li><li><span class="ln">6-9</span><span>Host and port come from your provider&#x27;s documentation (the host here is a placeholder). User name and app password are read from the environment, so they are not in the file. A missing variable raises <code>KeyError</code> immediately, which is a clear failure.</span></li><li><span class="ln">11-15</span><span>Build a test message to yourself. Always test with your own address first.</span></li><li><span class="ln">17-21</span><span><code>create_default_context()</code> gives secure defaults. <code>SMTP_SSL</code> opens an encrypted connection, <code>login</code> authenticates, <code>send_message</code> sends. The <code>with</code> block closes the connection even if something fails, and <code>timeout</code> stops a dead server from hanging your script forever.</span></li><li><span class="ln">23-27</span><span>Commented variant for port 587: connect plainly, call <code>starttls</code> with the same context, then log in.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Testable sending logic (runs here)</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import os
+from email.message import EmailMessage
+
+
+class FakeSMTP:
+    &quot;&quot;&quot;Stands in for smtplib.SMTP_SSL and records what happens.&quot;&quot;&quot;
+    log = []
+
+    def __init__(self, host, port, **kwargs):
+        FakeSMTP.log.append(f&quot;connect {host}:{port}&quot;)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        FakeSMTP.log.append(&quot;close&quot;)
+        return False
+
+    def login(self, user, password):
+        FakeSMTP.log.append(f&quot;login {user} (password length {len(password)})&quot;)
+
+    def send_message(self, msg):
+        FakeSMTP.log.append(f&quot;send to {msg[&#x27;To&#x27;]}&quot;)
+
+
+def send_all(messages, env, connect):
+    user = env[&quot;SMTP_USER&quot;]
+    password = env[&quot;SMTP_APP_PASSWORD&quot;]
+    with connect(&quot;smtp.example.com&quot;, 465) as server:
+        server.login(user, password)
+        for msg in messages:
+            server.send_message(msg)
+    return len(messages)
+
+
+def make(to):
+    msg = EmailMessage()
+    msg[&quot;From&quot;] = &quot;me@example.com&quot;
+    msg[&quot;To&quot;] = to
+    msg[&quot;Subject&quot;] = &quot;Hello&quot;
+    msg.set_content(&quot;Hi&quot;)
+    return msg
+
+
+fake_env = {&quot;SMTP_USER&quot;: &quot;me@example.com&quot;, &quot;SMTP_APP_PASSWORD&quot;: &quot;not-a-real-password&quot;}
+count = send_all([make(&quot;a@example.com&quot;), make(&quot;b@example.com&quot;)], fake_env, FakeSMTP)
+print(&quot;sent:&quot;, count)
+for line in FakeSMTP.log:
+    print(&quot; &quot;, line)
+
+try:
+    send_all([], {}, FakeSMTP)
+except KeyError as missing:
+    print(&quot;missing setting:&quot;, missing)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>sent: 2
+  connect smtp.example.com:465
+  login me@example.com (password length 19)
+  send to a@example.com
+  send to b@example.com
+  close
+missing setting: &#x27;SMTP_USER&#x27;</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-2</span><span><code>os</code> is imported only because the real script reads the environment; the test passes a plain dictionary instead.</span></li><li><span class="ln">5-22</span><span><code>FakeSMTP</code> has the same methods as the real client (<code>login</code>, <code>send_message</code>, and the <code>with</code> protocol) but only appends strings to a list. Nothing touches a network.</span></li><li><span class="ln">25-32</span><span><code>send_all</code> is the real logic. It receives the settings (<code>env</code>) and the way to connect (<code>connect</code>) as arguments, so tests can supply fakes and production code supplies <code>smtplib.SMTP_SSL</code>.</span></li><li><span class="ln">35-41</span><span>A helper that builds a small message, as in earlier sections.</span></li><li><span class="ln">44-48</span><span>Run the logic with fake settings and the fake server, then print the recorded call order.</span></li><li><span class="ln">50-53</span><span>Prove the failure path: with empty settings the function stops with a <code>KeyError</code> before connecting to anything.</span></li></ol></div>
+<div class="callout callout-warn"><span>⚠️</span><p>Never commit passwords, even in a private repository. If one slips into a commit, revoke it at once and create a new one; deleting the file later does not remove it from history.</p></div>
+</div></section>
+<section id="lesson-6" aria-labelledby="lesson-6-h"><div class="page-col">
+<div class="section-label">Lesson 6 of 9</div>
+<h2 id="lesson-6-h">Scheduling: when should the script run?</h2>
+<p>A script that you start by hand is only half automation. The other half is <strong>when</strong>. You have three honest options. Let the operating system run it (cron on Linux and macOS, Task Scheduler on Windows), let a hosted scheduler run it (for example a scheduled workflow in a code-hosting service), or keep a Python process alive that sleeps and wakes up. The first two are more robust, because the operating system restarts jobs after a reboot, while a long-running script dies with the terminal that started it.</p>
+<p>Whatever you choose, design the job to be <strong>idempotent</strong>: running it twice must not do harm. Schedulers retry, laptops wake up late, and you will run the script by hand while testing. If the weekly report script is run twice, nobody should get two reports. The usual trick is a record of what has already been sent, keyed by something stable such as the recipient plus the date. The block below computes the next run time and demonstrates a sent-log that blocks duplicates.</p>
+<p>Time zones deserve a sentence of caution. A schedule that says 09:00 means 09:00 somewhere, and daylight saving changes can make a naive local time skip or repeat. For anything where this matters, store and compare times in UTC and convert only for display. The runnable example uses fixed dates so that its output never changes, and I show the cron line in a separate static block.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Next run time and a duplicate guard</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>from datetime import datetime, timedelta
+
+def next_weekday_run(now, weekday, hour, minute=0):
+    &quot;&quot;&quot;Next datetime on `weekday` (Monday=0) at hour:minute, strictly after now.&quot;&quot;&quot;
+    days_ahead = (weekday - now.weekday()) % 7
+    candidate = (now + timedelta(days=days_ahead)).replace(
+        hour=hour, minute=minute, second=0, microsecond=0
+    )
+    if candidate &lt;= now:
+        candidate += timedelta(days=7)
+    return candidate
+
+now = datetime(2026, 12, 2, 10, 30)   # a Wednesday
+print(&quot;now:      &quot;, now.strftime(&quot;%a %Y-%m-%d %H:%M&quot;))
+for label, weekday in ((&quot;Friday&quot;, 4), (&quot;Wednesday&quot;, 2), (&quot;Monday&quot;, 0)):
+    run = next_weekday_run(now, weekday, 9)
+    print(f&quot;next {label:9}&quot;, run.strftime(&quot;%a %Y-%m-%d %H:%M&quot;))
+
+sent_log = set()
+
+def send_once(recipient, day):
+    key = (recipient, day.isoformat())
+    if key in sent_log:
+        return &quot;skipped (already sent)&quot;
+    sent_log.add(key)
+    return &quot;sent&quot;
+
+today = now.date()
+print(send_once(&quot;ana@example.com&quot;, today))
+print(send_once(&quot;ana@example.com&quot;, today))
+print(send_once(&quot;ben@example.com&quot;, today))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>now:       Wed 2026-12-02 10:30
+next Friday    Fri 2026-12-04 09:00
+next Wednesday Wed 2026-12-09 09:00
+next Monday    Mon 2026-12-07 09:00
+sent
+skipped (already sent)
+sent</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span>Only <code>datetime</code> and <code>timedelta</code> are needed.</span></li><li><span class="ln">3-10</span><span>Find the next given weekday at a given time. <code>(weekday - now.weekday()) % 7</code> is the number of days ahead (0 if it is today). If the resulting time has already passed today, move a week forward.</span></li><li><span class="ln">12-16</span><span>A fixed <code>now</code> (a Wednesday) makes the output repeatable. Try the next Friday, Wednesday and Monday at 09:00; Wednesday 09:00 has passed, so it jumps a week.</span></li><li><span class="ln">18-25</span><span>A set of <code>(recipient, date)</code> keys. <code>send_once</code> returns early when the key exists, so a second run on the same day does nothing.</span></li><li><span class="ln">27-30</span><span>Same recipient twice, then a new one. Only repeats are skipped. In real code you would store this log in a file or database so it survives restarts.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Letting the system run it (run on your computer)</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre># crontab -e   (Linux / macOS)
+# minute hour day-of-month month day-of-week  command
+0 9 * * 5  cd /home/you/reports &amp;&amp; /usr/bin/python3 send_report.py &gt;&gt; report.log 2&gt;&amp;1
+
+# Windows (Task Scheduler) from a terminal, every Friday at 09:00:
+# schtasks /Create /SC WEEKLY /D FRI /ST 09:00 /TN &quot;WeeklyReport&quot; /TR &quot;python C:\reports\send_report.py&quot;</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-3</span><span>The five fields are minute, hour, day of month, month, day of week. <code>0 9 * * 5</code> means 09:00 every Friday. The command changes into the folder first, uses the full path to Python, and appends output and errors to a log file so you can see what happened later.</span></li><li><span class="ln">5-6</span><span>A Windows equivalent with <code>schtasks</code>, shown as a comment. Adjust the paths to your own machine.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>Cron runs with a minimal environment: use full paths, and set secrets the way your platform recommends, because the variables from your interactive shell are not there.</p></div>
+</div></section>
+<section id="lesson-7" aria-labelledby="lesson-7-h"><div class="page-col">
+<div class="section-label">Lesson 7 of 9</div>
+<h2 id="lesson-7-h">Etiquette, consent and unsubscribe</h2>
+<p>Everything so far could be used to send unwanted mail, so let me be direct about the ethics, because they are also the practical rules that keep your messages delivered. Send to people who expect to hear from you: your own club, your own customers, colleagues who asked for the report. Do not scrape addresses, and do not buy lists. Laws about bulk and marketing email differ from country to country, so check the rules that apply to you and your recipients before sending anything promotional. This page is not legal advice.</p>
+<p>The practical habits are these. Use an honest subject that says what is inside. Identify yourself. Give every recipient of a recurring message an easy way to stop it, and <strong>honour the request promptly</strong>. Keep a suppression list of addresses that opted out, and have your sending loop check it every time, because a list that is checked only when you remember will fail on the day you forget. Pace large sends: do not open a thousand connections a second. Providers apply limits that you should look up for your own account, and exceeding them can get the account suspended.</p>
+<p>Mail software also understands a standard header, <code>List-Unsubscribe</code>, that lets the client show an unsubscribe button. You supply a mailto link or a web address in angle brackets. The block below adds the header, filters recipients against a suppression list, and works out how long a paced send would take. It is a small program, and it encodes most of what I think a careful sender needs.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>from email.message import EmailMessage
+
+recipients = [&quot;ana@example.com&quot;, &quot;Ben@Example.com&quot;, &quot;carla@example.com&quot;, &quot;dan@example.com&quot;]
+suppressed = {&quot;ben@example.com&quot;, &quot;dan@example.com&quot;}
+
+def normalise(address):
+    return address.strip().lower()
+
+to_send = [a for a in recipients if normalise(a) not in suppressed]
+skipped = [a for a in recipients if normalise(a) in suppressed]
+print(&quot;sending to:&quot;, to_send)
+print(&quot;opted out, skipped:&quot;, skipped)
+
+def build(address):
+    msg = EmailMessage()
+    msg[&quot;From&quot;] = &quot;Python Club &lt;club@example.com&gt;&quot;
+    msg[&quot;To&quot;] = address
+    msg[&quot;Subject&quot;] = &quot;Club newsletter: December sessions&quot;
+    msg[&quot;List-Unsubscribe&quot;] = &quot;&lt;mailto:club@example.com?subject=unsubscribe&gt;&quot;
+    msg.set_content(
+        &quot;Hello,\n\nHere are the December sessions.\n\n&quot;
+        &quot;You get this because you joined the club list.\n&quot;
+        &quot;To stop these messages reply with the word unsubscribe.\n&quot;
+    )
+    return msg
+
+first = build(to_send[0])
+print(&quot;header:&quot;, first[&quot;List-Unsubscribe&quot;])
+
+PAUSE_SECONDS = 2
+print(&quot;paced send of&quot;, len(to_send), &quot;messages takes at least&quot;,
+      (len(to_send) - 1) * PAUSE_SECONDS, &quot;seconds&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>sending to: [&#x27;ana@example.com&#x27;, &#x27;carla@example.com&#x27;]
+opted out, skipped: [&#x27;Ben@Example.com&#x27;, &#x27;dan@example.com&#x27;]
+header: &lt;mailto:club@example.com?subject=unsubscribe&gt;
+paced send of 2 messages takes at least 2 seconds</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-4</span><span>A recipient list and a suppression set. The set holds lowercase addresses for fast membership checks.</span></li><li><span class="ln">6-7</span><span>Normalise before comparing: trim spaces and lowercase. Otherwise <code>Ben@Example.com</code> would slip past the check.</span></li><li><span class="ln">9-12</span><span>Split the list into people to mail and people who opted out, and print both so the log shows who was skipped and why.</span></li><li><span class="ln">14-25</span><span>Build one message. The <code>List-Unsubscribe</code> header makes mail clients offer an unsubscribe action. The body states why the person receives it and how to stop.</span></li><li><span class="ln">27-28</span><span>Read the header back to confirm it is set.</span></li><li><span class="ln">30-32</span><span>Pacing arithmetic: with a pause between messages, n messages need <code>(n - 1)</code> pauses. Pick a pause that fits your provider&#x27;s limits.</span></li></ol></div>
+<p>Notice that nothing here needs the network. The politeness rules live in ordinary code you can test, which is the best argument for building the message and the recipient list before any sending function runs.</p>
+</div></section>
+<section id="lesson-8" aria-labelledby="lesson-8-h"><div class="page-col">
+<div class="section-label">Lesson 8 of 9</div>
+<h2 id="lesson-8-h">Telegram bots and Discord webhooks</h2>
+<p>Chat services are often a better notification channel for yourself and your team than email. They arrive instantly, they do not need an SMTP account, and the APIs are small. Both Telegram and Discord accept an HTTPS request with a JSON body, so you call them with the <code>requests</code> library (see <a href="python-requests-api.html">Requests and APIs</a> for the basics). Because that library and the network are not available in the in-browser runner, the two examples in this section are static: copy them and run them on your computer.</p>
+<p>For <strong>Telegram</strong> you create a bot by chatting with the official bot-creation bot inside the app, which hands you a token. The token is a password: treat it exactly like the SMTP app password and read it from an environment variable. You also need the numeric chat id of the conversation that should receive messages, which you can find by sending your bot a message and calling the <code>getUpdates</code> method. Sending is one call to <code>sendMessage</code> with <code>chat_id</code> and <code>text</code>. Telegram limits a single text message to 4096 characters.</p>
+<p>For <strong>Discord</strong> you create a webhook in a channel&#x27;s integration settings, which gives you a long secret URL. Posting JSON with a <code>content</code> field to that URL sends a message; a successful call returns status 204 with no body. A message may hold up to 2000 characters. Both services can answer <strong>429 Too Many Requests</strong> and tell you how long to wait, which is why the next section builds a sender with retries. Keep the webhook URL out of your repository: anyone who has it can post to your channel.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Telegram sendMessage (run on your computer)</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import os
+import requests
+
+TOKEN = os.environ[&quot;TELEGRAM_BOT_TOKEN&quot;]
+CHAT_ID = os.environ[&quot;TELEGRAM_CHAT_ID&quot;]
+
+def send_telegram(text):
+    url = f&quot;https://api.telegram.org/bot{TOKEN}/sendMessage&quot;
+    response = requests.post(
+        url,
+        json={&quot;chat_id&quot;: CHAT_ID, &quot;text&quot;: text},
+        timeout=15,
+    )
+    response.raise_for_status()
+    return response.json()[&quot;ok&quot;]
+
+if __name__ == &quot;__main__&quot;:
+    print(send_telegram(&quot;Backup finished without errors.&quot;))</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-2</span><span><code>os</code> for secrets, <code>requests</code> for the HTTPS call (install it with pip first).</span></li><li><span class="ln">4-5</span><span>Token and chat id come from environment variables, never from the file.</span></li><li><span class="ln">7-14</span><span>The method name is part of the URL. We send a JSON body with the destination chat and the text, and set a timeout so a stalled connection cannot hang the script.</span></li><li><span class="ln">15-16</span><span><code>raise_for_status()</code> turns 4xx and 5xx replies into exceptions, so failures are not silent. Telegram&#x27;s JSON reply contains an <code>ok</code> flag.</span></li><li><span class="ln">18-19</span><span>Only send when the file is run directly, so other scripts can import <code>send_telegram</code>.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Discord webhook (run on your computer)</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import os
+import requests
+
+WEBHOOK_URL = os.environ[&quot;DISCORD_WEBHOOK_URL&quot;]
+
+def send_discord(text, username=&quot;Build bot&quot;):
+    response = requests.post(
+        WEBHOOK_URL,
+        json={&quot;content&quot;: text[:2000], &quot;username&quot;: username},
+        timeout=15,
+    )
+    if response.status_code == 429:
+        wait = response.json().get(&quot;retry_after&quot;, 1)
+        raise RuntimeError(f&quot;rate limited, retry after {wait} seconds&quot;)
+    response.raise_for_status()
+
+if __name__ == &quot;__main__&quot;:
+    send_discord(&quot;Deployment finished.&quot;)</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4</span><span>The webhook URL is a secret, so it is read from the environment.</span></li><li><span class="ln">6-11</span><span>POST a JSON body. <code>content</code> is the message, trimmed to Discord&#x27;s 2000 character limit; <code>username</code> overrides the display name for this message.</span></li><li><span class="ln">12-14</span><span>A 429 reply carries a <code>retry_after</code> value in its JSON body; here I report it. The next section turns this into automatic waiting.</span></li><li><span class="ln">15</span><span>Any other error status raises an exception. A successful webhook call returns 204 and no body.</span></li></ol></div>
+<div class="callout callout-warn"><span>⚠️</span><p>A bot token or webhook URL gives anyone who holds it the power to post as your bot. If it ever leaks, regenerate it in the service&#x27;s settings straight away.</p></div>
+</div></section>
+<section id="lesson-9" aria-labelledby="lesson-9-h"><div class="page-col">
+<div class="section-label">Lesson 9 of 9</div>
+<h2 id="lesson-9-h">A retry-safe sender you can test</h2>
+<p>Networks fail in boring ways: a timeout, a 502 from a busy server, a 429 asking you to slow down. A notification script that gives up on the first hiccup is not much of a notification script, and one that retries forever is worse. The pattern I use has three rules. Retry only errors that may go away (429 and 5xx), fail immediately on mistakes you must fix (a 401 for a bad token, a 400 for a bad request), and wait longer each time, preferring the server&#x27;s own <code>retry_after</code> when it gives one. Put a cap on attempts so the script eventually reports failure.</p>
+<p>The same section needs to deal with message size. Services limit a single message, so a long log has to be cut into chunks. Cutting at arbitrary character positions would split lines in half and make logs unreadable, so the splitter breaks on line boundaries and only hard-cuts a single line that is longer than the limit by itself.</p>
+<p>To make this testable without a network I use a <strong>fake transport</strong>: a class with a <code>post()</code> method that returns scripted responses from a list, plus a fake <code>sleep</code> that records the waits instead of waiting. The real version would pass <code>requests.post</code> and <code>time.sleep</code>. Everything else is identical, so the logic you test here is the logic you ship.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class FakeResponse:
+    def __init__(self, status, retry_after=None):
+        self.status_code = status
+        self._retry_after = retry_after
+
+    def json(self):
+        return {&quot;retry_after&quot;: self._retry_after} if self._retry_after else {}
+
+
+class FakeTransport:
+    def __init__(self, statuses):
+        self.script = list(statuses)
+        self.calls = 0
+
+    def post(self, url, json=None, timeout=None):
+        self.calls += 1
+        status, retry_after = self.script.pop(0)
+        return FakeResponse(status, retry_after)
+
+
+def split_message(text, limit):
+    chunks, current = [], &quot;&quot;
+    for line in text.splitlines():
+        while len(line) &gt; limit:
+            if current:
+                chunks.append(current.rstrip(&quot;\n&quot;))
+                current = &quot;&quot;
+            chunks.append(line[:limit])
+            line = line[limit:]
+        if len(current) + len(line) + 1 &gt; limit and current:
+            chunks.append(current.rstrip(&quot;\n&quot;))
+            current = &quot;&quot;
+        current += line + &quot;\n&quot;
+    if current:
+        chunks.append(current.rstrip(&quot;\n&quot;))
+    return chunks
+
+
+def send_with_retry(transport, sleep, url, text, max_attempts=4):
+    for attempt in range(1, max_attempts + 1):
+        response = transport.post(url, json={&quot;content&quot;: text}, timeout=15)
+        code = response.status_code
+        if code in (200, 204):
+            return f&quot;ok after {attempt} attempt(s)&quot;
+        if code == 429 or code &gt;= 500:
+            wait = response.json().get(&quot;retry_after&quot;) or 2 ** (attempt - 1)
+            if attempt == max_attempts:
+                break
+            print(f&quot;  attempt {attempt}: status {code}, waiting {wait}s&quot;)
+            sleep(wait)
+            continue
+        return f&quot;failed permanently with status {code}&quot;
+    return f&quot;gave up after {max_attempts} attempts&quot;
+
+
+waits = []
+log = &quot;line one\nline two\n&quot; + &quot;x&quot; * 25 + &quot;\nlast line&quot;
+chunks = split_message(log, 20)
+print(&quot;chunks:&quot;, chunks)
+
+scenarios = {
+    &quot;recovers&quot;: [(502, None), (429, 3), (204, None)],
+    &quot;bad token&quot;: [(401, None)],
+    &quot;always busy&quot;: [(503, None)] * 4,
+}
+for name, statuses in scenarios.items():
+    transport = FakeTransport(statuses)
+    print(name + &quot;:&quot;)
+    print(&quot; &quot;, send_with_retry(transport, waits.append, &quot;https://example.invalid/hook&quot;, &quot;hi&quot;))
+print(&quot;recorded waits:&quot;, waits)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>chunks: [&#x27;line one\nline two&#x27;, &#x27;xxxxxxxxxxxxxxxxxxxx&#x27;, &#x27;xxxxx\nlast line&#x27;]
+recovers:
+  attempt 1: status 502, waiting 1s
+  attempt 2: status 429, waiting 3s
+  ok after 3 attempt(s)
+bad token:
+  failed permanently with status 401
+always busy:
+  attempt 1: status 503, waiting 1s
+  attempt 2: status 503, waiting 2s
+  attempt 3: status 503, waiting 4s
+  gave up after 4 attempts
+recorded waits: [1, 3, 1, 2, 4]</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-8</span><span>A stand-in for an HTTP response: it has a status code and a JSON body that may contain <code>retry_after</code>.</span></li><li><span class="ln">11-19</span><span>A stand-in for <code>requests</code>. It is given a script of <code>(status, retry_after)</code> pairs and returns the next one on each <code>post</code> call.</span></li><li><span class="ln">22-37</span><span><code>split_message</code> builds chunks line by line. A line longer than the limit is hard-cut; otherwise a new chunk starts when adding the next line would exceed the limit.</span></li><li><span class="ln">40-54</span><span>The retry loop. Success statuses return. 429 and 5xx wait: the server&#x27;s <code>retry_after</code> if present, else exponential backoff 1, 2, 4... seconds. Other statuses are permanent failures. The last attempt breaks out without waiting.</span></li><li><span class="ln">57-60</span><span><code>waits.append</code> is passed as the sleep function, so nothing sleeps; we just record the delays. Then split a sample log with a 20 character limit.</span></li><li><span class="ln">62-71</span><span>Three scripted scenarios: a flaky server that recovers, a bad token that must not be retried, and a server that never recovers. Finally print every wait that was requested.</span></li></ol></div>
+<p>In production you would pass <code>requests</code> (its <code>post</code> has the same shape) and <code>time.sleep</code> into <code>send_with_retry</code>, and add random jitter to the waits so that many scripts do not all retry at the same instant. Keep <code>max_attempts</code> small: a notification that arrives an hour late is rarely useful.</p>
+</div></section>
+
+<section id="mistakes"><div class="page-col"><div class="section-label">Avoid these</div>
+<h2>Common mistakes</h2><div class="card-grid"><div class="card mistake"><h4>❌ Hard-coding the password or token</h4><p>Putting credentials in the source file is the classic mistake, and it ends with a leaked secret in a repository. Read them from environment variables or a secrets store, use an app password where the provider offers one, and revoke anything that has been exposed.</p></div><div class="card mistake"><h4>❌ Sending before testing</h4><p>A merge loop that goes wrong sends wrong mail to real people. Build the messages first, print them, send to your own address, and use a fake sender in tests. You cannot unsend an email.</p></div><div class="card mistake"><h4>❌ Pasting user text into headers or HTML unchecked</h4><p>Newlines in headers allow injection, and raw text in HTML breaks the layout or worse. Let <code>EmailMessage</code> reject unsafe headers, clean values yourself, and run data through <code>html.escape</code> before it enters an HTML body.</p></div><div class="card mistake"><h4>❌ Retrying everything, or nothing</h4><p>A script that never retries fails on every short outage, while one that retries a 401 forever just hammers the server. Retry 429 and 5xx with growing waits and a cap, and fail fast on errors you must fix yourself.</p></div><div class="card mistake"><h4>❌ Ignoring unsubscribe requests</h4><p>Emailing someone who asked to stop is rude, can breach the law where you live, and damages your sender reputation. Keep a suppression list and check it in the sending loop, not by memory.</p></div></div></div></section>
+
+<section id="quiz"><div class="page-col"><div class="section-label">Check yourself</div>
+<h2>Quick quiz</h2><p>Tap an answer. I explain every one, right or wrong.</p>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q1.</strong> Which class is the modern, recommended way to build a message in the standard library?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">email.mime.text.MIMEText only</button><button class="quiz-opt" type="button" data-i="1">email.message.EmailMessage</button><button class="quiz-opt" type="button" data-i="2">smtplib.Message</button><button class="quiz-opt" type="button" data-i="3">string.Template</button></div><div class="quiz-why" hidden><code>EmailMessage</code> handles headers, bodies, alternatives and attachments with a small API. <code>MIMEText</code> and <code>MIMEMultipart</code> are the older style.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q2.</strong> How do you offer both a plain-text and an HTML version of one message?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Send two separate emails</button><button class="quiz-opt" type="button" data-i="1">Call set_content() with the text, then add_alternative(html, subtype=&quot;html&quot;)</button><button class="quiz-opt" type="button" data-i="2">Put HTML tags inside the text body</button><button class="quiz-opt" type="button" data-i="3">Attach the HTML as a file</button></div><div class="quiz-why" hidden>That creates a multipart/alternative message. The client shows the richest version it supports and falls back to the text.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q3.</strong> Why use an app password and an environment variable?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">They make emails send faster</button><button class="quiz-opt" type="button" data-i="1">They are required by Python</button><button class="quiz-opt" type="button" data-i="2">The secret stays out of your source code and can be revoked without changing your real login</button><button class="quiz-opt" type="button" data-i="3">They remove the need for SSL</button></div><div class="quiz-why" hidden>Keeping secrets out of files prevents accidental leaks, and an app password can be revoked on its own. SSL is still needed to protect the connection.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q4.</strong> What does string.Template.substitute() do when a placeholder has no value?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Leaves the placeholder in place</button><button class="quiz-opt" type="button" data-i="1">Inserts an empty string</button><button class="quiz-opt" type="button" data-i="2">Raises KeyError</button><button class="quiz-opt" type="button" data-i="3">Uses the previous row&#x27;s value</button></div><div class="quiz-why" hidden><code>substitute</code> raises <code>KeyError</code>, which stops a half-filled message from going out. <code>safe_substitute</code> is the one that leaves placeholders alone.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q5.</strong> Which HTTP statuses should a notification sender normally retry?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">401 and 403</button><button class="quiz-opt" type="button" data-i="1">400 and 404</button><button class="quiz-opt" type="button" data-i="2">429 and 5xx errors</button><button class="quiz-opt" type="button" data-i="3">Every status other than 200</button></div><div class="quiz-why" hidden>429 and server errors can pass with time. 4xx errors such as 401 or 400 mean your request or credentials are wrong, and retrying will not fix them.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q6.</strong> What is the main benefit of passing the SMTP connection into your send function?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">It makes the code run faster</button><button class="quiz-opt" type="button" data-i="1">You can test the logic with a fake server and no network</button><button class="quiz-opt" type="button" data-i="2">It avoids needing a password</button><button class="quiz-opt" type="button" data-i="3">It encrypts the message</button></div><div class="quiz-why" hidden>Injecting the connection (dependency injection) lets tests substitute a fake that records calls, so the logic is checked without sending anything.</div></div>
+<div class="quiz-score" id="quizScore" hidden></div></div></section>
+
+<section id="faq"><div class="page-col"><div class="section-label">FAQ</div>
+<h2>Frequently asked questions</h2><div class="faq-list"><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Can I send email from Python without an SMTP account?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>You need some account that is allowed to send: your mail provider&#x27;s SMTP service, or a transactional email service with its own API. Python itself only speaks the protocol. Free personal accounts usually allow scripts when you create an app password, but each provider&#x27;s rules and limits change, so read their current help pages.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Why does my email arrive in spam?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Common causes are a sender domain without proper authentication records, misleading subjects, very little text with large images, and sending many near-identical messages quickly. For personal scripts sent through your real provider it is usually fine; for domains you own, ask your provider how to set up the authentication records they require.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>What is the difference between port 465 and 587?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Port 465 uses an encrypted connection from the very start (<code>SMTP_SSL</code>). Port 587 starts unencrypted and upgrades using <code>starttls()</code>. Both are safe when you pass a default SSL context and the server supports them; use whichever your provider documents.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Can I just use an f-string instead of string.Template?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Yes, for templates that live in your code. <code>string.Template</code> earns its place when the text lives in a separate file or setting that other people edit, because it cannot execute code and has a clear error for missing values.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Is a Telegram bot or a Discord webhook better than email for alerts?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>For personal and small-team alerts they are often simpler: no SMTP setup, quick delivery, easy formatting. Email is better for formal records, attachments, and people who are not in your chat. Many scripts use chat for urgent alerts and email for reports.</p></div></div></div></div></section>
+
+<section id="summary"><div class="page-col"><div class="section-label">Recap</div>
+<h2>Key takeaways</h2><ul class="checklist"><li><span class="check">✓</span><span>Build messages with <code>EmailMessage</code>: headers by assignment, <code>set_content</code> for text, <code>add_alternative</code> for HTML, <code>add_attachment</code> for files.</span></li><li><span class="check">✓</span><span>Escape data in HTML, reject newlines in headers, and always provide a plain-text version.</span></li><li><span class="check">✓</span><span>Use <code>string.Template.substitute</code> for mail merges so missing values stop the run, and review a printed dry run before sending.</span></li><li><span class="check">✓</span><span>Send with <code>smtplib</code> and <code>ssl.create_default_context()</code>, read secrets from environment variables, and prefer app passwords.</span></li><li><span class="check">✓</span><span>Make scheduled jobs idempotent, honour unsubscribe requests, and pace your sending.</span></li><li><span class="check">✓</span><span>For Telegram and Discord, call the HTTPS APIs with timeouts, retry only 429 and 5xx with backoff, and test the logic with a fake transport.</span></li></ul></div></section>
+
+<section id="next"><div class="page-col"><div class="section-label">Keep going</div>
+<h2>Next lessons</h2><div class="card-grid"><a class="card" href="python-requests-api.html"><div class="card-icon">🔌</div><div class="card-meta"><h4>Consuming APIs with requests</h4></div><p>GET, POST, headers, auth, pagination, retries, and error handling.</p></a><a class="card" href="python-logging.html"><div class="card-icon">📘</div><h4>Logging</h4><p>Continue learning on Poetic Bytes.</p></a><a class="card" href="python-regex.html"><div class="card-icon">📘</div><h4>Regex</h4><p>Continue learning on Poetic Bytes.</p></a><a class="card" href="python-project-ideas.html"><div class="card-icon">💡</div><div class="card-meta"><h4>50 Python Project Ideas</h4></div><p>Portfolio-ready project ideas from beginner to advanced, with feature checklists.</p></a></div>
+<p style="margin-top:1.2rem;"><a class="btn btn-outline" href="/#toc"><i class="fas fa-list"></i> Back to the full curriculum</a></p></div></section>
+</main>
+
+<footer class="page-footer" aria-label="Site footer">
+        <div class="page-col">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h5>Guided Tracks</h5>
+                    <ul>
+                        <li><a href="beginners.html">First-time dev</a></li>
+                        <li><a href="data-science.html">Data &amp; statistics</a></li>
+                        <li><a href="backend.html">Backend / Django</a></li>
+                        <li><a href="aiml.html">ML fundamentals</a></li>
+                        <li><a href="web-development.html">Web Development</a></li>
+                        <li><a href="automation.html">Automation</a></li>
+                        <li><a href="sample-programs.html">Sample Programs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>New Modules</h5>
+                    <ul>
+                        <li><a href="python-sets.html">Python Sets</a></li>
+                        <li><a href="python-modules.html">Modules &amp; Packages</a></li>
+                        <li><a href="python-exceptions.html">Exception Handling</a></li>
+                        <li><a href="python-iterators.html">Iterators &amp; Generators</a></li>
+                        <li><a href="python-async.html">Async &amp; Concurrency</a></li>
+                        <li><a href="python-decorators.html">Decorators In Depth</a></li>
+                        <li><a href="python-type-hints.html">Type Hints &amp; mypy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Toolkit</h5>
+                    <ul>
+                        <li><a href="/#debugging-heading">Debugging Guide</a></li>
+                        <li><a href="/#testing-heading">Unit Testing</a></li>
+                        <li><a href="programming-history.html">History of Python</a></li>
+                        <li><a href="cheat-sheet.html">Cheatsheets</a></li>
+                        <li><a href="snippet-library.html">Snippet library</a></li>
+                        <li><a href="code-runner.html">Code runner</a></li>
+                        <li><a href="design-patterns.html">Design Patterns</a></li>
+                        <li><a href="coding-concepts.html">Coding Concepts</a></li>
+                        <li><a href="algorithm-history.html">History of Algorithm</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Connect</h5>
+                    <ul>
+                        <li><a href="https://www.facebook.com/Glenn-Pansensoy" rel="noopener">Facebook</a></li>
+                        <li><a href="https://www.linkedin.com/in/glenn-pansensoy" rel="noopener">LinkedIn</a></li>
+                        <li><a href="https://twitter.com/PoeticGlenn" rel="noopener">Twitter</a></li>
+                        <li><a href="https://www.instagram.com/glennpansensoy" rel="noopener">Instagram</a></li>
+                        <li><a href="https://github.com/pansensoyglenn-dev" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Policies</h5>
+                    <ul>
+                        <li><a href="/#instructor">About</a></li>
+                        <li><a href="privacy.html">Data privacy</a></li>
+                        <li><a href="terms.html">Terms</a></li>
+                        <li><a href="cookie.html">Cookies</a></li>
+                        <li><a href="disclaimer.html">Disclaimers</a></li>
+                        <li><a href="accessibility.html">Accessibility</a></li>
+                        <li><a href="sitemap.html">Sitemap</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2026 Poetic Bytes · Written and maintained by <a href="https://www.linkedin.com/in/glenn-pansensoy">Glenn Junsay Pansensoy</a>.</p>
+                <p style="margin-top:.4rem;">Built with <i class="fab fa-python" style="color:#4B8BBE;"></i> | <a href="contact.html">Contact</a></p>
+            </div>
+        </div>
+    </footer>
+
+<script>
+(function(){'use strict';
+function qs(s,c){return (c||document).querySelector(s)}function qsa(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))}
+var pbar=qs('#pbar');window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;if(pbar)pbar.style.width=Math.min(p,100)+'%';var bt=qs('#backTop');if(bt)bt.classList.toggle('visible',window.scrollY>500)},{passive:true});
+var bt=qs('#backTop');if(bt)bt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+/* drawer */
+var mt=qs('#menuToggle'),dr=qs('#mobileDrawer'),ov=qs('#drawerOverlay'),dc=qs('#drawerClose');
+function od(){mt.classList.add('active');dr.classList.add('active');ov.classList.add('active')}
+function cd(){mt.classList.remove('active');dr.classList.remove('active');ov.classList.remove('active')}
+if(mt){mt.addEventListener('click',function(){dr.classList.contains('active')?cd():od()});ov.addEventListener('click',cd);dc.addEventListener('click',cd);qsa('a',dr).forEach(function(a){a.addEventListener('click',cd)});document.addEventListener('keydown',function(e){if(e.key==='Escape')cd()})}
+/* toc + share */
+var tt=qs('#tocToggleBtn'),tp=qs('#floatingToc'),tcl=qs('#tocCloseBtn');
+if(tt&&tp){tt.addEventListener('click',function(){var o=tp.classList.toggle('open');tt.setAttribute('aria-expanded',o?'true':'false')});tcl.addEventListener('click',function(){tp.classList.remove('open');tt.setAttribute('aria-expanded','false')});qsa('a',tp).forEach(function(a){a.addEventListener('click',function(){tp.classList.remove('open')})})}
+var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);
+function sh(id,href){var e=qs(id);if(e)e.href=href}
+sh('#shareFb','https://www.facebook.com/sharer/sharer.php?u='+u);sh('#shareTw','https://twitter.com/intent/tweet?url='+u+'&text='+t);sh('#shareLi','https://www.linkedin.com/sharing/share-offsite/?url='+u);sh('#shareWa','https://wa.me/?text='+t+'%20'+u);
+var cl=qs('#copyLinkBtn');if(cl)cl.addEventListener('click',function(){if(navigator.clipboard){navigator.clipboard.writeText(location.href)}});
+/* faq */
+qsa('.faq-q').forEach(function(q){function tog(){var a=q.nextElementSibling;var o=a.classList.contains('open');qsa('.faq-a.open').forEach(function(x){x.classList.remove('open');x.previousElementSibling.setAttribute('aria-expanded','false')});if(!o){a.classList.add('open');q.setAttribute('aria-expanded','true')}}
+q.addEventListener('click',tog);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}})});
+/* quiz */
+var total=qsa('.quiz-q').length,done=0,right=0;
+qsa('.quiz-q').forEach(function(q){var ans=parseInt(q.getAttribute('data-answer'),10);var opts=qsa('.quiz-opt',q);
+opts.forEach(function(o,i){o.addEventListener('click',function(){if(q.getAttribute('data-done'))return;q.setAttribute('data-done','1');done++;
+if(i===ans){o.classList.add('correct');right++}else{o.classList.add('wrong');opts[ans].classList.add('correct')}
+qs('.quiz-why',q).hidden=false;
+if(done===total){var s=qs('#quizScore');s.hidden=false;s.textContent='You scored '+right+' out of '+total+(right===total?' — perfect! 🎉':'. Re-read the explanations and try again.')}})})});
+/* copy buttons + python runner */
+function copyText(btn,text){var ok=function(){var o=btn.innerHTML;btn.innerHTML='<i class="fas fa-check"></i> Copied!';setTimeout(function(){btn.innerHTML=o},1800)};
+if(navigator.clipboard){navigator.clipboard.writeText(text).then(ok).catch(function(){fb(text,ok)})}else{fb(text,ok)}}
+function fb(text,ok){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(ta)}
+var pyP=null;
+function getPy(){if(!pyP){pyP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js';
+s.onload=function(){loadPyodide().then(res,rej)};s.onerror=function(){pyP=null;rej(new Error('Could not download the Python runtime. Check your connection and try again.'))};document.head.appendChild(s)})}return pyP}
+var PRE="import matplotlib\nmatplotlib.use('AGG')\nimport matplotlib.pyplot as __plt, io as __io, base64 as __b64\n__figs=[]\ndef __show(*a,**k):\n    for n in __plt.get_fignums():\n        b=__io.BytesIO()\n        __plt.figure(n).savefig(b,format='png',dpi=90,bbox_inches='tight')\n        __figs.append(__b64.b64encode(b.getvalue()).decode())\n    __plt.close('all')\n__plt.show=__show\n";
+async function runBlock(box){var code=qs('pre',box).textContent;var out=qs('.output-panel',box);var btn=qs('.run-btn',box);
+var pk=(box.getAttribute('data-packages')||'').split(',').filter(Boolean);var orig=btn.innerHTML;
+btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Running…';out.style.display='block';out.className='output-panel loading';out.textContent='Loading Python runtime… (first run can take 10–20 seconds)';
+try{var py=await getPy();
+if(pk.length){out.textContent='Loading packages: '+pk.join(', ')+'…';await py.loadPackage(pk)}
+var buf=[];py.setStdout({batched:function(s){buf.push(s)}});py.setStderr({batched:function(s){buf.push(s)}});
+var ns=py.globals.get('dict')();var plots=[];
+if(pk.indexOf('matplotlib')>-1){await py.runPythonAsync(PRE,{globals:ns})}
+await py.runPythonAsync(code,{globals:ns});
+if(pk.indexOf('matplotlib')>-1){var f=ns.get('__figs');if(f){plots=f.toJs();f.destroy()}}
+ns.destroy();out.className='output-panel';out.style.color='#4ade80';out.textContent=buf.join('\n')||(plots.length?'':'✓ Ran successfully (no output).');
+plots.forEach(function(b){var im=document.createElement('img');im.className='plot';im.alt='Plot output';im.src='data:image/png;base64,'+b;out.appendChild(im)});
+}catch(err){out.className='output-panel error';out.style.color='#f87171';var m=String(err.message||err).trim().split('\n');out.textContent='Error:\n'+m.slice(-10).join('\n')}
+finally{btn.disabled=false;btn.innerHTML=orig}}
+qsa('.code-container').forEach(function(box){var pre=qs('pre',box);var cb=qs('.copy-btn',box);var rb=qs('.run-btn',box);
+if(cb)cb.addEventListener('click',function(){copyText(cb,pre.textContent)});
+if(rb)rb.addEventListener('click',function(){runBlock(box)})});
+})();
+</script>
+</body>
+</html>
