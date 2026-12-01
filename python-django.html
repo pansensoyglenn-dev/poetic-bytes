@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Django Web Framework in Python – Free Interactive Lesson | Poetic Bytes</title>
+<meta name="description" content="Learn Django step by step: project layout, settings, models and the ORM, migrations, views, URLs, templates, admin, forms, auth and a small blog walk-through." />
+<meta name="keywords" content="django tutorial, django for beginners, django models, django orm, django urls views templates, django admin, django blog, Django, ORM, admin, python, poetic bytes" />
+<meta name="author" content="Glenn Junsay Pansensoy" />
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-django.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-django.html" />
+<meta property="og:title" content="Django Web Framework in Python | Poetic Bytes" />
+<meta property="og:description" content="Learn Django step by step: project layout, settings, models and the ORM, migrations, views, URLs, templates, admin, forms, auth and a small blog walk-through." />
+<meta property="og:image" content="https://pansensoyglenn-dev.github.io/poetic-bytes/og-python-image.png" />
+<meta property="og:site_name" content="Poetic Bytes" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@PoeticGlenn" />
+<meta name="twitter:title" content="Django Web Framework in Python | Poetic Bytes" />
+<meta name="twitter:description" content="Learn Django step by step: project layout, settings, models and the ORM, migrations, views, URLs, templates, admin, forms, auth and a small blog walk-through." />
+<meta name="theme-color" content="#0B121C" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Django Web Framework in Python – Poetic Bytes", "description": "Learn Django step by step: project layout, settings, models and the ORM, migrations, views, URLs, templates, admin, forms, auth and a small blog walk-through.", "author": {"@type": "Person", "name": "Glenn Junsay Pansensoy", "url": "https://www.linkedin.com/in/glenn-pansensoy"}, "publisher": {"@type": "Organization", "name": "Poetic Bytes", "url": "https://poetic-bytes.vercel.app"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://poetic-bytes.vercel.app/python-django.html", "inLanguage": "en", "isAccessibleForFree": true, "educationalLevel": "Advanced", "keywords": "django tutorial, django for beginners, django models, django orm, django urls views templates, django admin, django blog, Django, ORM, admin, python, poetic bytes"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://poetic-bytes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Curriculum", "item": "https://poetic-bytes.vercel.app/#toc"}, {"@type": "ListItem", "position": 3, "name": "Django Web Framework", "item": "https://poetic-bytes.vercel.app/python-django.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Should I learn Django or Flask first?", "acceptedAnswer": {"@type": "Answer", "text": "Both are fine. [Flask](python-flask.html) shows the basics of web requests with very little code, while Django teaches a complete, structured approach with ORM, admin and auth. If you want to build database-backed sites quickly, Django is a good first framework."}}, {"@type": "Question", "name": "Do I need to know SQL to use Django?", "acceptedAnswer": {"@type": "Answer", "text": "Not to start, because the ORM writes SQL for you. Understanding SQL still helps you reason about performance and relationships, and our [SQLite lesson](python-sqlite-databases.html) is a gentle way to learn it."}}, {"@type": "Question", "name": "Why can't I run Django code in the browser on this page?", "acceptedAnswer": {"@type": "Answer", "text": "Django is a server framework that needs a real Python environment, a database and a web server process. That is why real Django examples here are static and the teaching examples (mini-ORM, URL resolver, validators) are runnable."}}, {"@type": "Question", "name": "Can Django build APIs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Django can return JSON from views, and the Django REST framework is a popular add-on for full APIs. If APIs are your main goal, also look at [FastAPI](python-fastapi.html)."}}, {"@type": "Question", "name": "Which database should I use?", "acceptedAnswer": {"@type": "Answer", "text": "SQLite is the default and is fine for learning and small sites. Many production sites use PostgreSQL. Because the ORM abstracts the database, switching is mostly a settings change, though you should test your queries."}}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/css/all.min.css" />
+<style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        html{overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+        body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;overflow-x:hidden}
+        .skip-link{position:absolute;top:-100%;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:.6rem 1.2rem;border-radius:0 0 8px 8px;font-weight:700;z-index:9999;text-decoration:none;transition:top .2s}
+        .skip-link:focus{top:0}
+        :root{--bg:#0B121C;--panel:#0F1C2F;--card:#111e30;--border:#1F4060;--blue:#4B8BBE;--blue-deep:#306998;--blue-lt:#78B9E6;--gold:#FFD966;--text:#E2E8F0;--muted:#A8C0D8;--code-bg:#0A1A24;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--purple:#c084fc;--teal:#2DD4BF;--orange:#FB923C;--btn-h:44px;--btn-r:8px;--card-r:12px;--gap:1rem}
+        @media print{
+            .nav-bar,.floating-share,.back-top,.floating-toc,.ad-slot,.subscribe-box,.share-box,#commentForm,.code-container .code-header .code-actions,.code-container .output-panel{display:none!important}
+            body{background:#fff;color:#000;font-size:12pt}
+            .page-col{max-width:100%;padding:0 .5in}
+            .card,.project-card,.oop-block{break-inside:avoid;border-color:#ccc;background:#f9f9f9}
+            .code-snippet,.code-body{background:#f0f0f0;border:1px solid #ccc;color:#000}
+            .terminal{background:#eee;color:#000;border-top:1px solid #ccc}
+            .hero{background:none}
+            .metric-tile{border-color:#ccc;background:#f5f5f5}
+            .section-label::before,.section-label::after{background:#ccc}
+            a{color:#000;text-decoration:underline}
+            .page-footer{background:#f5f5f5;border-top:1px solid #ccc}
+            .copyright{border-top:1px solid #ccc}
+            .curriculum-desc::before{opacity:.1}
+            .code-container .code-header{background:#eaeaea;border-bottom:1px solid #ccc;color:#000}
+            .code-container .code-header span{color:#000!important}
+            .output-panel{background:#f5f5f5;border:1px solid #ccc;border-top:none;color:#000}
+            .output-panel.error{color:#c00}
+            .faq-item,.info-box{border-color:#ccc;background:#f5f5f5}
+            table{border-collapse:collapse;font-size:10pt}
+            th,td{border:1px solid #aaa;padding:.3rem .5rem}
+            thead tr{background:#e0e0e0}
+            .project-demo-output{border-color:#ccc;background:#f5f5f5;color:#000}
+            .badge{border:1px solid #999;background:#eee!important;color:#000!important}
+            .badge-beg{background:#e0f0e0!important;color:#000!important}
+            .badge-int{background:#f0f0d0!important;color:#000!important}
+            .badge-adv{background:#e0e0f0!important;color:#000!important}
+            .badge-oop{background:#d0e0f0!important;color:#000!important}
+            .badge-new{background:#f0e0d0!important;color:#000!important}
+        }
+        .page-col{width:100%;max-width:860px;margin:0 auto;padding:0 1.25rem}
+        section{padding:3rem 0;border-bottom:1px solid var(--border)}
+        section:last-child{border-bottom:none}
+        .progress-bar-wrap{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(31,64,96,.3);z-index:2000}
+        .progress-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-lt));width:0%;transition:width .2s}
+        .nav-bar{position:fixed;top:3px;left:0;right:0;background:rgba(11,18,28,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:1000}
+        .nav-inner{max-width:860px;margin:0 auto;padding:.6rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+        .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#fff;font-weight:800;font-size:.85rem;letter-spacing:.08em}
+        .brand-icon{width:2rem;height:2rem;border-radius:6px;background:linear-gradient(145deg,var(--blue),var(--blue-deep));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+        .nav-links{display:flex;gap:1.2rem;list-style:none}
+        .nav-links a{color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:color .2s;letter-spacing:.04em}
+        .nav-links a:hover{color:var(--gold)}
+        @media(max-width:680px){.nav-links{display:none}}
+        .menu-toggle{display:none;flex-direction:column;justify-content:center;align-items:center;background:rgba(75,139,190,.1);border:1px solid var(--border);border-radius:6px;width:40px;height:40px;cursor:pointer;gap:4px}
+        .menu-toggle span{width:18px;height:2px;background:#fff;border-radius:2px;transition:.25s}
+        .menu-toggle.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+        .menu-toggle.active span:nth-child(2){opacity:0}
+        .menu-toggle.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+        @media(max-width:680px){.menu-toggle{display:flex}}
+        .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1050;opacity:0;visibility:hidden;transition:.2s;backdrop-filter:blur(4px)}
+        .drawer-overlay.active{opacity:1;visibility:visible}
+        .mobile-drawer{position:fixed;top:0;right:-300px;width:280px;height:100vh;background:var(--panel);border-left:1px solid var(--border);z-index:1100;display:flex;flex-direction:column;transition:right .3s;box-shadow:-5px 0 30px rgba(0,0,0,.5)}
+        .mobile-drawer.active{right:0}
+        .drawer-hd{padding:.8rem;border-bottom:1px solid var(--border);display:flex;justify-content:flex-end}
+        .drawer-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .drawer-body{flex:1;overflow-y:auto;padding:.8rem}
+        .drawer-body li{list-style:none;margin-bottom:.5rem}
+        .drawer-body a,.drawer-body button{display:flex;align-items:center;gap:.6rem;width:100%;padding:.7rem .9rem;background:rgba(75,139,190,.12);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .2s}
+        .drawer-body a:active,.drawer-body button:active{background:rgba(75,139,190,.3)}
+        .drawer-body i{color:var(--gold);width:1.2rem}
+        h1,h2,h3,h4,h5{font-family:'Syne',sans-serif;line-height:1.25;font-weight:700}
+        h1{font-size:1.6rem}
+        h2{font-size:1.25rem;margin-bottom:.5rem}
+        h3{font-size:.95rem}
+        h4{font-size:.85rem}
+        p{font-size:.82rem;color:var(--muted);line-height:1.7}
+        code{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#a5d6ff}
+        .section-label{font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem}
+        .section-label::before,.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+        .section-intro{max-width:640px;margin:0 auto .5rem;text-align:center}
+        .section-intro h2{color:var(--text)}
+        .section-intro p{font-size:.8rem}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:var(--btn-h);padding:0 1.4rem;border-radius:var(--btn-r);font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:all .2s;border:none;text-decoration:none;white-space:nowrap}
+        .btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;box-shadow:0 4px 14px rgba(75,139,190,.35)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(75,139,190,.45)}
+        .btn-primary:active{transform:scale(.97)}
+        .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+        .btn-outline:hover{border-color:var(--blue);background:rgba(75,139,190,.08)}
+        @media(max-width:480px){.btn{width:100%}}
+        .hero{padding:5rem 0 3rem;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(75,139,190,.18) 0%,transparent 70%)}
+        .hero-tag{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:40px;padding:.3rem .9rem;font-size:.68rem;font-weight:600;letter-spacing:.04em;margin-bottom:1.2rem;background:var(--card)}
+        .live-dot{width:7px;height:7px;background:var(--blue-lt);border-radius:50%;animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .hero h1{font-size:clamp(1.6rem,4vw,2.4rem);color:var(--gold);margin-bottom:.8rem}
+        .hero p.lead{font-size:.88rem;color:var(--muted);max-width:560px;margin-bottom:1.6rem;line-height:1.75}
+        .hero-btns{display:flex;flex-direction:column;gap:.6rem;margin-bottom:2rem}
+        .metrics-row{display:flex;flex-direction:column;gap:var(--gap);margin-bottom:2rem}
+        .metric-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center}
+        .metric-tile .num{font-size:1.4rem;font-weight:800;color:var(--gold);line-height:1.1}
+        .metric-tile .lbl{font-size:.68rem;color:var(--muted);margin-top:.2rem}
+        .metric-tile .stars i{color:#ffb83b;font-size:.65rem}
+        .code-preview{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden;margin-top:1.5rem}
+        .code-chrome{background:#0a1a24;padding:.6rem .9rem;display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--border)}
+        .dots{display:flex;gap:.35rem}
+        .dots span{width:10px;height:10px;border-radius:50%}
+        .dot-r{background:#ff5f56}.dot-y{background:#ffbd2e}.dot-g{background:#27c93f}
+        .win-title{font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-left:.4rem}
+        .code-body{padding:1rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.7}
+        .code-body pre{margin:0;white-space:pre-wrap;word-break:break-word}
+        .terminal{background:#0a1a24;border-top:1px solid var(--border);padding:.7rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80}
+        .card-grid{display:flex;flex-direction:column;gap:var(--gap)}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.55rem;transition:border-color .2s,transform .2s,box-shadow .2s;text-decoration:none;color:inherit;cursor:pointer;min-height:140px}
+        .card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 24px rgba(75,139,190,.16)}
+        .card:active{transform:scale(.98)}
+        .card-icon{font-size:1.5rem;line-height:1}
+        .card h3,.card h4{font-size:.82rem;color:var(--text)}
+        .card p{font-size:.74rem;margin:0}
+        .card-arrow{margin-top:auto;font-size:.65rem;color:var(--blue);opacity:0;transition:opacity .2s,transform .2s}
+        .card:hover .card-arrow{opacity:1;transform:translateX(3px)}
+        .card-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+        .lesson-count{font-size:.6rem;color:var(--teal);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.2);border-radius:20px;padding:.1rem .45rem}
+        .new-badge{font-size:.58rem;background:rgba(251,146,60,.15);color:var(--orange);border:1px solid rgba(251,146,60,.25);border-radius:20px;padding:.1rem .45rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+        .badge{display:inline-block;padding:.12rem .55rem;border-radius:20px;font-size:.6rem;font-weight:700}
+        .badge-beg{background:rgba(16,185,129,.15);color:#10b981}
+        .badge-int{background:rgba(245,158,11,.15);color:#f59e0b}
+        .badge-adv{background:rgba(139,92,246,.15);color:#a78bfa}
+        .badge-exp{background:rgba(239,68,68,.15);color:#f87171}
+        .badge-oop{background:rgba(75,139,190,.15);color:var(--blue-lt)}
+        .badge-new{background:rgba(251,146,60,.15);color:var(--orange)}
+        .tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+        .tag{font-size:.6rem;background:rgba(75,139,190,.1);border:1px solid rgba(75,139,190,.2);border-radius:20px;padding:.1rem .45rem;color:var(--blue-lt)}
+        .card.oop-enc{border-color:#2a6496}.card.oop-enc:hover{border-color:var(--blue)}
+        .card.oop-inh{border-color:#1a6b3a}.card.oop-inh:hover{border-color:#22c55e}
+        .card.oop-abs{border-color:#6b5700}.card.oop-abs:hover{border-color:var(--gold)}
+        .card.oop-pol{border-color:#6b3096}.card.oop-pol:hover{border-color:#a855f7}
+        .stats-2{display:flex;flex-direction:column;gap:var(--gap)}
+        .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center;min-height:80px;display:flex;flex-direction:column;justify-content:center}
+        .stat-card .big{font-size:1.5rem;font-weight:800;color:var(--gold)}
+        .stat-card .sm{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+        .checklist{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .checklist li{display:flex;gap:.55rem;align-items:flex-start;font-size:.78rem;color:var(--muted);padding:.5rem;border-bottom:1px dashed var(--border)}
+        .checklist li:last-child{border-bottom:none}
+        .checklist li span.check{color:var(--blue);flex-shrink:0;margin-top:.1rem}
+        .roadmap{display:flex;flex-direction:column;gap:1rem}
+        .roadmap-step{display:flex;flex-direction:column;gap:.6rem}
+        .step-num{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem}
+        .step-body{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;flex:1}
+        .step-title{font-size:.82rem;font-weight:700;color:var(--gold);margin-bottom:.3rem}
+        .table-wrap{overflow-x:auto;margin-top:1rem}
+        table{width:100%;border-collapse:collapse;font-size:.76rem;min-width:480px}
+        thead tr{background:var(--card);border-bottom:2px solid var(--blue)}
+        th{padding:.75rem .8rem;text-align:left}
+        th:first-child{color:var(--gold)}
+        th:nth-child(2){color:var(--blue)}
+        td{padding:.65rem .8rem;border-bottom:1px solid var(--border);color:var(--muted)}
+        td:nth-child(2){color:var(--green);font-weight:600}
+        tbody tr:nth-child(even){background:rgba(75,139,190,.03)}
+        .faq-list{display:flex;flex-direction:column;gap:.6rem}
+        .faq-item{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden}
+        .faq-q{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.1rem;cursor:pointer;gap:.8rem;min-height:var(--btn-h);background:transparent;border:none;width:100%;font-family:inherit;text-align:left;color:var(--text);font-weight:600;font-size:.8rem}
+        .faq-q h3{font-size:.8rem;font-weight:600;color:var(--text);flex:1;margin:0}
+        .faq-toggle{font-size:.9rem;color:var(--blue);width:20px;text-align:center;flex-shrink:0;transition:transform .25s}
+        .faq-item.open .faq-toggle{transform:rotate(45deg)}
+        .faq-a{max-height:0;overflow:hidden;transition:max-height .28s ease,padding .28s}
+        .faq-a.open{max-height:300px;padding:0 1.1rem 1rem}
+        .faq-a p{font-size:.78rem}
+        .instructor-wrap{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+        .avatar{width:120px;height:120px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:3rem;flex-shrink:0}
+        .creds{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .creds li{display:flex;align-items:center;gap:.6rem;font-size:.76rem;color:var(--muted);padding:.45rem 0;border-bottom:1px dashed var(--border)}
+        .creds li i{color:var(--gold);width:1rem}
+        .social-row{display:flex;flex-direction:row;gap:.5rem;margin-top:.8rem;flex-wrap:wrap}
+        .social-btn{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:.85rem;transition:.2s}
+        .social-btn:hover{border-color:var(--blue);color:var(--blue-lt)}
+        blockquote{font-family:'Crimson Pro',serif;font-style:italic;font-size:.9rem;color:var(--text);line-height:1.6;margin-bottom:.6rem}
+        .testi-meta{display:flex;align-items:center;gap:.6rem}
+        .testi-ava{width:32px;height:32px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+        .testi-name{font-size:.75rem;font-weight:700;color:var(--text)}
+        .testi-role{font-size:.68rem;color:var(--muted)}
+        .achiev{display:inline-block;margin-top:.6rem;padding:.18rem .65rem;border-radius:20px;font-size:.62rem;background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt)}
+        .cat-label{display:flex;align-items:center;gap:.5rem;font-size:.68rem;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin:1.8rem 0 .8rem}
+        .oop-block{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.3rem;margin-bottom:1.2rem}
+        .oop-block h3{font-size:.88rem;color:var(--gold);margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+        .oop-block p{font-size:.78rem;margin-bottom:.8rem}
+        .code-snippet{background:var(--code-bg);border-radius:6px;border-left:3px solid var(--blue);padding:.9rem 1rem;overflow-x:auto;margin-bottom:.7rem;position:relative}
+        .code-snippet pre{font-family:'JetBrains Mono',monospace;font-size:.73rem;line-height:1.65;color:var(--text);margin:0;white-space:pre-wrap;word-break:break-word}
+        .code-snippet .kw{color:#ff7b72;font-weight:600}
+        .code-snippet .fn{color:#d2a8ff}
+        .code-snippet .st{color:#a5d6ff}
+        .code-snippet .cl{color:#FFD966;font-weight:600}
+        .code-snippet .cmt{color:#546e7a;font-style:italic}
+        .code-snippet .num{color:#f78c6c}
+        .code-snippet .op{color:#89ddff}
+        .insight{background:rgba(75,139,190,.08);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.6rem .9rem;font-size:.75rem;color:var(--blue-lt)}
+        .note-warn{font-size:.74rem;color:var(--amber);font-style:italic;margin-top:.4rem}
+        .note-new{font-size:.74rem;color:var(--teal);font-style:italic;margin-top:.4rem}
+        .subscribe-box{background:linear-gradient(135deg,#1a2a3a,#0f1c2f);border:1px solid var(--border);border-radius:var(--card-r);padding:2rem 1.5rem;text-align:center}
+        .subscribe-box h3{font-size:.95rem;color:var(--text);margin-bottom:.3rem}
+        .sub-form{display:flex;flex-direction:column;gap:.7rem;max-width:340px;margin:1.2rem auto 0}
+        .sub-form input{height:var(--btn-h);padding:0 .9rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;width:100%;transition:border-color .2s}
+        .sub-form input:focus{border-color:var(--blue);outline:none}
+        .sub-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s}
+        .sub-form button:hover{background:var(--blue-deep)}
+        .sub-message{margin-top:.8rem;font-size:.78rem;display:none}
+        .sub-message.success{color:var(--green);display:block}
+        .sub-message.error{color:var(--red);display:block}
+        .share-box{text-align:center}
+        .share-row{display:flex;flex-direction:row;flex-wrap:wrap;gap:.6rem;margin-top:1rem;justify-content:center}
+        .share-btn{height:var(--btn-h);display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--border);border-radius:var(--btn-r);font-size:.74rem;color:var(--muted);text-decoration:none;transition:.2s;font-weight:600;background:var(--card);cursor:pointer;padding:0 1rem}
+        .share-btn:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.1)}
+        .share-btn:active{transform:scale(.96)}
+        .share-btn.copy-btn{border-color:rgba(75,139,190,.3)}
+        .share-btn.copy-btn:hover{border-color:var(--blue);background:rgba(75,139,190,.15)}
+        .floating-share{position:fixed;right:20px;bottom:80px;display:flex;flex-direction:column;gap:10px;z-index:900}
+        .floating-share .fs-btn{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:1.1rem;transition:.2s;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);position:relative}
+        .floating-share .fs-btn:hover{border-color:var(--blue);color:var(--blue-lt);transform:scale(1.08)}
+        .floating-share .fs-btn.fs-copy:hover{border-color:var(--gold);color:var(--gold)}
+        .floating-share .fs-btn .tooltip{position:absolute;right:56px;background:var(--panel);color:var(--text);padding:4px 12px;border-radius:6px;font-size:.65rem;font-weight:600;border:1px solid var(--border);opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+        .floating-share .fs-btn:hover .tooltip{opacity:1}
+        .back-top{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:900;transition:.2s;opacity:0;visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+        .back-top.visible{opacity:1;visibility:visible}
+        .back-top:hover{border-color:var(--blue);color:var(--blue-lt);transform:translateY(-2px)}
+        .comment-form{display:flex;flex-direction:column;gap:.7rem}
+        .comment-form input,.comment-form textarea{background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;padding:.7rem .9rem;width:100%;transition:border-color .2s}
+        .comment-form input{height:var(--btn-h)}
+        .comment-form textarea{min-height:80px;resize:vertical}
+        .comment-form input:focus,.comment-form textarea:focus{border-color:var(--blue);outline:none}
+        .comment-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;transition:.2s}
+        .comment-form button:hover{background:var(--blue-deep)}
+        .empty-state{text-align:center;padding:2.5rem;background:var(--card);border-radius:var(--card-r);border:1px solid var(--border)}
+        .empty-state i{font-size:2rem;color:var(--muted);display:block;margin-bottom:.6rem}
+        .empty-state p{font-size:.78rem}
+        .info-box{background:rgba(75,139,190,.06);border:1px solid rgba(75,139,190,.22);border-radius:var(--card-r);padding:1.1rem 1.3rem}
+        .info-box h4{font-size:.8rem;color:var(--blue-lt);display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem}
+        .info-box p{font-size:.76rem}
+        .ad-slot{text-align:center;padding:.8rem 0;background:var(--bg)}
+        .snippet-note{font-size:.65rem;color:var(--muted);margin-top:.3rem;padding-left:.5rem;opacity:.7}
+        .snippet-note i{margin-right:.3rem}
+        .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem}
+        .toc-grid a{display:flex;align-items:center;justify-content:center;text-align:center;padding:.7rem .8rem;background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:border-color .2s,color .2s,background .2s,transform .15s;min-height:48px;width:100%;line-height:1.4;word-break:break-word}
+        .toc-grid a:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.08);transform:translateY(-2px)}
+        .toc-grid a:active{transform:scale(.98)}
+        @media(max-width:480px){.toc-grid a{font-size:.65rem;padding:.6rem .5rem;min-height:40px}}
+        .page-footer{padding:3rem 0 1.5rem;background:#1a2535;border-top:1px solid var(--border)}
+        .footer-grid{display:flex;flex-direction:column;gap:1.2rem;margin-bottom:1.5rem}
+        .footer-col h5{font-size:.72rem;font-weight:800;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.7rem}
+        .footer-col ul{list-style:none}
+        .footer-col li{margin-bottom:.4rem}
+        .footer-col a{color:rgba(255,255,255,.65);text-decoration:none;font-size:.74rem;transition:color .2s}
+        .footer-col a:hover{color:#fff}
+        .copyright{border-top:1px solid var(--border);padding-top:1.2rem;text-align:center;font-size:.72rem;color:var(--muted)}
+        .copyright a{color:rgba(255,255,255,.5);text-decoration:none}
+        ::-webkit-scrollbar{width:5px;height:5px}
+        ::-webkit-scrollbar-track{background:var(--border)}
+        ::-webkit-scrollbar-thumb{background:var(--blue);border-radius:3px}
+        @media(max-width:480px){
+            .page-col{padding:0 .8rem}
+            section{padding:2rem 0}
+            .hero{padding:3.5rem 0 2rem}
+            .hero h1{font-size:1.3rem}
+            .floating-share{right:10px;bottom:70px;gap:8px}
+            .floating-share .fs-btn{width:40px;height:40px;font-size:.9rem}
+            .floating-share .fs-btn .tooltip{display:none}
+            .back-top{width:36px;height:36px;right:10px;bottom:10px;font-size:.9rem}
+            .share-row{flex-direction:column;align-items:center}
+            .share-btn{width:100%;max-width:240px}
+            .toc-grid{grid-template-columns:1fr 1fr;gap:.4rem}
+        }
+        @media(max-width:768px){
+            .floating-share{right:14px;bottom:76px;gap:8px}
+            .floating-share .fs-btn{width:42px;height:42px;font-size:1rem}
+            .floating-share .fs-btn .tooltip{display:none}
+        }
+        .code-container{position:relative;margin:1rem 0}
+        .code-header{background:#0a1a24;padding:.5rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);border-radius:var(--card-r) var(--card-r) 0 0;font-size:.72rem;flex-wrap:wrap;gap:.5rem}
+        .code-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+        .code-btn{padding:.35rem .8rem;font-size:.7rem;font-weight:600;border-radius:6px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;font-family:'Syne',sans-serif;border:none}
+        .copy-btn{background:rgba(75,139,190,.15);color:var(--blue-lt);border:1px solid rgba(75,139,190,.3)}
+        .copy-btn:hover{background:rgba(75,139,190,.25)}
+        .run-btn{background:var(--green);color:#000;border:none;font-weight:700}
+        .run-btn:hover{background:#34d399;transform:translateY(-1px)}
+        .run-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .output-panel{background:#0a1a24;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80;max-height:300px;overflow-y:auto;display:none;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+        .output-panel.error{color:#f87171}
+        .output-panel.loading{color:var(--blue-lt)}
+        .output-panel.file-warning{color:var(--amber);border-left:3px solid var(--amber);padding-left:1rem}
+        .code-container .code-snippet{border-radius:0;border-left:none;margin-bottom:0;padding:1rem}
+        .code-container .code-body{padding:1rem;border-radius:0}
+        .code-preview .code-container{margin:0}
+        .code-preview .code-header{border-radius:0}
+        .code-preview .output-panel{border-radius:0}
+        .code-preview .code-container .code-body{padding:1rem}
+        @media(max-width:480px){
+            .code-header{flex-direction:column;align-items:stretch;gap:.4rem}
+            .code-actions{justify-content:flex-start}
+            .code-btn{font-size:.65rem;padding:.25rem .6rem}
+            .output-panel{font-size:.7rem;padding:.7rem}
+        }
+        .intro-list,.outro-list{list-style:none;padding:0;margin:.6rem 0}
+        .intro-list li,.outro-list li{padding:.3rem 0 .3rem 1.8rem;position:relative;font-size:.8rem;color:var(--muted);line-height:1.6}
+        .intro-list li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+        .outro-list li::before{content:"✅";position:absolute;left:0}
+        .intro-em{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.8rem 2rem;margin:1.5rem 0 2rem;position:relative;overflow:hidden}
+        .curriculum-desc::before{content:"📜";position:absolute;top:-10px;right:10px;font-size:4rem;opacity:.06;transform:rotate(8deg)}
+        .curriculum-desc h2{color:var(--gold);font-size:1.2rem;margin-bottom:.6rem}
+        .curriculum-desc p{font-size:.85rem;color:var(--text);line-height:1.85;margin-bottom:.6rem}
+        .curriculum-desc .highlight{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc .gold{color:var(--gold);font-weight:600}
+        .curriculum-desc .desc-meta{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border)}
+        .curriculum-desc .desc-meta span{font-size:.7rem;color:var(--muted);display:inline-flex;align-items:center;gap:.4rem}
+        .curriculum-desc .desc-meta i{color:var(--gold);font-size:.7rem}
+        @media(max-width:480px){
+            .curriculum-desc{padding:1.2rem 1rem}
+            .curriculum-desc h2{font-size:1rem}
+            .curriculum-desc p{font-size:.78rem}
+            .curriculum-desc .desc-meta{flex-direction:column;gap:.4rem}
+        }
+        .subject-desc{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;padding:.8rem 1rem;background:rgba(75,139,190,.06);border-left:3px solid var(--blue);border-radius:4px;line-height:1.6}
+        .subject-desc strong{color:var(--text)}
+        .floating-toc{position:fixed;right:80px;bottom:80px;width:280px;max-height:60vh;background:var(--panel);border:1px solid var(--border);border-radius:var(--card-r);box-shadow:0 8px 32px rgba(0,0,0,.7);z-index:950;overflow:hidden;display:none;flex-direction:column;transition:opacity .25s ease,transform .25s ease;opacity:0;transform:translateY(12px)}
+        .floating-toc.open{display:flex;opacity:1;transform:translateY(0)}
+        .floating-toc .toc-header{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:rgba(75,139,190,.08);border-bottom:1px solid var(--border);font-weight:700;font-size:.8rem;color:var(--text)}
+        .floating-toc .toc-header button{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.2rem .4rem}
+        .floating-toc .toc-header button:hover{color:var(--text)}
+        .floating-toc .toc-body{overflow-y:auto;padding:.5rem 0;flex:1}
+        .floating-toc .toc-body a{display:block;padding:.4rem 1rem;font-size:.7rem;color:var(--muted);text-decoration:none;border-left:2px solid transparent;transition:background .15s,border-color .15s,color .15s}
+        .floating-toc .toc-body a:hover{background:rgba(75,139,190,.08);border-color:var(--blue);color:var(--text)}
+        .floating-toc .toc-body a:active{background:rgba(75,139,190,.15)}
+        .floating-toc .toc-body a.toc-highlight{border-color:var(--gold);color:var(--gold);background:rgba(255,217,102,.05)}
+        .floating-share .fs-btn.fs-toc{border-color:rgba(75,139,190,.3)}
+        .floating-share .fs-btn.fs-toc:hover{border-color:var(--gold);color:var(--gold)}
+        .run-local-label{display:inline-block;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--amber);padding:.15rem .6rem;border-radius:20px;font-size:.6rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:.4rem}
+        .local-warning-box{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);border-radius:6px;padding:.6rem .9rem;font-size:.74rem;color:var(--amber);margin:.6rem 0 .2rem;display:flex;align-items:flex-start;gap:.5rem}
+        .local-warning-box i{font-size:1rem;margin-top:.1rem;flex-shrink:0}
+        .project-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.5rem;transition:border-color .25s,transform .2s,box-shadow .25s;text-decoration:none;color:inherit;cursor:pointer;position:relative;overflow:hidden}
+        .project-card::after{content:"";position:absolute;inset:0;border-radius:var(--card-r);background:linear-gradient(135deg,rgba(75,139,190,.04),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+        .project-card:hover::after{opacity:1}
+        .project-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 10px 30px rgba(75,139,190,.18)}
+        .project-card:active{transform:scale(.98)}
+        .project-card .project-header{display:flex;align-items:flex-start;gap:.8rem}
+        .project-card .project-icon{font-size:2rem;line-height:1;flex-shrink:0;margin-top:.1rem}
+        .project-card .project-title-group{flex:1}
+        .project-card .project-title-group h4{font-size:.88rem;color:var(--text);margin-bottom:.1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+        .project-card .project-title-group .badge{font-size:.55rem;padding:.1rem .5rem;vertical-align:middle}
+        .project-card .project-desc{font-size:.76rem;color:var(--muted);line-height:1.6;margin:.2rem 0 .3rem}
+        .project-card .project-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 .3rem}
+        .project-card .project-tags .tag{font-size:.58rem;padding:.08rem .5rem}
+        .project-card .project-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.4rem;gap:.8rem;flex-wrap:wrap}
+        .project-card .project-footer .project-arrow{font-size:.7rem;color:var(--blue);display:flex;align-items:center;gap:.4rem;font-weight:600;transition:transform .2s,color .2s}
+        .project-card:hover .project-footer .project-arrow{transform:translateX(4px);color:var(--blue-lt)}
+        .project-card .project-demo-btn{background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt);padding:.2rem .9rem;border-radius:20px;font-size:.65rem;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s;font-family:'Syne',sans-serif;display:inline-flex;align-items:center;gap:.3rem}
+        .project-card .project-demo-btn:hover{background:rgba(75,139,190,.22);border-color:rgba(75,139,190,.45)}
+        .project-card .project-demo-btn:active{transform:scale(.96)}
+        .project-card .project-demo-output{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#4ade80;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .3s ease,opacity .3s ease;opacity:0;padding:0 .9rem;margin-top:0;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+        .project-card .project-demo-output.open{max-height:300px;padding:.7rem .9rem;opacity:1;margin-top:.4rem}
+        .project-card .project-demo-output.error{color:#f87171}
+        @media(max-width:480px){
+            .project-card .project-header{flex-direction:column;align-items:flex-start}
+            .project-card .project-footer{flex-direction:column;align-items:stretch;gap:.5rem}
+            .project-card .project-footer .project-arrow{justify-content:center}
+            .project-card .project-demo-btn{justify-content:center;padding:.4rem .9rem}
+        }
+        @media(max-width:768px){.floating-toc{right:10px;bottom:130px;width:220px;max-height:50vh}}
+    .card.is-soon{opacity:.62;cursor:default}.card.is-soon:hover{transform:none}.soon-badge{display:inline-block;margin-top:.5rem;font-size:.75rem;opacity:.85}
+/* adsense-collapse-unfilled */
+.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
+.ad-slot:has(> .adsbygoogle[data-ad-status="unfilled"]){display:none!important}
+</style>
+<style>
+.crumbs{font-size:.7rem;color:var(--muted);margin-bottom:.8rem}.crumbs a{color:var(--blue-lt);text-decoration:none}
+.lead{margin-bottom:1rem}
+section p+p{margin-top:.8rem}
+section h2{color:var(--text);margin-bottom:.8rem}
+.callout{display:flex;gap:.7rem;align-items:flex-start;border-radius:var(--card-r);padding:.9rem 1rem;margin:1.1rem 0;border:1px solid var(--border);background:var(--card)}
+.callout p{margin:0;font-size:.78rem}.callout-tip{border-left:3px solid var(--green)}.callout-warn{border-left:3px solid var(--amber)}.callout-info{border-left:3px solid var(--blue)}
+.explain{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:.9rem 1rem;margin:.9rem 0}
+.explain h4{color:var(--gold);font-size:.75rem;margin-bottom:.5rem;letter-spacing:.05em;text-transform:uppercase}
+.explain ol{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.explain li{display:flex;gap:.7rem;font-size:.76rem;color:var(--muted);line-height:1.6;align-items:flex-start}
+.explain .ln{flex:0 0 auto;min-width:3.6rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--blue-lt);background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.1rem .4rem;text-align:center}
+.expected{background:#07131b;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:.7rem 1rem}
+.expected-label{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.expected pre{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#86efac;white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.6}
+.code-container .output-panel.show,.output-panel[style*="block"]{display:block}
+.output-panel img.plot{max-width:100%;background:#fff;border-radius:8px;margin-top:.6rem;display:block}
+.local-badge{font-size:.62rem;color:var(--amber);border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:20px;padding:.1rem .55rem}
+.code-snippet pre{white-space:pre;word-break:normal;overflow-x:auto}
+.mistake h4{color:var(--text)}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;margin-bottom:1rem}
+.quiz-text{color:var(--text);margin-bottom:.7rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{text-align:left;background:rgba(75,139,190,.08);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.7rem .9rem;font-family:'Syne',sans-serif;font-size:.78rem;cursor:pointer;min-height:44px}
+.quiz-opt:hover{border-color:var(--blue)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(16,185,129,.15)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-why{margin-top:.7rem;font-size:.76rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:.8rem}
+.quiz-score{font-weight:800;color:var(--gold);text-align:center;padding:1rem}
+.card-grid .card{text-decoration:none}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="progress-bar-wrap"><div class="progress-bar" id="pbar"></div></div>
+<nav class="nav-bar" aria-label="Main navigation"><div class="nav-inner">
+<a href="/" class="brand" aria-label="Poetic Bytes Home"><div class="brand-icon">🐍</div>POETIC BYTES</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li><li><a href="/#toc">Curriculum</a></li>
+<li><a href="#lesson-1">Lessons</a></li><li><a href="#quiz">Quiz</a></li><li><a href="#faq">FAQ</a></li>
+</ul>
+<button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+</div></nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+<div class="drawer-hd"><button class="drawer-close" id="drawerClose" aria-label="Close navigation"><i class="fas fa-times"></i></button></div>
+<div class="drawer-body"><ul>
+<li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+<li><a href="/#toc"><i class="fas fa-book"></i>Curriculum</a></li>
+<li><a href="#lesson-1"><i class="fas fa-code"></i>Lessons</a></li>
+<li><a href="#quiz"><i class="fas fa-brain"></i>Quiz</a></li>
+<li><a href="#faq"><i class="fas fa-question-circle"></i>FAQ</a></li>
+</ul></div></div>
+<div class="floating-toc" id="floatingToc" role="navigation" aria-label="Quick table of contents">
+<div class="toc-header"><span>📚 Jump to</span><button id="tocCloseBtn" aria-label="Close table of contents"><i class="fas fa-times"></i></button></div>
+<div class="toc-body" id="tocBody"><a href="#intro">📖 Introduction</a><a href="#why">🎯 Why learn this</a><a href="#lesson-1">1. Project and app layout</a><a href="#lesson-2">2. Settings: the project&#x27;s control panel</a><a href="#lesson-3">3. Models and the ORM</a><a href="#lesson-4">4. Migrations: versioning your database</a><a href="#lesson-5">5. URLs and views: from request to response</a><a href="#lesson-6">6. Templates: turning data into HTML</a><a href="#lesson-7">7. The admin site</a><a href="#lesson-8">8. Forms and validation</a><a href="#lesson-9">9. Authentication and permissions</a><a href="#lesson-10">10. Putting it together: a small blog walk-through</a><a href="#mistakes">⚠️ Common mistakes</a><a href="#quiz">🧠 Quiz</a><a href="#faq">❓ FAQ</a><a href="#next">➡️ Next lessons</a></div></div>
+<div class="floating-share" id="floatingShare" role="toolbar" aria-label="Share options">
+<button class="fs-btn fs-toc" id="tocToggleBtn" aria-label="Open table of contents" aria-expanded="false"><i class="fas fa-list-ul"></i><span class="tooltip">Table of Contents</span></button>
+<button class="fs-btn fs-copy" id="copyLinkBtn" aria-label="Copy link"><i class="fas fa-link"></i><span class="tooltip">Copy link</span></button>
+<a href="#" class="fs-btn" id="shareFb" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i><span class="tooltip">Facebook</span></a>
+<a href="#" class="fs-btn" id="shareTw" target="_blank" rel="noopener" aria-label="Share on X"><i class="fab fa-twitter"></i><span class="tooltip">X</span></a>
+<a href="#" class="fs-btn" id="shareLi" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in"></i><span class="tooltip">LinkedIn</span></a>
+<a href="#" class="fs-btn" id="shareWa" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i><span class="tooltip">WhatsApp</span></a>
+</div>
+<button class="back-top" id="backTop" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<main id="main-content" style="padding-top:56px;">
+<section class="hero" aria-label="Lesson header"><div class="page-col">
+<div class="crumbs"><a href="/">Home</a> › <a href="/#toc">Curriculum</a> › Django Web Framework</div>
+<div class="hero-tag"><span class="live-dot"></span> Updated for Python 3.12+ · November 2026</div>
+<h1>🎸 Django Web Framework<br><span style="color:var(--blue-lt)">in Python</span></h1>
+<p class="lead">Learn Django step by step: project layout, settings, models and the ORM, migrations, views, URLs, templates, admin, forms, auth and a small blog walk-through.</p>
+<div class="card-meta" style="margin-bottom:1.2rem;"><span class="badge badge-adv">Advanced</span>
+<span class="lesson-count">10 lessons</span><span class="lesson-count">≈ 55 min read</span>
+<span class="lesson-count">by Glenn Pansensoy</span></div>
+<div class="toc-grid"><a href="#lesson-1">1. Project and app layout</a><a href="#lesson-2">2. Settings: the project&#x27;s control panel</a><a href="#lesson-3">3. Models and the ORM</a><a href="#lesson-4">4. Migrations: versioning your database</a><a href="#lesson-5">5. URLs and views: from request to response</a><a href="#lesson-6">6. Templates: turning data into HTML</a><a href="#lesson-7">7. The admin site</a><a href="#lesson-8">8. Forms and validation</a><a href="#lesson-9">9. Authentication and permissions</a><a href="#lesson-10">10. Putting it together: a small blog walk-through</a></div>
+</div></section>
+
+<section id="intro"><div class="page-col"><div class="section-label">Introduction</div>
+<h2>What this lesson is about</h2><p>Django is a full-stack web framework for Python. It gives you, in one package, an object-relational mapper for talking to a database, a URL router, a template engine, forms and validation, user authentication, and a ready-made admin interface for managing your data. Its motto of being the framework for perfectionists with deadlines is a fair summary: it makes the common parts of a database-backed website quick to build and consistent to maintain.</p><p>You will meet Django wherever a team needs a content site, a dashboard, an internal tool or the back end of an app with accounts and a database. Compared with <a href="python-flask.html">Flask</a>, which hands you a small core and lets you choose the rest, Django is the batteries-included option, and compared with <a href="python-fastapi.html">FastAPI</a>, which focuses on typed JSON APIs, Django is strongest when you want pages, forms and an admin as well. None of them is better in every case; knowing Django widens your options.</p><p>A practical note first: Django cannot run inside a browser tab, so the real framework code on this page is shown as static blocks that you run on your own computer after installing it in a <a href="python-venv-pip.html">virtual environment</a>. To make the ideas runnable here, I have also written small teaching versions that do run in your browser: a tiny ORM on top of sqlite3, a URL resolver built with regular expressions, and field validators. They are not Django, but they show you what Django is doing for you, and I mark each clearly.</p>
+<h3 style="margin-top:1.2rem;color:var(--gold);">What you will learn</h3><ul class="checklist"><li><span class="check">✓</span><span>Understand the Django project and app layout and what <code>manage.py</code> does</span></li><li><span class="check">✓</span><span>Read and edit <code>settings.py</code>: installed apps, database, templates, static files</span></li><li><span class="check">✓</span><span>Define models and query them through the ORM</span></li><li><span class="check">✓</span><span>Create and apply migrations, and know why they exist</span></li><li><span class="check">✓</span><span>Write views, map URLs to them and render templates</span></li><li><span class="check">✓</span><span>Register models in the admin and customise the admin list</span></li><li><span class="check">✓</span><span>Build forms and validate user input with <code>ModelForm</code></span></li><li><span class="check">✓</span><span>Add login and permission checks, and tie it all together in a small blog</span></li></ul></div></section>
+
+<section id="why"><div class="page-col"><div class="section-label">Why it matters</div>
+<h2>Why programmers should learn this</h2><ul class="checklist"><li><span class="check">★</span><span>Django is widely used for production websites, so knowing it makes you useful on teams that already run Django projects.</span></li><li><span class="check">★</span><span>Its built-in admin lets you manage data on day one, which is perfect for prototypes, internal tools and content sites.</span></li><li><span class="check">★</span><span>Security features such as CSRF protection, SQL-injection-safe queries, password hashing and template auto-escaping are on by default, so beginners get safe behaviour without extra work.</span></li><li><span class="check">★</span><span>Learning the ORM, migrations and request-response cycle teaches ideas that transfer to every other web framework and to databases in general (see also <a href="python-sqlite-databases.html">SQLite databases</a>).</span></li><li><span class="check">★</span><span>A consistent project structure means you can open a stranger&#x27;s Django project and quickly find the models, views and templates.</span></li></ul></div></section>
+
+<section id="lesson-1" aria-labelledby="lesson-1-h"><div class="page-col">
+<div class="section-label">Lesson 1 of 10</div>
+<h2 id="lesson-1-h">Project and app layout</h2>
+<p>Django separates a <strong>project</strong> from its <strong>apps</strong>. The project is the whole website: its settings, its root URL configuration and its deployment entry points. An app is a self-contained feature, such as <code>blog</code> or <code>accounts</code>, with its own models, views and templates. One project normally contains several apps, and a well-made app can be reused in another project.</p>
+<p>You create both with the <code>django-admin</code> and <code>manage.py</code> commands. After <code>startproject</code> you get a folder holding <code>manage.py</code> (a small script that runs management commands for this project) and an inner package with <code>settings.py</code>, <code>urls.py</code> and the ASGI and WSGI files that web servers use. After <code>startapp blog</code> you get a <code>blog</code> folder with <code>models.py</code>, <code>views.py</code>, <code>admin.py</code>, <code>apps.py</code>, a <code>migrations</code> folder and a <code>tests.py</code>.</p>
+<p>Creating an app does not activate it. You must add it to <code>INSTALLED_APPS</code> in settings, otherwise Django will ignore its models and templates. That single forgotten line is the most common beginner stumble. The commands below are for a terminal on your computer; the layout block that follows is only a picture of what you will see.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Terminal: start a project</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>python -m venv .venv
+source .venv/bin/activate
+python -m pip install django
+django-admin startproject mysite
+cd mysite
+python manage.py startapp blog
+python manage.py runserver</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-2</span><span>Create and activate a virtual environment (on Windows the activate script is in <code>.venv\Scripts</code>).</span></li><li><span class="ln">3</span><span>Install Django into that environment.</span></li><li><span class="ln">4-5</span><span>Create the project called <code>mysite</code> and move into it.</span></li><li><span class="ln">6</span><span>Create an app named <code>blog</code> next to <code>manage.py</code>.</span></li><li><span class="ln">7</span><span>Start the development server, normally at <code>http://127.0.0.1:8000/</code>. It is for development only, never for production.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">What you get</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>mysite/
+    manage.py
+    mysite/
+        __init__.py
+        settings.py
+        urls.py
+        asgi.py
+        wsgi.py
+    blog/
+        __init__.py
+        admin.py
+        apps.py
+        models.py
+        tests.py
+        views.py
+        migrations/
+            __init__.py</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-2</span><span>The outer folder and <code>manage.py</code>, the command-line entry point.</span></li><li><span class="ln">3-8</span><span>The project package: settings, the root URL list and the server entry points.</span></li><li><span class="ln">9-16</span><span>The app: models for data, views for logic, admin for the admin site, and migrations for database changes.</span></li></ol></div>
+</div></section>
+<section id="lesson-2" aria-labelledby="lesson-2-h"><div class="page-col">
+<div class="section-label">Lesson 2 of 10</div>
+<h2 id="lesson-2-h">Settings: the project&#x27;s control panel</h2>
+<p><code>settings.py</code> is an ordinary Python module full of upper-case names. The ones you will touch first are <code>INSTALLED_APPS</code> (which apps are active), <code>DATABASES</code> (where data lives; new projects default to a SQLite file, which is perfect for learning), <code>TEMPLATES</code> (where HTML templates are found), <code>STATIC_URL</code> for CSS and images, and <code>DEBUG</code>, which shows detailed error pages while you develop.</p>
+<p>Treat settings with care. <code>DEBUG = True</code> must never be used on a public site, because error pages reveal code and configuration. The <code>SECRET_KEY</code> signs sessions and tokens and must be kept out of public repositories; production projects usually read it, and database passwords, from environment variables. <code>ALLOWED_HOSTS</code> lists the hostnames the site may serve when debug is off. Django&#x27;s own deployment checklist (<code>python manage.py check --deploy</code>) points out missing security settings.</p>
+<p>Because settings are just Python, reading environment variables is easy with <code>os.environ</code>. Many teams split settings into a base file plus development and production variants. For a first project, one file is fine; the important thing is to know which values are secrets and keep them out of version control.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">mysite/settings.py (excerpt)</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+SECRET_KEY = os.environ.get(&quot;DJANGO_SECRET_KEY&quot;, &quot;dev-only-not-secret&quot;)
+DEBUG = os.environ.get(&quot;DJANGO_DEBUG&quot;, &quot;1&quot;) == &quot;1&quot;
+ALLOWED_HOSTS = [&quot;localhost&quot;, &quot;127.0.0.1&quot;]
+
+INSTALLED_APPS = [
+    &quot;django.contrib.admin&quot;,
+    &quot;django.contrib.auth&quot;,
+    &quot;django.contrib.contenttypes&quot;,
+    &quot;django.contrib.sessions&quot;,
+    &quot;django.contrib.messages&quot;,
+    &quot;django.contrib.staticfiles&quot;,
+    &quot;blog&quot;,
+]
+
+DATABASES = {
+    &quot;default&quot;: {
+        &quot;ENGINE&quot;: &quot;django.db.backends.sqlite3&quot;,
+        &quot;NAME&quot;: BASE_DIR / &quot;db.sqlite3&quot;,
+    }
+}
+
+TEMPLATES = [
+    {
+        &quot;BACKEND&quot;: &quot;django.template.backends.django.DjangoTemplates&quot;,
+        &quot;DIRS&quot;: [BASE_DIR / &quot;templates&quot;],
+        &quot;APP_DIRS&quot;: True,
+        &quot;OPTIONS&quot;: {
+            &quot;context_processors&quot;: [
+                &quot;django.template.context_processors.request&quot;,
+                &quot;django.contrib.auth.context_processors.auth&quot;,
+                &quot;django.contrib.messages.context_processors.messages&quot;,
+            ],
+        },
+    },
+]
+
+STATIC_URL = &quot;static/&quot;
+LOGIN_REDIRECT_URL = &quot;/&quot;</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-4</span><span><code>BASE_DIR</code> is the project&#x27;s root folder, computed with <code>pathlib</code> so paths work on any system.</span></li><li><span class="ln">6-8</span><span>Secret key and debug flag come from environment variables, with safe development defaults; real secrets never go in the repository.</span></li><li><span class="ln">10-18</span><span>Apps that are switched on: Django&#x27;s own contrib apps and our <code>blog</code> app. Forgetting <code>blog</code> here is a classic mistake.</span></li><li><span class="ln">20-25</span><span>One SQLite database file; to use PostgreSQL you would change the engine and add connection details.</span></li><li><span class="ln">27-40</span><span>Where templates are found: a project-level <code>templates</code> folder plus a <code>templates</code> folder inside each installed app.</span></li><li><span class="ln">42-43</span><span>Prefix for static files and where to go after login.</span></li></ol></div>
+</div></section>
+<section id="lesson-3" aria-labelledby="lesson-3-h"><div class="page-col">
+<div class="section-label">Lesson 3 of 10</div>
+<h2 id="lesson-3-h">Models and the ORM</h2>
+<p>A <strong>model</strong> is a Python class that describes one database table. Each attribute is a field (<code>CharField</code>, <code>TextField</code>, <code>DateTimeField</code>, <code>ForeignKey</code> and so on) and becomes a column. The <strong>ORM</strong> (object-relational mapper) lets you create, query, update and delete rows by working with those classes instead of writing SQL strings. Behind the scenes it generates SQL, escapes values to prevent injection, and returns model instances.</p>
+<p>The most important idea is the <strong>QuerySet</strong>. <code>Post.objects.filter(published=True).order_by(&#x27;-created&#x27;)</code> does not hit the database when you write it; it builds a lazy query that runs when you iterate over it, slice it or call something like <code>.count()</code>. QuerySets chain, so you can refine them step by step. Relationships are expressed with fields: a <code>ForeignKey</code> from <code>Comment</code> to <code>Post</code> gives you <code>comment.post</code> going forward and <code>post.comment_set</code> (or a name you choose with <code>related_name</code>) going back.</p>
+<p>The real model code below is static, because it needs Django. Right after it I show a mini-ORM written with plain <code>sqlite3</code> that runs in your browser. It is about forty lines and has no relation to Django&#x27;s internals, but it demonstrates the central trick: a class that knows its table, turns attributes into SQL with placeholders, and turns rows back into objects.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">blog/models.py</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>from django.conf import settings
+from django.db import models
+from django.urls import reverse
+
+
+class Post(models.Model):
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(unique=True)
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name=&quot;posts&quot;
+    )
+    body = models.TextField()
+    published = models.BooleanField(default=False)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = [&quot;-created&quot;]
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return reverse(&quot;blog:detail&quot;, kwargs={&quot;slug&quot;: self.slug})</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-3</span><span>Import the settings object, Django&#x27;s models module and the <code>reverse</code> helper that builds URLs from names.</span></li><li><span class="ln">6-14</span><span>Fields: a title, a unique URL slug, the author (a foreign key to the user model, deleting a user deletes their posts), body text, a published flag and an automatic creation time.</span></li><li><span class="ln">16-17</span><span><code>Meta.ordering</code> makes newest posts come first by default.</span></li><li><span class="ln">19-20</span><span><code>__str__</code> controls how a post is shown in the admin and the shell.</span></li><li><span class="ln">22-23</span><span><code>get_absolute_url</code> returns the post&#x27;s page URL by using the URL name <code>blog:detail</code>, so the URL is defined only once.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Querying in python manage.py shell</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>from blog.models import Post
+from django.contrib.auth import get_user_model
+
+user = get_user_model().objects.first()
+post = Post.objects.create(title=&quot;Hello&quot;, slug=&quot;hello&quot;, author=user, body=&quot;First!&quot;)
+
+Post.objects.filter(published=True).count()
+Post.objects.filter(title__icontains=&quot;hell&quot;).first()
+Post.objects.exclude(author=user).order_by(&quot;-created&quot;)[:5]
+
+post.published = True
+post.save()
+post.delete()</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4-5</span><span>Fetch a user, then create and save a post in one call.</span></li><li><span class="ln">7-9</span><span>Filter with lookups: <code>title__icontains</code> means a case-insensitive contains. QuerySets are lazy, so slicing <code>[:5]</code> becomes a SQL <code>LIMIT</code>.</span></li><li><span class="ln">11-13</span><span>Change an attribute and <code>save()</code> to update the row; <code>delete()</code> removes it.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Runnable: a mini ORM on sqlite3 (teaching version)</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import sqlite3
+
+class Model:
+    &quot;&quot;&quot;A tiny teaching ORM (not Django): classes map to tables.&quot;&quot;&quot;
+    table = &quot;&quot;
+    fields = ()
+    conn = None
+
+    def __init__(self, **values):
+        self.id = values.pop(&quot;id&quot;, None)
+        for name in self.fields:
+            setattr(self, name, values.get(name))
+
+    @classmethod
+    def create_table(cls):
+        cols = &quot;, &quot;.join(f&quot;{name} TEXT&quot; for name in cls.fields)
+        cls.conn.execute(
+            f&quot;CREATE TABLE IF NOT EXISTS {cls.table} (id INTEGER PRIMARY KEY, {cols})&quot;
+        )
+
+    def save(self):
+        values = [getattr(self, name) for name in self.fields]
+        marks = &quot;, &quot;.join(&quot;?&quot; for _ in self.fields)
+        cur = self.conn.execute(
+            f&quot;INSERT INTO {self.table} ({&#x27;, &#x27;.join(self.fields)}) VALUES ({marks})&quot;, values
+        )
+        self.id = cur.lastrowid
+        return self
+
+    @classmethod
+    def filter(cls, **where):
+        clause = &quot; AND &quot;.join(f&quot;{k} = ?&quot; for k in where) or &quot;1 = 1&quot;
+        rows = cls.conn.execute(
+            f&quot;SELECT id, {&#x27;, &#x27;.join(cls.fields)} FROM {cls.table} WHERE {clause} ORDER BY id&quot;,
+            list(where.values()),
+        ).fetchall()
+        return [cls(id=r[0], **dict(zip(cls.fields, r[1:]))) for r in rows]
+
+    def __repr__(self):
+        shown = &quot;, &quot;.join(f&quot;{n}={getattr(self, n)!r}&quot; for n in self.fields)
+        return f&quot;{type(self).__name__}(id={self.id}, {shown})&quot;
+
+
+class Post(Model):
+    table = &quot;post&quot;
+    fields = (&quot;title&quot;, &quot;status&quot;)
+
+
+Model.conn = sqlite3.connect(&quot;:memory:&quot;)
+Post.create_table()
+Post(title=&quot;Hello&quot;, status=&quot;draft&quot;).save()
+Post(title=&quot;Django ORM&quot;, status=&quot;published&quot;).save()
+Post(title=&quot;Migrations&quot;, status=&quot;published&quot;).save()
+
+print(Post.filter(status=&quot;published&quot;))
+print(Post.filter(title=&quot;Hello&quot;))
+print(len(Post.filter()))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>[Post(id=2, title=&#x27;Django ORM&#x27;, status=&#x27;published&#x27;), Post(id=3, title=&#x27;Migrations&#x27;, status=&#x27;published&#x27;)]
+[Post(id=1, title=&#x27;Hello&#x27;, status=&#x27;draft&#x27;)]
+3</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-8</span><span>A base class holds the table name, the field names and the shared database connection.</span></li><li><span class="ln">10-13</span><span>The constructor copies keyword arguments onto the object, the way a model instance holds its field values.</span></li><li><span class="ln">15-20</span><span><code>create_table</code> builds a <code>CREATE TABLE</code> statement from the field names.</span></li><li><span class="ln">22-29</span><span><code>save</code> inserts a row using <code>?</code> placeholders, so values are never pasted into the SQL (this is how real ORMs avoid SQL injection), and remembers the new id.</span></li><li><span class="ln">31-38</span><span><code>filter</code> builds a <code>WHERE</code> clause from keyword arguments and turns each returned row back into an object.</span></li><li><span class="ln">40-42</span><span>A readable <code>repr</code> so the printed results are easy to understand.</span></li><li><span class="ln">45-47</span><span>A concrete model is just a subclass that names its table and fields.</span></li><li><span class="ln">50-55</span><span>Connect to an in-memory database, create the table, insert three rows.</span></li><li><span class="ln">57-59</span><span>Query by status, by title and with no conditions to count everything.</span></li></ol></div>
+<div class="callout callout-info"><span>ℹ️</span><p>Real Django does much more: field types, lazy QuerySets, joins, transactions and many database backends. The mini-ORM only shows the core idea of mapping classes to rows.</p></div>
+</div></section>
+<section id="lesson-4" aria-labelledby="lesson-4-h"><div class="page-col">
+<div class="section-label">Lesson 4 of 10</div>
+<h2 id="lesson-4-h">Migrations: versioning your database</h2>
+<p>When you change a model, the database table must change too. <strong>Migrations</strong> are Django&#x27;s answer: each migration is a small Python file that records a step, such as creating a table or adding a column. <code>makemigrations</code> compares your models with the recorded history and writes a new migration file; <code>migrate</code> applies unapplied migrations to the actual database and records which ones have run.</p>
+<p>Migrations live in the app&#x27;s <code>migrations</code> folder and belong in version control. That way a teammate, or your production server, can run <code>migrate</code> and arrive at exactly the same database structure. Never edit an applied migration casually and never delete migration files on a shared project; instead, create a new migration that makes the next change.</p>
+<p>Two practical tips. Run <code>makemigrations</code> and read the output before applying it, since it tells you what Django thinks changed. And be careful adding a non-nullable field to a table that already has rows: Django will ask for a default value, because it has to fill the existing records. You can inspect the SQL a migration will run with <code>sqlmigrate</code>.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Terminal: the migration workflow</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>python manage.py makemigrations blog
+python manage.py sqlmigrate blog 0001
+python manage.py migrate
+python manage.py showmigrations
+python manage.py createsuperuser</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span>Write a migration file for changes to the <code>blog</code> models (for example <code>blog/migrations/0001_initial.py</code>).</span></li><li><span class="ln">2</span><span>Print the SQL that migration <code>0001</code> would run, without running it. Useful for learning and for review.</span></li><li><span class="ln">3</span><span>Apply all pending migrations (including Django&#x27;s own apps) to the database.</span></li><li><span class="ln">4</span><span>List migrations and mark which have been applied.</span></li><li><span class="ln">5</span><span>Create an administrator account for the admin site, which we use soon.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Runnable: a migration runner in miniature (teaching version)</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import sqlite3
+
+# Teaching version of what migrations do: an ordered history plus a record of what ran.
+MIGRATIONS = [
+    (&quot;0001_create_post&quot;, &quot;CREATE TABLE post (id INTEGER PRIMARY KEY, title TEXT NOT NULL)&quot;),
+    (&quot;0002_add_published&quot;, &quot;ALTER TABLE post ADD COLUMN published INTEGER NOT NULL DEFAULT 0&quot;),
+    (&quot;0003_add_slug&quot;, &quot;ALTER TABLE post ADD COLUMN slug TEXT NOT NULL DEFAULT &#x27;&#x27;&quot;),
+]
+
+def migrate(conn):
+    conn.execute(&quot;CREATE TABLE IF NOT EXISTS applied (name TEXT PRIMARY KEY)&quot;)
+    done = {row[0] for row in conn.execute(&quot;SELECT name FROM applied&quot;)}
+    for name, sql in MIGRATIONS:
+        if name in done:
+            print(&quot;skip   &quot;, name)
+            continue
+        conn.execute(sql)
+        conn.execute(&quot;INSERT INTO applied VALUES (?)&quot;, (name,))
+        print(&quot;applied&quot;, name)
+
+conn = sqlite3.connect(&quot;:memory:&quot;)
+migrate(conn)
+print(&quot;--- run again ---&quot;)
+migrate(conn)
+print([row[1] for row in conn.execute(&quot;PRAGMA table_info(post)&quot;)])</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>applied 0001_create_post
+applied 0002_add_published
+applied 0003_add_slug
+--- run again ---
+skip    0001_create_post
+skip    0002_add_published
+skip    0003_add_slug
+[&#x27;id&#x27;, &#x27;title&#x27;, &#x27;published&#x27;, &#x27;slug&#x27;]</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4-8</span><span>An ordered list of named steps, like the numbered files in a <code>migrations</code> folder.</span></li><li><span class="ln">10-12</span><span>A bookkeeping table remembers which migrations have run; Django uses a table called <code>django_migrations</code> for this.</span></li><li><span class="ln">13-19</span><span>Apply each step that is not yet recorded, and record it. Steps already applied are skipped.</span></li><li><span class="ln">22-25</span><span>Running twice shows that the second run changes nothing, which is why <code>migrate</code> is safe to repeat.</span></li><li><span class="ln">26</span><span><code>PRAGMA table_info</code> lists the columns, proving that the later migrations added theirs.</span></li></ol></div>
+</div></section>
+<section id="lesson-5" aria-labelledby="lesson-5-h"><div class="page-col">
+<div class="section-label">Lesson 5 of 10</div>
+<h2 id="lesson-5-h">URLs and views: from request to response</h2>
+<p>When a browser asks for a page, Django walks through the <strong>URL configuration</strong> top to bottom looking for a pattern that matches the path. The first match decides which <strong>view</strong> runs. A view is simply a function (or a class) that takes a request and returns a response. Project-level <code>urls.py</code> usually delegates to each app with <code>include()</code>, so every app owns its own URL list.</p>
+<p>Patterns can capture parts of the path with converters such as <code>&lt;int:pk&gt;</code> or <code>&lt;slug:slug&gt;</code>, and the captured values arrive as keyword arguments in your view. Give every route a <code>name</code>, and use that name in templates (<code>{% url &#x27;blog:detail&#x27; post.slug %}</code>) and in Python (<code>reverse(...)</code>) instead of hard-coding paths. Then you can reorganise URLs later without breaking links.</p>
+<p>To see what the router does, the runnable example below implements a miniature resolver with the <code>re</code> module: it turns <code>&lt;int:pk&gt;</code> style patterns into regular expressions, finds the first match and calls the matching function with the captured values. Real Django is more sophisticated, but this is the heart of it.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">blog/views.py and blog/urls.py</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre># blog/views.py
+from django.shortcuts import get_object_or_404, render
+
+from .models import Post
+
+
+def post_list(request):
+    posts = Post.objects.filter(published=True)
+    return render(request, &quot;blog/post_list.html&quot;, {&quot;posts&quot;: posts})
+
+
+def post_detail(request, slug):
+    post = get_object_or_404(Post, slug=slug, published=True)
+    return render(request, &quot;blog/post_detail.html&quot;, {&quot;post&quot;: post})
+
+
+# blog/urls.py
+from django.urls import path
+
+from . import views
+
+app_name = &quot;blog&quot;
+urlpatterns = [
+    path(&quot;&quot;, views.post_list, name=&quot;list&quot;),
+    path(&quot;&lt;slug:slug&gt;/&quot;, views.post_detail, name=&quot;detail&quot;),
+]
+
+
+# mysite/urls.py
+from django.contrib import admin
+from django.urls import include, path
+
+urlpatterns = [
+    path(&quot;admin/&quot;, admin.site.urls),
+    path(&quot;blog/&quot;, include(&quot;blog.urls&quot;)),
+]</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">2-4</span><span>Import the shortcut helpers and the model.</span></li><li><span class="ln">7-9</span><span>The list view fetches published posts and renders a template, passing the posts in a context dictionary.</span></li><li><span class="ln">12-14</span><span>The detail view receives the <code>slug</code> captured from the URL; <code>get_object_or_404</code> returns the post or raises an HTTP 404 page.</span></li><li><span class="ln">18-26</span><span>The app&#x27;s URL list; <code>app_name</code> creates the <code>blog:</code> namespace used by <code>reverse</code> and <code>{% url %}</code>.</span></li><li><span class="ln">29-35</span><span>The project&#x27;s root URLs hand everything under <code>blog/</code> to the app and mount the admin at <code>admin/</code>.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Runnable: a URL resolver with re (teaching version)</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import re
+
+def compile_route(pattern):
+    &quot;&quot;&quot;Turn &#x27;&lt;int:pk&gt;&#x27; style patterns into a regex (teaching version).&quot;&quot;&quot;
+    converters = {&quot;int&quot;: r&quot;[0-9]+&quot;, &quot;slug&quot;: r&quot;[-a-zA-Z0-9_]+&quot;, &quot;str&quot;: r&quot;[^/]+&quot;}
+    def repl(match):
+        kind, name = match.group(1), match.group(2)
+        return f&quot;(?P&lt;{name}&gt;{converters[kind]})&quot;
+    regex = re.sub(r&quot;&lt;(\w+):(\w+)&gt;&quot;, repl, pattern)
+    return re.compile(&quot;^&quot; + regex + &quot;$&quot;)
+
+def post_list():
+    return &quot;list of posts&quot;
+
+def post_detail(slug):
+    return f&quot;post page for {slug}&quot;
+
+def user_page(pk):
+    return f&quot;user number {int(pk) * 1} profile&quot;
+
+ROUTES = [
+    (compile_route(&quot;blog/&quot;), post_list),
+    (compile_route(&quot;blog/&lt;slug:slug&gt;/&quot;), post_detail),
+    (compile_route(&quot;users/&lt;int:pk&gt;/&quot;), user_page),
+]
+
+def resolve(path):
+    for regex, view in ROUTES:
+        match = regex.match(path)
+        if match:
+            return view(**match.groupdict())
+    return &quot;404 not found&quot;
+
+for path in [&quot;blog/&quot;, &quot;blog/hello-django/&quot;, &quot;users/42/&quot;, &quot;users/abc/&quot;, &quot;contact/&quot;]:
+    print(f&quot;{path:22} -&gt; {resolve(path)}&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>blog/                  -&gt; list of posts
+blog/hello-django/     -&gt; post page for hello-django
+users/42/              -&gt; user number 42 profile
+users/abc/             -&gt; 404 not found
+contact/               -&gt; 404 not found</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-10</span><span>Convert each <code>&lt;converter:name&gt;</code> piece into a named regular-expression group, then anchor the whole pattern.</span></li><li><span class="ln">12-19</span><span>Three plain view functions that receive captured values as keyword arguments.</span></li><li><span class="ln">21-25</span><span>The route table, like <code>urlpatterns</code>: first match wins, so order matters.</span></li><li><span class="ln">27-32</span><span><code>resolve</code> tries each route in order and calls the first matching view; no match means a 404.</span></li><li><span class="ln">34-35</span><span>Try five paths. <code>users/abc/</code> fails because <code>abc</code> is not digits, so the int converter does not match.</span></li></ol></div>
+</div></section>
+<div class="ad-slot page-col"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+<section id="lesson-6" aria-labelledby="lesson-6-h"><div class="page-col">
+<div class="section-label">Lesson 6 of 10</div>
+<h2 id="lesson-6-h">Templates: turning data into HTML</h2>
+<p>A Django <strong>template</strong> is an HTML file with a few extra tags. Double braces print a value (<code>{{ post.title }}</code>), and <code>{% ... %}</code> tags control logic such as <code>for</code>, <code>if</code>, <code>url</code> and <code>extends</code>. Templates deliberately have limited logic: calculations and database queries belong in views and models, so the template stays about presentation.</p>
+<p><strong>Template inheritance</strong> removes repeated HTML. A base template defines the page frame (head, navigation, footer) and marks replaceable <code>block</code>s; child templates say <code>{% extends %}</code> and fill in only their blocks. Django auto-escapes variables by default, turning <code>&lt;script&gt;</code> into harmless text, which protects you from cross-site scripting unless you deliberately mark something safe.</p>
+<p>Because templates need Django&#x27;s engine, the blocks below are static. Whenever a form is posted, include <code>{% csrf_token %}</code> inside the form, or Django will reject the request. For static files such as CSS use <code>{% load static %}</code> and <code>{% static &#x27;css/site.css&#x27; %}</code>.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">templates/base.html</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;{% block title %}My Blog{% endblock %}&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;nav&gt;&lt;a href=&quot;{% url &#x27;blog:list&#x27; %}&quot;&gt;Home&lt;/a&gt;&lt;/nav&gt;
+  &lt;main&gt;
+    {% block content %}{% endblock %}
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">5</span><span>A <code>block</code> with default text that child pages may override.</span></li><li><span class="ln">8</span><span><code>{% url %}</code> builds the link from the route&#x27;s name, so it never goes stale.</span></li><li><span class="ln">9-11</span><span>The main block where each page puts its own content.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">blog/templates/blog/post_list.html</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>{% extends &quot;base.html&quot; %}
+
+{% block title %}All posts{% endblock %}
+
+{% block content %}
+  &lt;h1&gt;Posts&lt;/h1&gt;
+  {% for post in posts %}
+    &lt;article&gt;
+      &lt;h2&gt;&lt;a href=&quot;{{ post.get_absolute_url }}&quot;&gt;{{ post.title }}&lt;/a&gt;&lt;/h2&gt;
+      &lt;p&gt;{{ post.body|truncatewords:30 }}&lt;/p&gt;
+    &lt;/article&gt;
+  {% empty %}
+    &lt;p&gt;No posts yet.&lt;/p&gt;
+  {% endfor %}
+{% endblock %}</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span>Inherit the page frame from <code>base.html</code>.</span></li><li><span class="ln">3</span><span>Override the title block.</span></li><li><span class="ln">7-12</span><span>Loop over the posts passed in by the view; <code>{{ }}</code> output is HTML-escaped automatically and <code>truncatewords</code> is a filter.</span></li><li><span class="ln">13-14</span><span><code>{% empty %}</code> runs when the list has no items.</span></li></ol></div>
+</div></section>
+<section id="lesson-7" aria-labelledby="lesson-7-h"><div class="page-col">
+<div class="section-label">Lesson 7 of 10</div>
+<h2 id="lesson-7-h">The admin site</h2>
+<p>One of Django&#x27;s most loved features is the <strong>admin</strong>: after you register a model, you get a secure web interface for creating, searching, editing and deleting records, with forms generated from your fields. It is meant for trusted staff, not for the public, but for small projects it replaces weeks of building back-office screens.</p>
+<p>You register models in <code>admin.py</code>. A <code>ModelAdmin</code> class lets you customise the list: which columns to show (<code>list_display</code>), which filters to offer in the sidebar (<code>list_filter</code>), what can be searched (<code>search_fields</code>) and how the slug is auto-filled (<code>prepopulated_fields</code>). Run <code>createsuperuser</code> once and log in at <code>/admin/</code>.</p>
+<p>Treat the admin like any powerful tool: use strong passwords, give staff only the permissions they need, and do not expose it on a guessable address if you can avoid it. Permissions in Django are per model (add, change, delete, view), and groups let you hand them out in bundles.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">blog/admin.py</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>from django.contrib import admin
+
+from .models import Post
+
+
+@admin.register(Post)
+class PostAdmin(admin.ModelAdmin):
+    list_display = (&quot;title&quot;, &quot;author&quot;, &quot;published&quot;, &quot;created&quot;)
+    list_filter = (&quot;published&quot;, &quot;created&quot;)
+    search_fields = (&quot;title&quot;, &quot;body&quot;)
+    prepopulated_fields = {&quot;slug&quot;: (&quot;title&quot;,)}</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">6-7</span><span>The <code>register</code> decorator attaches this admin configuration to the <code>Post</code> model.</span></li><li><span class="ln">8</span><span>Columns shown in the list page.</span></li><li><span class="ln">9</span><span>Sidebar filters, handy for the published flag and dates.</span></li><li><span class="ln">10</span><span>A search box that looks in the listed fields.</span></li><li><span class="ln">11</span><span>While typing a title, the slug field fills itself in using JavaScript.</span></li></ol></div>
+</div></section>
+<section id="lesson-8" aria-labelledby="lesson-8-h"><div class="page-col">
+<div class="section-label">Lesson 8 of 10</div>
+<h2 id="lesson-8-h">Forms and validation</h2>
+<p>Whenever users send data, you must validate it: check types, lengths, uniqueness and anything your rules require. Django&#x27;s <strong>forms</strong> do this declaratively. A <code>ModelForm</code> builds a form from a model, renders the HTML fields, and on submission cleans the data, runs validators and reports errors in a consistent way. You call <code>form.is_valid()</code>, and if it is true, <code>form.save()</code>.</p>
+<p>The standard view pattern handles both display and submission: on <code>GET</code> show an empty form; on <code>POST</code> bind the submitted data, validate and either redirect (the post/redirect/get pattern, which stops double submissions) or redisplay the form with its errors. Custom validation goes in field validators or in <code>clean_&lt;fieldname&gt;</code> methods that raise <code>ValidationError</code>.</p>
+<p>A validator is just a callable that raises an error for bad input, so the idea can be shown without Django. The runnable example below defines a small <code>ValidationError</code>, several reusable validators and a function that runs them all and collects every error message, which is what Django&#x27;s forms do for each field.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">blog/forms.py and the view that uses it</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre># blog/forms.py
+from django import forms
+
+from .models import Post
+
+
+class PostForm(forms.ModelForm):
+    class Meta:
+        model = Post
+        fields = [&quot;title&quot;, &quot;slug&quot;, &quot;body&quot;, &quot;published&quot;]
+
+    def clean_title(self):
+        title = self.cleaned_data[&quot;title&quot;].strip()
+        if len(title) &lt; 5:
+            raise forms.ValidationError(&quot;Title must be at least 5 characters.&quot;)
+        return title
+
+
+# blog/views.py (addition)
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
+
+
+@login_required
+def post_create(request):
+    if request.method == &quot;POST&quot;:
+        form = PostForm(request.POST)
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.author = request.user
+            post.save()
+            return redirect(post)
+    else:
+        form = PostForm()
+    return render(request, &quot;blog/post_form.html&quot;, {&quot;form&quot;: form})</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">6-10</span><span>A form generated from the <code>Post</code> model, limited to four editable fields (the author is set in the view, not by the user).</span></li><li><span class="ln">12-16</span><span>A field-specific cleaning hook: trim the title and reject very short ones with a <code>ValidationError</code>.</span></li><li><span class="ln">23-24</span><span><code>login_required</code> redirects anonymous visitors to the login page.</span></li><li><span class="ln">25-28</span><span>On POST, bind submitted data and check validity.</span></li><li><span class="ln">29-32</span><span><code>commit=False</code> gives an unsaved object so the view can set the author before saving; then redirect to the new post (<code>redirect</code> uses <code>get_absolute_url</code>).</span></li><li><span class="ln">33-35</span><span>On GET, show an empty form; if validation failed, the bound form is redisplayed with errors.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Runnable: field validators (teaching version)</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class ValidationError(Exception):
+    pass
+
+def min_length(n):
+    def check(value):
+        if len(value) &lt; n:
+            raise ValidationError(f&quot;must be at least {n} characters&quot;)
+    return check
+
+def max_length(n):
+    def check(value):
+        if len(value) &gt; n:
+            raise ValidationError(f&quot;must be at most {n} characters&quot;)
+    return check
+
+def slug_chars(value):
+    if not value or not all(c.islower() or c.isdigit() or c == &quot;-&quot; for c in value):
+        raise ValidationError(&quot;use lowercase letters, digits and hyphens only&quot;)
+
+FIELDS = {
+    &quot;title&quot;: [min_length(5), max_length(20)],
+    &quot;slug&quot;: [slug_chars],
+}
+
+def validate(data):
+    errors = {}
+    for field, validators in FIELDS.items():
+        value = data.get(field, &quot;&quot;)
+        for check in validators:
+            try:
+                check(value)
+            except ValidationError as exc:
+                errors.setdefault(field, []).append(str(exc))
+    return errors
+
+print(validate({&quot;title&quot;: &quot;Hello Django&quot;, &quot;slug&quot;: &quot;hello-django&quot;}))
+print(validate({&quot;title&quot;: &quot;Hi&quot;, &quot;slug&quot;: &quot;Bad Slug!&quot;}))
+print(validate({&quot;title&quot;: &quot;x&quot; * 30}))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>{}
+{&#x27;title&#x27;: [&#x27;must be at least 5 characters&#x27;], &#x27;slug&#x27;: [&#x27;use lowercase letters, digits and hyphens only&#x27;]}
+{&#x27;title&#x27;: [&#x27;must be at most 20 characters&#x27;], &#x27;slug&#x27;: [&#x27;use lowercase letters, digits and hyphens only&#x27;]}</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-2</span><span>A custom exception plays the role of Django&#x27;s <code>ValidationError</code>.</span></li><li><span class="ln">4-14</span><span>Validator factories return a checking function; this is the same shape as Django&#x27;s <code>MinLengthValidator</code> and friends.</span></li><li><span class="ln">16-18</span><span>A plain validator for slug characters.</span></li><li><span class="ln">20-23</span><span>A table of fields and the validators each must pass, like a form&#x27;s field list.</span></li><li><span class="ln">25-34</span><span>Run every validator for every field and collect all error messages, not just the first one.</span></li><li><span class="ln">36-38</span><span>Valid data gives an empty dict; bad data gives per-field message lists; a missing slug is treated as an empty string.</span></li></ol></div>
+</div></section>
+<section id="lesson-9" aria-labelledby="lesson-9-h"><div class="page-col">
+<div class="section-label">Lesson 9 of 10</div>
+<h2 id="lesson-9-h">Authentication and permissions</h2>
+<p>Django ships with an authentication system: a <code>User</code> model, password hashing, sessions, login and logout views, and permissions. You rarely write the hard parts yourself. Add <code>path(&#x27;accounts/&#x27;, include(&#x27;django.contrib.auth.urls&#x27;))</code> to get login, logout and password-change views at ready-made URLs, then provide a <code>registration/login.html</code> template that shows the form.</p>
+<p>In views, protect pages with the <code>@login_required</code> decorator (or <code>LoginRequiredMixin</code> for class-based views) and check <code>request.user</code> for who is logged in. In templates, <code>user.is_authenticated</code> lets you show different navigation to guests and members. Permissions such as <code>blog.add_post</code> can be checked with <code>@permission_required</code> or <code>user.has_perm()</code>.</p>
+<p>A tip I want you to remember: even if you plan to use the default user now, start new projects with a custom user model (a small subclass of <code>AbstractUser</code>) before the first migration, because switching later is painful. Passwords are never stored as plain text; Django stores a salted hash, so you also should never compare passwords yourself.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Login wiring and an access check</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre># mysite/urls.py (addition)
+from django.urls import include, path
+
+urlpatterns += [
+    path(&quot;accounts/&quot;, include(&quot;django.contrib.auth.urls&quot;)),
+]
+
+# blog/views.py
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic import ListView
+
+
+class MyPostsView(LoginRequiredMixin, ListView):
+    template_name = &quot;blog/my_posts.html&quot;
+    context_object_name = &quot;posts&quot;
+
+    def get_queryset(self):
+        return self.request.user.posts.all()</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">2-5</span><span>Mount Django&#x27;s built-in auth views (<code>login</code>, <code>logout</code>, password change and reset) under <code>/accounts/</code>.</span></li><li><span class="ln">8-9</span><span>A class-based view and its login mixin.</span></li><li><span class="ln">12-14</span><span><code>LoginRequiredMixin</code> sends anonymous users to the login page; <code>template_name</code> and <code>context_object_name</code> tell <code>ListView</code> how to render.</span></li><li><span class="ln">16-17</span><span>Only the logged-in user&#x27;s own posts are returned, using the <code>related_name=&#x27;posts&#x27;</code> we defined on the model.</span></li></ol></div>
+</div></section>
+<section id="lesson-10" aria-labelledby="lesson-10-h"><div class="page-col">
+<div class="section-label">Lesson 10 of 10</div>
+<h2 id="lesson-10-h">Putting it together: a small blog walk-through</h2>
+<p>Here is the order I would follow to build the blog from scratch. First create the project and the <code>blog</code> app, and add <code>blog</code> to <code>INSTALLED_APPS</code>. Second, write the <code>Post</code> model, run <code>makemigrations</code> and <code>migrate</code>, and create a superuser. Third, register the model in the admin and add two or three posts through the admin, which is a fast way to get sample data.</p>
+<p>Fourth, write the list and detail views, give them URLs in the app, and include the app URLs from the project. Fifth, create <code>base.html</code>, <code>post_list.html</code> and <code>post_detail.html</code>. Sixth, add the login URLs and the <code>post_create</code> view with its form, protected by <code>login_required</code>. At each step run the server and look at the page; small steps make errors easy to locate.</p>
+<p>Next steps are testing and deployment. Django has a test framework built on <code>unittest</code> (and works well with <a href="python-testing-pytest.html">pytest</a> through plugins), and the <code>check --deploy</code> command lists security issues. When you deploy, set <code>DEBUG</code> off, restrict <code>ALLOWED_HOSTS</code>, keep secrets in environment variables, run <code>collectstatic</code> for CSS and use a production server such as Gunicorn or an ASGI server behind a reverse proxy. Hosting details change often, so follow your host&#x27;s current Django guide.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Terminal: build order recap</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>python manage.py startapp blog
+python manage.py makemigrations
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py test
+python manage.py check --deploy
+python manage.py collectstatic</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span>Create the app, then edit models and settings.</span></li><li><span class="ln">2-3</span><span>Generate and apply the database changes.</span></li><li><span class="ln">4</span><span>Make an admin login so you can add data.</span></li><li><span class="ln">5</span><span>Run the project&#x27;s tests; Django creates a temporary test database.</span></li><li><span class="ln">6</span><span>Print warnings about unsafe deployment settings.</span></li><li><span class="ln">7</span><span>Gather static files into one folder for the production web server.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">blog/tests.py</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from .models import Post
+
+
+class PostViewTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(&quot;glenn&quot;, password=&quot;pw12345!&quot;)
+        Post.objects.create(title=&quot;Live&quot;, slug=&quot;live&quot;, author=user, body=&quot;x&quot;, published=True)
+        Post.objects.create(title=&quot;Draft&quot;, slug=&quot;draft&quot;, author=user, body=&quot;x&quot;)
+
+    def test_list_shows_only_published(self):
+        response = self.client.get(reverse(&quot;blog:list&quot;))
+        self.assertContains(response, &quot;Live&quot;)
+        self.assertNotContains(response, &quot;Draft&quot;)
+
+    def test_unpublished_detail_is_404(self):
+        response = self.client.get(reverse(&quot;blog:detail&quot;, kwargs={&quot;slug&quot;: &quot;draft&quot;}))
+        self.assertEqual(response.status_code, 404)</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">8-12</span><span><code>setUp</code> runs before each test in a clean temporary database and creates a user and two posts.</span></li><li><span class="ln">14-17</span><span>The test client requests the list page like a browser would; the draft must not appear.</span></li><li><span class="ln">19-21</span><span>A draft&#x27;s detail page must return 404, matching <code>get_object_or_404(..., published=True)</code>.</span></li></ol></div>
+</div></section>
+
+<section id="mistakes"><div class="page-col"><div class="section-label">Avoid these</div>
+<h2>Common mistakes</h2><div class="card-grid"><div class="card mistake"><h4>❌ Forgetting to add the app to INSTALLED_APPS</h4><p>Without it Django ignores the app&#x27;s models, templates and admin, so migrations seem to do nothing. Add the app name (or its config path) to the setting right after <code>startapp</code>.</p></div><div class="card mistake"><h4>❌ Running with DEBUG on in production</h4><p>Debug pages show settings, code and queries to anyone who triggers an error. Turn debug off, set ALLOWED_HOSTS and keep SECRET_KEY out of the repository.</p></div><div class="card mistake"><h4>❌ Editing or deleting applied migrations</h4><p>On a shared project, rewriting history breaks teammates&#x27; and production databases. Add a new migration instead, and commit migration files.</p></div><div class="card mistake"><h4>❌ Putting business logic in templates</h4><p>Templates are limited on purpose. Compute values in views or model methods and keep the template for presentation.</p></div><div class="card mistake"><h4>❌ Skipping the CSRF token in forms</h4><p>A POST form without <code>{% csrf_token %}</code> is rejected with a 403 error. Include the tag in every form that posts to your site.</p></div></div></div></section>
+
+<section id="quiz"><div class="page-col"><div class="section-label">Check yourself</div>
+<h2>Quick quiz</h2><p>Tap an answer. I explain every one, right or wrong.</p>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q1.</strong> What is the difference between a Django project and an app?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">They are the same thing</button><button class="quiz-opt" type="button" data-i="1">A project is the whole site and settings; an app is one feature within it</button><button class="quiz-opt" type="button" data-i="2">An app contains several projects</button><button class="quiz-opt" type="button" data-i="3">A project is only used for testing</button></div><div class="quiz-why" hidden>A project holds settings and root URLs for the whole site, while apps are reusable feature modules such as blog or accounts.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q2.</strong> What does <code>makemigrations</code> do?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Applies changes to the database</button><button class="quiz-opt" type="button" data-i="1">Writes migration files describing model changes</button><button class="quiz-opt" type="button" data-i="2">Starts the development server</button><button class="quiz-opt" type="button" data-i="3">Creates an admin user</button></div><div class="quiz-why" hidden><code>makemigrations</code> records changes as files; <code>migrate</code> is the command that applies them to the database.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q3.</strong> Why use <code>name=</code> on URL patterns and <code>{% url %}</code> in templates?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">It makes pages load faster</button><button class="quiz-opt" type="button" data-i="1">It is required by Python</button><button class="quiz-opt" type="button" data-i="2">Links are generated from names, so changing the path does not break them</button><button class="quiz-opt" type="button" data-i="3">It hides the URL from users</button></div><div class="quiz-why" hidden>Reversing by name keeps the URL defined in one place.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q4.</strong> When does a QuerySet like <code>Post.objects.filter(published=True)</code> actually query the database?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Immediately when the line is written</button><button class="quiz-opt" type="button" data-i="1">Only when evaluated, for example by iterating or calling count()</button><button class="quiz-opt" type="button" data-i="2">Never; it only reads cache</button><button class="quiz-opt" type="button" data-i="3">When Django starts</button></div><div class="quiz-why" hidden>QuerySets are lazy and can be chained before they execute.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q5.</strong> Why use <code>form.save(commit=False)</code> in the create view?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">To skip validation</button><button class="quiz-opt" type="button" data-i="1">To delete the form</button><button class="quiz-opt" type="button" data-i="2">To get an unsaved object so you can set extra fields such as the author</button><button class="quiz-opt" type="button" data-i="3">To make the form read-only</button></div><div class="quiz-why" hidden>commit=False returns the model instance without saving, so you can fill fields the user must not control.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q6.</strong> What happens if you POST a form without a CSRF token?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">The data is saved normally</button><button class="quiz-opt" type="button" data-i="1">Django rejects it with a 403 Forbidden response</button><button class="quiz-opt" type="button" data-i="2">It is saved as a draft</button><button class="quiz-opt" type="button" data-i="3">The page reloads silently</button></div><div class="quiz-why" hidden>CSRF protection is on by default, and requests without a valid token are refused.</div></div>
+<div class="quiz-score" id="quizScore" hidden></div></div></section>
+
+<section id="faq"><div class="page-col"><div class="section-label">FAQ</div>
+<h2>Frequently asked questions</h2><div class="faq-list"><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Should I learn Django or Flask first?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Both are fine. <a href="python-flask.html">Flask</a> shows the basics of web requests with very little code, while Django teaches a complete, structured approach with ORM, admin and auth. If you want to build database-backed sites quickly, Django is a good first framework.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Do I need to know SQL to use Django?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Not to start, because the ORM writes SQL for you. Understanding SQL still helps you reason about performance and relationships, and our <a href="python-sqlite-databases.html">SQLite lesson</a> is a gentle way to learn it.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Why can&#x27;t I run Django code in the browser on this page?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Django is a server framework that needs a real Python environment, a database and a web server process. That is why real Django examples here are static and the teaching examples (mini-ORM, URL resolver, validators) are runnable.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Can Django build APIs?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Yes. Django can return JSON from views, and the Django REST framework is a popular add-on for full APIs. If APIs are your main goal, also look at <a href="python-fastapi.html">FastAPI</a>.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Which database should I use?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>SQLite is the default and is fine for learning and small sites. Many production sites use PostgreSQL. Because the ORM abstracts the database, switching is mostly a settings change, though you should test your queries.</p></div></div></div></div></section>
+
+<section id="summary"><div class="page-col"><div class="section-label">Recap</div>
+<h2>Key takeaways</h2><ul class="checklist"><li><span class="check">✓</span><span>A Django project holds settings and root URLs; apps are feature modules that must be listed in <code>INSTALLED_APPS</code>.</span></li><li><span class="check">✓</span><span>Models describe tables, the ORM queries them lazily, and migrations record and apply schema changes.</span></li><li><span class="check">✓</span><span>URL patterns map paths to views; give routes names and reverse them instead of hard-coding paths.</span></li><li><span class="check">✓</span><span>Templates present data with inheritance, auto-escaping and a deliberately small set of tags.</span></li><li><span class="check">✓</span><span>The admin, <code>ModelForm</code> and the auth system give you powerful features with little code, so use them.</span></li><li><span class="check">✓</span><span>Keep secrets out of the repository, turn DEBUG off in production and test your views.</span></li></ul></div></section>
+
+<section id="next"><div class="page-col"><div class="section-label">Keep going</div>
+<h2>Next lessons</h2><div class="card-grid"><a class="card" href="python-flask.html"><div class="card-icon">🌶️</div><div class="card-meta"><h4>Flask Web Development</h4></div><p>Routes, templates, forms, blueprints, and deploying your first Flask app.</p></a><a class="card" href="python-fastapi.html"><div class="card-icon">⚡</div><div class="card-meta"><h4>FastAPI &amp; Modern APIs</h4></div><p>Async endpoints, Pydantic validation, auto docs, and JWT authentication.</p></a><a class="card" href="python-sqlite-databases.html"><div class="card-icon">🗄️</div><div class="card-meta"><h4>SQLite &amp; Databases</h4></div><p>SQL basics, sqlite3, CRUD, joins, and SQLAlchemy ORM fundamentals.</p></a><a class="card" href="python-testing-pytest.html"><div class="card-icon">📘</div><h4>Testing Pytest</h4><p>Continue learning on Poetic Bytes.</p></a></div>
+<p style="margin-top:1.2rem;"><a class="btn btn-outline" href="/#toc"><i class="fas fa-list"></i> Back to the full curriculum</a></p></div></section>
+</main>
+
+<footer class="page-footer" aria-label="Site footer">
+        <div class="page-col">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h5>Guided Tracks</h5>
+                    <ul>
+                        <li><a href="beginners.html">First-time dev</a></li>
+                        <li><a href="data-science.html">Data &amp; statistics</a></li>
+                        <li><a href="backend.html">Backend / Django</a></li>
+                        <li><a href="aiml.html">ML fundamentals</a></li>
+                        <li><a href="web-development.html">Web Development</a></li>
+                        <li><a href="automation.html">Automation</a></li>
+                        <li><a href="sample-programs.html">Sample Programs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>New Modules</h5>
+                    <ul>
+                        <li><a href="python-sets.html">Python Sets</a></li>
+                        <li><a href="python-modules.html">Modules &amp; Packages</a></li>
+                        <li><a href="python-exceptions.html">Exception Handling</a></li>
+                        <li><a href="python-iterators.html">Iterators &amp; Generators</a></li>
+                        <li><a href="python-async.html">Async &amp; Concurrency</a></li>
+                        <li><a href="python-decorators.html">Decorators In Depth</a></li>
+                        <li><a href="python-type-hints.html">Type Hints &amp; mypy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Toolkit</h5>
+                    <ul>
+                        <li><a href="/#debugging-heading">Debugging Guide</a></li>
+                        <li><a href="/#testing-heading">Unit Testing</a></li>
+                        <li><a href="programming-history.html">History of Python</a></li>
+                        <li><a href="cheat-sheet.html">Cheatsheets</a></li>
+                        <li><a href="snippet-library.html">Snippet library</a></li>
+                        <li><a href="code-runner.html">Code runner</a></li>
+                        <li><a href="design-patterns.html">Design Patterns</a></li>
+                        <li><a href="coding-concepts.html">Coding Concepts</a></li>
+                        <li><a href="algorithm-history.html">History of Algorithm</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Connect</h5>
+                    <ul>
+                        <li><a href="https://www.facebook.com/Glenn-Pansensoy" rel="noopener">Facebook</a></li>
+                        <li><a href="https://www.linkedin.com/in/glenn-pansensoy" rel="noopener">LinkedIn</a></li>
+                        <li><a href="https://twitter.com/PoeticGlenn" rel="noopener">Twitter</a></li>
+                        <li><a href="https://www.instagram.com/glennpansensoy" rel="noopener">Instagram</a></li>
+                        <li><a href="https://github.com/pansensoyglenn-dev" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Policies</h5>
+                    <ul>
+                        <li><a href="/#instructor">About</a></li>
+                        <li><a href="privacy.html">Data privacy</a></li>
+                        <li><a href="terms.html">Terms</a></li>
+                        <li><a href="cookie.html">Cookies</a></li>
+                        <li><a href="disclaimer.html">Disclaimers</a></li>
+                        <li><a href="accessibility.html">Accessibility</a></li>
+                        <li><a href="sitemap.html">Sitemap</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2026 Poetic Bytes · Written and maintained by <a href="https://www.linkedin.com/in/glenn-pansensoy">Glenn Junsay Pansensoy</a>.</p>
+                <p style="margin-top:.4rem;">Built with <i class="fab fa-python" style="color:#4B8BBE;"></i> | <a href="contact.html">Contact</a></p>
+            </div>
+        </div>
+    </footer>
+
+<script>
+(function(){'use strict';
+function qs(s,c){return (c||document).querySelector(s)}function qsa(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))}
+var pbar=qs('#pbar');window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;if(pbar)pbar.style.width=Math.min(p,100)+'%';var bt=qs('#backTop');if(bt)bt.classList.toggle('visible',window.scrollY>500)},{passive:true});
+var bt=qs('#backTop');if(bt)bt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+/* drawer */
+var mt=qs('#menuToggle'),dr=qs('#mobileDrawer'),ov=qs('#drawerOverlay'),dc=qs('#drawerClose');
+function od(){mt.classList.add('active');dr.classList.add('active');ov.classList.add('active')}
+function cd(){mt.classList.remove('active');dr.classList.remove('active');ov.classList.remove('active')}
+if(mt){mt.addEventListener('click',function(){dr.classList.contains('active')?cd():od()});ov.addEventListener('click',cd);dc.addEventListener('click',cd);qsa('a',dr).forEach(function(a){a.addEventListener('click',cd)});document.addEventListener('keydown',function(e){if(e.key==='Escape')cd()})}
+/* toc + share */
+var tt=qs('#tocToggleBtn'),tp=qs('#floatingToc'),tcl=qs('#tocCloseBtn');
+if(tt&&tp){tt.addEventListener('click',function(){var o=tp.classList.toggle('open');tt.setAttribute('aria-expanded',o?'true':'false')});tcl.addEventListener('click',function(){tp.classList.remove('open');tt.setAttribute('aria-expanded','false')});qsa('a',tp).forEach(function(a){a.addEventListener('click',function(){tp.classList.remove('open')})})}
+var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);
+function sh(id,href){var e=qs(id);if(e)e.href=href}
+sh('#shareFb','https://www.facebook.com/sharer/sharer.php?u='+u);sh('#shareTw','https://twitter.com/intent/tweet?url='+u+'&text='+t);sh('#shareLi','https://www.linkedin.com/sharing/share-offsite/?url='+u);sh('#shareWa','https://wa.me/?text='+t+'%20'+u);
+var cl=qs('#copyLinkBtn');if(cl)cl.addEventListener('click',function(){if(navigator.clipboard){navigator.clipboard.writeText(location.href)}});
+/* faq */
+qsa('.faq-q').forEach(function(q){function tog(){var a=q.nextElementSibling;var o=a.classList.contains('open');qsa('.faq-a.open').forEach(function(x){x.classList.remove('open');x.previousElementSibling.setAttribute('aria-expanded','false')});if(!o){a.classList.add('open');q.setAttribute('aria-expanded','true')}}
+q.addEventListener('click',tog);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}})});
+/* quiz */
+var total=qsa('.quiz-q').length,done=0,right=0;
+qsa('.quiz-q').forEach(function(q){var ans=parseInt(q.getAttribute('data-answer'),10);var opts=qsa('.quiz-opt',q);
+opts.forEach(function(o,i){o.addEventListener('click',function(){if(q.getAttribute('data-done'))return;q.setAttribute('data-done','1');done++;
+if(i===ans){o.classList.add('correct');right++}else{o.classList.add('wrong');opts[ans].classList.add('correct')}
+qs('.quiz-why',q).hidden=false;
+if(done===total){var s=qs('#quizScore');s.hidden=false;s.textContent='You scored '+right+' out of '+total+(right===total?' — perfect! 🎉':'. Re-read the explanations and try again.')}})})});
+/* copy buttons + python runner */
+function copyText(btn,text){var ok=function(){var o=btn.innerHTML;btn.innerHTML='<i class="fas fa-check"></i> Copied!';setTimeout(function(){btn.innerHTML=o},1800)};
+if(navigator.clipboard){navigator.clipboard.writeText(text).then(ok).catch(function(){fb(text,ok)})}else{fb(text,ok)}}
+function fb(text,ok){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(ta)}
+var pyP=null;
+function getPy(){if(!pyP){pyP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js';
+s.onload=function(){loadPyodide().then(res,rej)};s.onerror=function(){pyP=null;rej(new Error('Could not download the Python runtime. Check your connection and try again.'))};document.head.appendChild(s)})}return pyP}
+var PRE="import matplotlib\nmatplotlib.use('AGG')\nimport matplotlib.pyplot as __plt, io as __io, base64 as __b64\n__figs=[]\ndef __show(*a,**k):\n    for n in __plt.get_fignums():\n        b=__io.BytesIO()\n        __plt.figure(n).savefig(b,format='png',dpi=90,bbox_inches='tight')\n        __figs.append(__b64.b64encode(b.getvalue()).decode())\n    __plt.close('all')\n__plt.show=__show\n";
+async function runBlock(box){var code=qs('pre',box).textContent;var out=qs('.output-panel',box);var btn=qs('.run-btn',box);
+var pk=(box.getAttribute('data-packages')||'').split(',').filter(Boolean);var orig=btn.innerHTML;
+btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Running…';out.style.display='block';out.className='output-panel loading';out.textContent='Loading Python runtime… (first run can take 10–20 seconds)';
+try{var py=await getPy();
+if(pk.length){out.textContent='Loading packages: '+pk.join(', ')+'…';await py.loadPackage(pk)}
+var buf=[];py.setStdout({batched:function(s){buf.push(s)}});py.setStderr({batched:function(s){buf.push(s)}});
+var ns=py.globals.get('dict')();var plots=[];
+if(pk.indexOf('matplotlib')>-1){await py.runPythonAsync(PRE,{globals:ns})}
+await py.runPythonAsync(code,{globals:ns});
+if(pk.indexOf('matplotlib')>-1){var f=ns.get('__figs');if(f){plots=f.toJs();f.destroy()}}
+ns.destroy();out.className='output-panel';out.style.color='#4ade80';out.textContent=buf.join('\n')||(plots.length?'':'✓ Ran successfully (no output).');
+plots.forEach(function(b){var im=document.createElement('img');im.className='plot';im.alt='Plot output';im.src='data:image/png;base64,'+b;out.appendChild(im)});
+}catch(err){out.className='output-panel error';out.style.color='#f87171';var m=String(err.message||err).trim().split('\n');out.textContent='Error:\n'+m.slice(-10).join('\n')}
+finally{btn.disabled=false;btn.innerHTML=orig}}
+qsa('.code-container').forEach(function(box){var pre=qs('pre',box);var cb=qs('.copy-btn',box);var rb=qs('.run-btn',box);
+if(cb)cb.addEventListener('click',function(){copyText(cb,pre.textContent)});
+if(rb)rb.addEventListener('click',function(){runBlock(box)})});
+})();
+</script>
+</body>
+</html>
