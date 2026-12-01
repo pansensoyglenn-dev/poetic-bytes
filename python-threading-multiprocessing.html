@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Threading &amp; Multiprocessing in Python – Free Interactive Lesson | Poetic Bytes</title>
+<meta name="description" content="Understand Python threads, locks, queues, thread pools, multiprocessing and process pools, I/O-bound versus CPU-bound work, and how to avoid race conditions." />
+<meta name="keywords" content="python threading, python multiprocessing, ThreadPoolExecutor, ProcessPoolExecutor, python lock, race condition python, I/O bound vs CPU bound, threading, multiprocessing, futures, python, poetic bytes" />
+<meta name="author" content="Glenn Junsay Pansensoy" />
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-threading-multiprocessing.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-threading-multiprocessing.html" />
+<meta property="og:title" content="Threading &amp; Multiprocessing in Python | Poetic Bytes" />
+<meta property="og:description" content="Understand Python threads, locks, queues, thread pools, multiprocessing and process pools, I/O-bound versus CPU-bound work, and how to avoid race conditions." />
+<meta property="og:image" content="https://pansensoyglenn-dev.github.io/poetic-bytes/og-python-image.png" />
+<meta property="og:site_name" content="Poetic Bytes" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@PoeticGlenn" />
+<meta name="twitter:title" content="Threading &amp; Multiprocessing in Python | Poetic Bytes" />
+<meta name="twitter:description" content="Understand Python threads, locks, queues, thread pools, multiprocessing and process pools, I/O-bound versus CPU-bound work, and how to avoid race conditions." />
+<meta name="theme-color" content="#0B121C" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Threading & Multiprocessing in Python – Poetic Bytes", "description": "Understand Python threads, locks, queues, thread pools, multiprocessing and process pools, I/O-bound versus CPU-bound work, and how to avoid race conditions.", "author": {"@type": "Person", "name": "Glenn Junsay Pansensoy", "url": "https://www.linkedin.com/in/glenn-pansensoy"}, "publisher": {"@type": "Organization", "name": "Poetic Bytes", "url": "https://poetic-bytes.vercel.app"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://poetic-bytes.vercel.app/python-threading-multiprocessing.html", "inLanguage": "en", "isAccessibleForFree": true, "educationalLevel": "Advanced", "keywords": "python threading, python multiprocessing, ThreadPoolExecutor, ProcessPoolExecutor, python lock, race condition python, I/O bound vs CPU bound, threading, multiprocessing, futures, python, poetic bytes"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://poetic-bytes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Curriculum", "item": "https://poetic-bytes.vercel.app/#toc"}, {"@type": "ListItem", "position": 3, "name": "Threading & Multiprocessing", "item": "https://poetic-bytes.vercel.app/python-threading-multiprocessing.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Python multithreading useless because of the GIL?", "acceptedAnswer": {"@type": "Answer", "text": "No. The GIL limits how many threads run Python bytecode at once, but a thread that is waiting for I/O releases it, so threads are very effective for network and disk work. They just do not speed up pure-Python computation. See the [GIL lesson](python-gil-memory.html) for the details."}}, {"@type": "Question", "name": "How many threads or processes should I use?", "acceptedAnswer": {"@type": "Answer", "text": "For processes, start with the number of CPU cores, which is the default for ProcessPoolExecutor. For I/O threads, the useful number depends on the server or disk you are talking to, so begin with a modest number such as 8 to 32, measure, and adjust. More is not automatically faster."}}, {"@type": "Question", "name": "Should I use threads or async?", "acceptedAnswer": {"@type": "Answer", "text": "Both suit I/O-bound work. Threads are easier to add to existing blocking code. [Async](python-async.html) scales to far more simultaneous connections but requires async-aware libraries throughout. For a handful of tasks, threads are usually the simpler choice."}}, {"@type": "Question", "name": "How do I stop a running thread?", "acceptedAnswer": {"@type": "Answer", "text": "Python has no safe way to kill a thread from outside. Make the thread check a threading.Event regularly and exit when it is set, or send it a sentinel value through its queue."}}, {"@type": "Question", "name": "Why does my pool example hang or crash in a Jupyter notebook or on Windows?", "acceptedAnswer": {"@type": "Answer", "text": "Usually because of the spawn start method: functions defined interactively cannot be imported by the child, or the guard is missing. Put task functions in a separate .py module, import them, and keep pool creation inside if __name__ == \"__main__\":."}}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/css/all.min.css" />
+<style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        html{overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+        body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;overflow-x:hidden}
+        .skip-link{position:absolute;top:-100%;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:.6rem 1.2rem;border-radius:0 0 8px 8px;font-weight:700;z-index:9999;text-decoration:none;transition:top .2s}
+        .skip-link:focus{top:0}
+        :root{--bg:#0B121C;--panel:#0F1C2F;--card:#111e30;--border:#1F4060;--blue:#4B8BBE;--blue-deep:#306998;--blue-lt:#78B9E6;--gold:#FFD966;--text:#E2E8F0;--muted:#A8C0D8;--code-bg:#0A1A24;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--purple:#c084fc;--teal:#2DD4BF;--orange:#FB923C;--btn-h:44px;--btn-r:8px;--card-r:12px;--gap:1rem}
+        @media print{
+            .nav-bar,.floating-share,.back-top,.floating-toc,.ad-slot,.subscribe-box,.share-box,#commentForm,.code-container .code-header .code-actions,.code-container .output-panel{display:none!important}
+            body{background:#fff;color:#000;font-size:12pt}
+            .page-col{max-width:100%;padding:0 .5in}
+            .card,.project-card,.oop-block{break-inside:avoid;border-color:#ccc;background:#f9f9f9}
+            .code-snippet,.code-body{background:#f0f0f0;border:1px solid #ccc;color:#000}
+            .terminal{background:#eee;color:#000;border-top:1px solid #ccc}
+            .hero{background:none}
+            .metric-tile{border-color:#ccc;background:#f5f5f5}
+            .section-label::before,.section-label::after{background:#ccc}
+            a{color:#000;text-decoration:underline}
+            .page-footer{background:#f5f5f5;border-top:1px solid #ccc}
+            .copyright{border-top:1px solid #ccc}
+            .curriculum-desc::before{opacity:.1}
+            .code-container .code-header{background:#eaeaea;border-bottom:1px solid #ccc;color:#000}
+            .code-container .code-header span{color:#000!important}
+            .output-panel{background:#f5f5f5;border:1px solid #ccc;border-top:none;color:#000}
+            .output-panel.error{color:#c00}
+            .faq-item,.info-box{border-color:#ccc;background:#f5f5f5}
+            table{border-collapse:collapse;font-size:10pt}
+            th,td{border:1px solid #aaa;padding:.3rem .5rem}
+            thead tr{background:#e0e0e0}
+            .project-demo-output{border-color:#ccc;background:#f5f5f5;color:#000}
+            .badge{border:1px solid #999;background:#eee!important;color:#000!important}
+            .badge-beg{background:#e0f0e0!important;color:#000!important}
+            .badge-int{background:#f0f0d0!important;color:#000!important}
+            .badge-adv{background:#e0e0f0!important;color:#000!important}
+            .badge-oop{background:#d0e0f0!important;color:#000!important}
+            .badge-new{background:#f0e0d0!important;color:#000!important}
+        }
+        .page-col{width:100%;max-width:860px;margin:0 auto;padding:0 1.25rem}
+        section{padding:3rem 0;border-bottom:1px solid var(--border)}
+        section:last-child{border-bottom:none}
+        .progress-bar-wrap{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(31,64,96,.3);z-index:2000}
+        .progress-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-lt));width:0%;transition:width .2s}
+        .nav-bar{position:fixed;top:3px;left:0;right:0;background:rgba(11,18,28,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:1000}
+        .nav-inner{max-width:860px;margin:0 auto;padding:.6rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+        .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#fff;font-weight:800;font-size:.85rem;letter-spacing:.08em}
+        .brand-icon{width:2rem;height:2rem;border-radius:6px;background:linear-gradient(145deg,var(--blue),var(--blue-deep));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+        .nav-links{display:flex;gap:1.2rem;list-style:none}
+        .nav-links a{color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:color .2s;letter-spacing:.04em}
+        .nav-links a:hover{color:var(--gold)}
+        @media(max-width:680px){.nav-links{display:none}}
+        .menu-toggle{display:none;flex-direction:column;justify-content:center;align-items:center;background:rgba(75,139,190,.1);border:1px solid var(--border);border-radius:6px;width:40px;height:40px;cursor:pointer;gap:4px}
+        .menu-toggle span{width:18px;height:2px;background:#fff;border-radius:2px;transition:.25s}
+        .menu-toggle.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+        .menu-toggle.active span:nth-child(2){opacity:0}
+        .menu-toggle.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+        @media(max-width:680px){.menu-toggle{display:flex}}
+        .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1050;opacity:0;visibility:hidden;transition:.2s;backdrop-filter:blur(4px)}
+        .drawer-overlay.active{opacity:1;visibility:visible}
+        .mobile-drawer{position:fixed;top:0;right:-300px;width:280px;height:100vh;background:var(--panel);border-left:1px solid var(--border);z-index:1100;display:flex;flex-direction:column;transition:right .3s;box-shadow:-5px 0 30px rgba(0,0,0,.5)}
+        .mobile-drawer.active{right:0}
+        .drawer-hd{padding:.8rem;border-bottom:1px solid var(--border);display:flex;justify-content:flex-end}
+        .drawer-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .drawer-body{flex:1;overflow-y:auto;padding:.8rem}
+        .drawer-body li{list-style:none;margin-bottom:.5rem}
+        .drawer-body a,.drawer-body button{display:flex;align-items:center;gap:.6rem;width:100%;padding:.7rem .9rem;background:rgba(75,139,190,.12);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .2s}
+        .drawer-body a:active,.drawer-body button:active{background:rgba(75,139,190,.3)}
+        .drawer-body i{color:var(--gold);width:1.2rem}
+        h1,h2,h3,h4,h5{font-family:'Syne',sans-serif;line-height:1.25;font-weight:700}
+        h1{font-size:1.6rem}
+        h2{font-size:1.25rem;margin-bottom:.5rem}
+        h3{font-size:.95rem}
+        h4{font-size:.85rem}
+        p{font-size:.82rem;color:var(--muted);line-height:1.7}
+        code{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#a5d6ff}
+        .section-label{font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem}
+        .section-label::before,.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+        .section-intro{max-width:640px;margin:0 auto .5rem;text-align:center}
+        .section-intro h2{color:var(--text)}
+        .section-intro p{font-size:.8rem}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:var(--btn-h);padding:0 1.4rem;border-radius:var(--btn-r);font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:all .2s;border:none;text-decoration:none;white-space:nowrap}
+        .btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;box-shadow:0 4px 14px rgba(75,139,190,.35)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(75,139,190,.45)}
+        .btn-primary:active{transform:scale(.97)}
+        .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+        .btn-outline:hover{border-color:var(--blue);background:rgba(75,139,190,.08)}
+        @media(max-width:480px){.btn{width:100%}}
+        .hero{padding:5rem 0 3rem;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(75,139,190,.18) 0%,transparent 70%)}
+        .hero-tag{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:40px;padding:.3rem .9rem;font-size:.68rem;font-weight:600;letter-spacing:.04em;margin-bottom:1.2rem;background:var(--card)}
+        .live-dot{width:7px;height:7px;background:var(--blue-lt);border-radius:50%;animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .hero h1{font-size:clamp(1.6rem,4vw,2.4rem);color:var(--gold);margin-bottom:.8rem}
+        .hero p.lead{font-size:.88rem;color:var(--muted);max-width:560px;margin-bottom:1.6rem;line-height:1.75}
+        .hero-btns{display:flex;flex-direction:column;gap:.6rem;margin-bottom:2rem}
+        .metrics-row{display:flex;flex-direction:column;gap:var(--gap);margin-bottom:2rem}
+        .metric-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center}
+        .metric-tile .num{font-size:1.4rem;font-weight:800;color:var(--gold);line-height:1.1}
+        .metric-tile .lbl{font-size:.68rem;color:var(--muted);margin-top:.2rem}
+        .metric-tile .stars i{color:#ffb83b;font-size:.65rem}
+        .code-preview{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden;margin-top:1.5rem}
+        .code-chrome{background:#0a1a24;padding:.6rem .9rem;display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--border)}
+        .dots{display:flex;gap:.35rem}
+        .dots span{width:10px;height:10px;border-radius:50%}
+        .dot-r{background:#ff5f56}.dot-y{background:#ffbd2e}.dot-g{background:#27c93f}
+        .win-title{font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-left:.4rem}
+        .code-body{padding:1rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.7}
+        .code-body pre{margin:0;white-space:pre-wrap;word-break:break-word}
+        .terminal{background:#0a1a24;border-top:1px solid var(--border);padding:.7rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80}
+        .card-grid{display:flex;flex-direction:column;gap:var(--gap)}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.55rem;transition:border-color .2s,transform .2s,box-shadow .2s;text-decoration:none;color:inherit;cursor:pointer;min-height:140px}
+        .card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 24px rgba(75,139,190,.16)}
+        .card:active{transform:scale(.98)}
+        .card-icon{font-size:1.5rem;line-height:1}
+        .card h3,.card h4{font-size:.82rem;color:var(--text)}
+        .card p{font-size:.74rem;margin:0}
+        .card-arrow{margin-top:auto;font-size:.65rem;color:var(--blue);opacity:0;transition:opacity .2s,transform .2s}
+        .card:hover .card-arrow{opacity:1;transform:translateX(3px)}
+        .card-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+        .lesson-count{font-size:.6rem;color:var(--teal);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.2);border-radius:20px;padding:.1rem .45rem}
+        .new-badge{font-size:.58rem;background:rgba(251,146,60,.15);color:var(--orange);border:1px solid rgba(251,146,60,.25);border-radius:20px;padding:.1rem .45rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+        .badge{display:inline-block;padding:.12rem .55rem;border-radius:20px;font-size:.6rem;font-weight:700}
+        .badge-beg{background:rgba(16,185,129,.15);color:#10b981}
+        .badge-int{background:rgba(245,158,11,.15);color:#f59e0b}
+        .badge-adv{background:rgba(139,92,246,.15);color:#a78bfa}
+        .badge-exp{background:rgba(239,68,68,.15);color:#f87171}
+        .badge-oop{background:rgba(75,139,190,.15);color:var(--blue-lt)}
+        .badge-new{background:rgba(251,146,60,.15);color:var(--orange)}
+        .tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+        .tag{font-size:.6rem;background:rgba(75,139,190,.1);border:1px solid rgba(75,139,190,.2);border-radius:20px;padding:.1rem .45rem;color:var(--blue-lt)}
+        .card.oop-enc{border-color:#2a6496}.card.oop-enc:hover{border-color:var(--blue)}
+        .card.oop-inh{border-color:#1a6b3a}.card.oop-inh:hover{border-color:#22c55e}
+        .card.oop-abs{border-color:#6b5700}.card.oop-abs:hover{border-color:var(--gold)}
+        .card.oop-pol{border-color:#6b3096}.card.oop-pol:hover{border-color:#a855f7}
+        .stats-2{display:flex;flex-direction:column;gap:var(--gap)}
+        .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center;min-height:80px;display:flex;flex-direction:column;justify-content:center}
+        .stat-card .big{font-size:1.5rem;font-weight:800;color:var(--gold)}
+        .stat-card .sm{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+        .checklist{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .checklist li{display:flex;gap:.55rem;align-items:flex-start;font-size:.78rem;color:var(--muted);padding:.5rem;border-bottom:1px dashed var(--border)}
+        .checklist li:last-child{border-bottom:none}
+        .checklist li span.check{color:var(--blue);flex-shrink:0;margin-top:.1rem}
+        .roadmap{display:flex;flex-direction:column;gap:1rem}
+        .roadmap-step{display:flex;flex-direction:column;gap:.6rem}
+        .step-num{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem}
+        .step-body{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;flex:1}
+        .step-title{font-size:.82rem;font-weight:700;color:var(--gold);margin-bottom:.3rem}
+        .table-wrap{overflow-x:auto;margin-top:1rem}
+        table{width:100%;border-collapse:collapse;font-size:.76rem;min-width:480px}
+        thead tr{background:var(--card);border-bottom:2px solid var(--blue)}
+        th{padding:.75rem .8rem;text-align:left}
+        th:first-child{color:var(--gold)}
+        th:nth-child(2){color:var(--blue)}
+        td{padding:.65rem .8rem;border-bottom:1px solid var(--border);color:var(--muted)}
+        td:nth-child(2){color:var(--green);font-weight:600}
+        tbody tr:nth-child(even){background:rgba(75,139,190,.03)}
+        .faq-list{display:flex;flex-direction:column;gap:.6rem}
+        .faq-item{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden}
+        .faq-q{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.1rem;cursor:pointer;gap:.8rem;min-height:var(--btn-h);background:transparent;border:none;width:100%;font-family:inherit;text-align:left;color:var(--text);font-weight:600;font-size:.8rem}
+        .faq-q h3{font-size:.8rem;font-weight:600;color:var(--text);flex:1;margin:0}
+        .faq-toggle{font-size:.9rem;color:var(--blue);width:20px;text-align:center;flex-shrink:0;transition:transform .25s}
+        .faq-item.open .faq-toggle{transform:rotate(45deg)}
+        .faq-a{max-height:0;overflow:hidden;transition:max-height .28s ease,padding .28s}
+        .faq-a.open{max-height:300px;padding:0 1.1rem 1rem}
+        .faq-a p{font-size:.78rem}
+        .instructor-wrap{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+        .avatar{width:120px;height:120px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:3rem;flex-shrink:0}
+        .creds{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .creds li{display:flex;align-items:center;gap:.6rem;font-size:.76rem;color:var(--muted);padding:.45rem 0;border-bottom:1px dashed var(--border)}
+        .creds li i{color:var(--gold);width:1rem}
+        .social-row{display:flex;flex-direction:row;gap:.5rem;margin-top:.8rem;flex-wrap:wrap}
+        .social-btn{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:.85rem;transition:.2s}
+        .social-btn:hover{border-color:var(--blue);color:var(--blue-lt)}
+        blockquote{font-family:'Crimson Pro',serif;font-style:italic;font-size:.9rem;color:var(--text);line-height:1.6;margin-bottom:.6rem}
+        .testi-meta{display:flex;align-items:center;gap:.6rem}
+        .testi-ava{width:32px;height:32px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+        .testi-name{font-size:.75rem;font-weight:700;color:var(--text)}
+        .testi-role{font-size:.68rem;color:var(--muted)}
+        .achiev{display:inline-block;margin-top:.6rem;padding:.18rem .65rem;border-radius:20px;font-size:.62rem;background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt)}
+        .cat-label{display:flex;align-items:center;gap:.5rem;font-size:.68rem;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin:1.8rem 0 .8rem}
+        .oop-block{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.3rem;margin-bottom:1.2rem}
+        .oop-block h3{font-size:.88rem;color:var(--gold);margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+        .oop-block p{font-size:.78rem;margin-bottom:.8rem}
+        .code-snippet{background:var(--code-bg);border-radius:6px;border-left:3px solid var(--blue);padding:.9rem 1rem;overflow-x:auto;margin-bottom:.7rem;position:relative}
+        .code-snippet pre{font-family:'JetBrains Mono',monospace;font-size:.73rem;line-height:1.65;color:var(--text);margin:0;white-space:pre-wrap;word-break:break-word}
+        .code-snippet .kw{color:#ff7b72;font-weight:600}
+        .code-snippet .fn{color:#d2a8ff}
+        .code-snippet .st{color:#a5d6ff}
+        .code-snippet .cl{color:#FFD966;font-weight:600}
+        .code-snippet .cmt{color:#546e7a;font-style:italic}
+        .code-snippet .num{color:#f78c6c}
+        .code-snippet .op{color:#89ddff}
+        .insight{background:rgba(75,139,190,.08);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.6rem .9rem;font-size:.75rem;color:var(--blue-lt)}
+        .note-warn{font-size:.74rem;color:var(--amber);font-style:italic;margin-top:.4rem}
+        .note-new{font-size:.74rem;color:var(--teal);font-style:italic;margin-top:.4rem}
+        .subscribe-box{background:linear-gradient(135deg,#1a2a3a,#0f1c2f);border:1px solid var(--border);border-radius:var(--card-r);padding:2rem 1.5rem;text-align:center}
+        .subscribe-box h3{font-size:.95rem;color:var(--text);margin-bottom:.3rem}
+        .sub-form{display:flex;flex-direction:column;gap:.7rem;max-width:340px;margin:1.2rem auto 0}
+        .sub-form input{height:var(--btn-h);padding:0 .9rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;width:100%;transition:border-color .2s}
+        .sub-form input:focus{border-color:var(--blue);outline:none}
+        .sub-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s}
+        .sub-form button:hover{background:var(--blue-deep)}
+        .sub-message{margin-top:.8rem;font-size:.78rem;display:none}
+        .sub-message.success{color:var(--green);display:block}
+        .sub-message.error{color:var(--red);display:block}
+        .share-box{text-align:center}
+        .share-row{display:flex;flex-direction:row;flex-wrap:wrap;gap:.6rem;margin-top:1rem;justify-content:center}
+        .share-btn{height:var(--btn-h);display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--border);border-radius:var(--btn-r);font-size:.74rem;color:var(--muted);text-decoration:none;transition:.2s;font-weight:600;background:var(--card);cursor:pointer;padding:0 1rem}
+        .share-btn:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.1)}
+        .share-btn:active{transform:scale(.96)}
+        .share-btn.copy-btn{border-color:rgba(75,139,190,.3)}
+        .share-btn.copy-btn:hover{border-color:var(--blue);background:rgba(75,139,190,.15)}
+        .floating-share{position:fixed;right:20px;bottom:80px;display:flex;flex-direction:column;gap:10px;z-index:900}
+        .floating-share .fs-btn{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:1.1rem;transition:.2s;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);position:relative}
+        .floating-share .fs-btn:hover{border-color:var(--blue);color:var(--blue-lt);transform:scale(1.08)}
+        .floating-share .fs-btn.fs-copy:hover{border-color:var(--gold);color:var(--gold)}
+        .floating-share .fs-btn .tooltip{position:absolute;right:56px;background:var(--panel);color:var(--text);padding:4px 12px;border-radius:6px;font-size:.65rem;font-weight:600;border:1px solid var(--border);opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+        .floating-share .fs-btn:hover .tooltip{opacity:1}
+        .back-top{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:900;transition:.2s;opacity:0;visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+        .back-top.visible{opacity:1;visibility:visible}
+        .back-top:hover{border-color:var(--blue);color:var(--blue-lt);transform:translateY(-2px)}
+        .comment-form{display:flex;flex-direction:column;gap:.7rem}
+        .comment-form input,.comment-form textarea{background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;padding:.7rem .9rem;width:100%;transition:border-color .2s}
+        .comment-form input{height:var(--btn-h)}
+        .comment-form textarea{min-height:80px;resize:vertical}
+        .comment-form input:focus,.comment-form textarea:focus{border-color:var(--blue);outline:none}
+        .comment-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;transition:.2s}
+        .comment-form button:hover{background:var(--blue-deep)}
+        .empty-state{text-align:center;padding:2.5rem;background:var(--card);border-radius:var(--card-r);border:1px solid var(--border)}
+        .empty-state i{font-size:2rem;color:var(--muted);display:block;margin-bottom:.6rem}
+        .empty-state p{font-size:.78rem}
+        .info-box{background:rgba(75,139,190,.06);border:1px solid rgba(75,139,190,.22);border-radius:var(--card-r);padding:1.1rem 1.3rem}
+        .info-box h4{font-size:.8rem;color:var(--blue-lt);display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem}
+        .info-box p{font-size:.76rem}
+        .ad-slot{text-align:center;padding:.8rem 0;background:var(--bg)}
+        .snippet-note{font-size:.65rem;color:var(--muted);margin-top:.3rem;padding-left:.5rem;opacity:.7}
+        .snippet-note i{margin-right:.3rem}
+        .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem}
+        .toc-grid a{display:flex;align-items:center;justify-content:center;text-align:center;padding:.7rem .8rem;background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:border-color .2s,color .2s,background .2s,transform .15s;min-height:48px;width:100%;line-height:1.4;word-break:break-word}
+        .toc-grid a:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.08);transform:translateY(-2px)}
+        .toc-grid a:active{transform:scale(.98)}
+        @media(max-width:480px){.toc-grid a{font-size:.65rem;padding:.6rem .5rem;min-height:40px}}
+        .page-footer{padding:3rem 0 1.5rem;background:#1a2535;border-top:1px solid var(--border)}
+        .footer-grid{display:flex;flex-direction:column;gap:1.2rem;margin-bottom:1.5rem}
+        .footer-col h5{font-size:.72rem;font-weight:800;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.7rem}
+        .footer-col ul{list-style:none}
+        .footer-col li{margin-bottom:.4rem}
+        .footer-col a{color:rgba(255,255,255,.65);text-decoration:none;font-size:.74rem;transition:color .2s}
+        .footer-col a:hover{color:#fff}
+        .copyright{border-top:1px solid var(--border);padding-top:1.2rem;text-align:center;font-size:.72rem;color:var(--muted)}
+        .copyright a{color:rgba(255,255,255,.5);text-decoration:none}
+        ::-webkit-scrollbar{width:5px;height:5px}
+        ::-webkit-scrollbar-track{background:var(--border)}
+        ::-webkit-scrollbar-thumb{background:var(--blue);border-radius:3px}
+        @media(max-width:480px){
+            .page-col{padding:0 .8rem}
+            section{padding:2rem 0}
+            .hero{padding:3.5rem 0 2rem}
+            .hero h1{font-size:1.3rem}
+            .floating-share{right:10px;bottom:70px;gap:8px}
+            .floating-share .fs-btn{width:40px;height:40px;font-size:.9rem}
+            .floating-share .fs-btn .tooltip{display:none}
+            .back-top{width:36px;height:36px;right:10px;bottom:10px;font-size:.9rem}
+            .share-row{flex-direction:column;align-items:center}
+            .share-btn{width:100%;max-width:240px}
+            .toc-grid{grid-template-columns:1fr 1fr;gap:.4rem}
+        }
+        @media(max-width:768px){
+            .floating-share{right:14px;bottom:76px;gap:8px}
+            .floating-share .fs-btn{width:42px;height:42px;font-size:1rem}
+            .floating-share .fs-btn .tooltip{display:none}
+        }
+        .code-container{position:relative;margin:1rem 0}
+        .code-header{background:#0a1a24;padding:.5rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);border-radius:var(--card-r) var(--card-r) 0 0;font-size:.72rem;flex-wrap:wrap;gap:.5rem}
+        .code-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+        .code-btn{padding:.35rem .8rem;font-size:.7rem;font-weight:600;border-radius:6px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;font-family:'Syne',sans-serif;border:none}
+        .copy-btn{background:rgba(75,139,190,.15);color:var(--blue-lt);border:1px solid rgba(75,139,190,.3)}
+        .copy-btn:hover{background:rgba(75,139,190,.25)}
+        .run-btn{background:var(--green);color:#000;border:none;font-weight:700}
+        .run-btn:hover{background:#34d399;transform:translateY(-1px)}
+        .run-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .output-panel{background:#0a1a24;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80;max-height:300px;overflow-y:auto;display:none;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+        .output-panel.error{color:#f87171}
+        .output-panel.loading{color:var(--blue-lt)}
+        .output-panel.file-warning{color:var(--amber);border-left:3px solid var(--amber);padding-left:1rem}
+        .code-container .code-snippet{border-radius:0;border-left:none;margin-bottom:0;padding:1rem}
+        .code-container .code-body{padding:1rem;border-radius:0}
+        .code-preview .code-container{margin:0}
+        .code-preview .code-header{border-radius:0}
+        .code-preview .output-panel{border-radius:0}
+        .code-preview .code-container .code-body{padding:1rem}
+        @media(max-width:480px){
+            .code-header{flex-direction:column;align-items:stretch;gap:.4rem}
+            .code-actions{justify-content:flex-start}
+            .code-btn{font-size:.65rem;padding:.25rem .6rem}
+            .output-panel{font-size:.7rem;padding:.7rem}
+        }
+        .intro-list,.outro-list{list-style:none;padding:0;margin:.6rem 0}
+        .intro-list li,.outro-list li{padding:.3rem 0 .3rem 1.8rem;position:relative;font-size:.8rem;color:var(--muted);line-height:1.6}
+        .intro-list li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+        .outro-list li::before{content:"✅";position:absolute;left:0}
+        .intro-em{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.8rem 2rem;margin:1.5rem 0 2rem;position:relative;overflow:hidden}
+        .curriculum-desc::before{content:"📜";position:absolute;top:-10px;right:10px;font-size:4rem;opacity:.06;transform:rotate(8deg)}
+        .curriculum-desc h2{color:var(--gold);font-size:1.2rem;margin-bottom:.6rem}
+        .curriculum-desc p{font-size:.85rem;color:var(--text);line-height:1.85;margin-bottom:.6rem}
+        .curriculum-desc .highlight{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc .gold{color:var(--gold);font-weight:600}
+        .curriculum-desc .desc-meta{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border)}
+        .curriculum-desc .desc-meta span{font-size:.7rem;color:var(--muted);display:inline-flex;align-items:center;gap:.4rem}
+        .curriculum-desc .desc-meta i{color:var(--gold);font-size:.7rem}
+        @media(max-width:480px){
+            .curriculum-desc{padding:1.2rem 1rem}
+            .curriculum-desc h2{font-size:1rem}
+            .curriculum-desc p{font-size:.78rem}
+            .curriculum-desc .desc-meta{flex-direction:column;gap:.4rem}
+        }
+        .subject-desc{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;padding:.8rem 1rem;background:rgba(75,139,190,.06);border-left:3px solid var(--blue);border-radius:4px;line-height:1.6}
+        .subject-desc strong{color:var(--text)}
+        .floating-toc{position:fixed;right:80px;bottom:80px;width:280px;max-height:60vh;background:var(--panel);border:1px solid var(--border);border-radius:var(--card-r);box-shadow:0 8px 32px rgba(0,0,0,.7);z-index:950;overflow:hidden;display:none;flex-direction:column;transition:opacity .25s ease,transform .25s ease;opacity:0;transform:translateY(12px)}
+        .floating-toc.open{display:flex;opacity:1;transform:translateY(0)}
+        .floating-toc .toc-header{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:rgba(75,139,190,.08);border-bottom:1px solid var(--border);font-weight:700;font-size:.8rem;color:var(--text)}
+        .floating-toc .toc-header button{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.2rem .4rem}
+        .floating-toc .toc-header button:hover{color:var(--text)}
+        .floating-toc .toc-body{overflow-y:auto;padding:.5rem 0;flex:1}
+        .floating-toc .toc-body a{display:block;padding:.4rem 1rem;font-size:.7rem;color:var(--muted);text-decoration:none;border-left:2px solid transparent;transition:background .15s,border-color .15s,color .15s}
+        .floating-toc .toc-body a:hover{background:rgba(75,139,190,.08);border-color:var(--blue);color:var(--text)}
+        .floating-toc .toc-body a:active{background:rgba(75,139,190,.15)}
+        .floating-toc .toc-body a.toc-highlight{border-color:var(--gold);color:var(--gold);background:rgba(255,217,102,.05)}
+        .floating-share .fs-btn.fs-toc{border-color:rgba(75,139,190,.3)}
+        .floating-share .fs-btn.fs-toc:hover{border-color:var(--gold);color:var(--gold)}
+        .run-local-label{display:inline-block;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--amber);padding:.15rem .6rem;border-radius:20px;font-size:.6rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:.4rem}
+        .local-warning-box{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);border-radius:6px;padding:.6rem .9rem;font-size:.74rem;color:var(--amber);margin:.6rem 0 .2rem;display:flex;align-items:flex-start;gap:.5rem}
+        .local-warning-box i{font-size:1rem;margin-top:.1rem;flex-shrink:0}
+        .project-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.5rem;transition:border-color .25s,transform .2s,box-shadow .25s;text-decoration:none;color:inherit;cursor:pointer;position:relative;overflow:hidden}
+        .project-card::after{content:"";position:absolute;inset:0;border-radius:var(--card-r);background:linear-gradient(135deg,rgba(75,139,190,.04),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+        .project-card:hover::after{opacity:1}
+        .project-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 10px 30px rgba(75,139,190,.18)}
+        .project-card:active{transform:scale(.98)}
+        .project-card .project-header{display:flex;align-items:flex-start;gap:.8rem}
+        .project-card .project-icon{font-size:2rem;line-height:1;flex-shrink:0;margin-top:.1rem}
+        .project-card .project-title-group{flex:1}
+        .project-card .project-title-group h4{font-size:.88rem;color:var(--text);margin-bottom:.1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+        .project-card .project-title-group .badge{font-size:.55rem;padding:.1rem .5rem;vertical-align:middle}
+        .project-card .project-desc{font-size:.76rem;color:var(--muted);line-height:1.6;margin:.2rem 0 .3rem}
+        .project-card .project-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 .3rem}
+        .project-card .project-tags .tag{font-size:.58rem;padding:.08rem .5rem}
+        .project-card .project-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.4rem;gap:.8rem;flex-wrap:wrap}
+        .project-card .project-footer .project-arrow{font-size:.7rem;color:var(--blue);display:flex;align-items:center;gap:.4rem;font-weight:600;transition:transform .2s,color .2s}
+        .project-card:hover .project-footer .project-arrow{transform:translateX(4px);color:var(--blue-lt)}
+        .project-card .project-demo-btn{background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt);padding:.2rem .9rem;border-radius:20px;font-size:.65rem;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s;font-family:'Syne',sans-serif;display:inline-flex;align-items:center;gap:.3rem}
+        .project-card .project-demo-btn:hover{background:rgba(75,139,190,.22);border-color:rgba(75,139,190,.45)}
+        .project-card .project-demo-btn:active{transform:scale(.96)}
+        .project-card .project-demo-output{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#4ade80;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .3s ease,opacity .3s ease;opacity:0;padding:0 .9rem;margin-top:0;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+        .project-card .project-demo-output.open{max-height:300px;padding:.7rem .9rem;opacity:1;margin-top:.4rem}
+        .project-card .project-demo-output.error{color:#f87171}
+        @media(max-width:480px){
+            .project-card .project-header{flex-direction:column;align-items:flex-start}
+            .project-card .project-footer{flex-direction:column;align-items:stretch;gap:.5rem}
+            .project-card .project-footer .project-arrow{justify-content:center}
+            .project-card .project-demo-btn{justify-content:center;padding:.4rem .9rem}
+        }
+        @media(max-width:768px){.floating-toc{right:10px;bottom:130px;width:220px;max-height:50vh}}
+    .card.is-soon{opacity:.62;cursor:default}.card.is-soon:hover{transform:none}.soon-badge{display:inline-block;margin-top:.5rem;font-size:.75rem;opacity:.85}
+/* adsense-collapse-unfilled */
+.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
+.ad-slot:has(> .adsbygoogle[data-ad-status="unfilled"]){display:none!important}
+</style>
+<style>
+.crumbs{font-size:.7rem;color:var(--muted);margin-bottom:.8rem}.crumbs a{color:var(--blue-lt);text-decoration:none}
+.lead{margin-bottom:1rem}
+section p+p{margin-top:.8rem}
+section h2{color:var(--text);margin-bottom:.8rem}
+.callout{display:flex;gap:.7rem;align-items:flex-start;border-radius:var(--card-r);padding:.9rem 1rem;margin:1.1rem 0;border:1px solid var(--border);background:var(--card)}
+.callout p{margin:0;font-size:.78rem}.callout-tip{border-left:3px solid var(--green)}.callout-warn{border-left:3px solid var(--amber)}.callout-info{border-left:3px solid var(--blue)}
+.explain{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:.9rem 1rem;margin:.9rem 0}
+.explain h4{color:var(--gold);font-size:.75rem;margin-bottom:.5rem;letter-spacing:.05em;text-transform:uppercase}
+.explain ol{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.explain li{display:flex;gap:.7rem;font-size:.76rem;color:var(--muted);line-height:1.6;align-items:flex-start}
+.explain .ln{flex:0 0 auto;min-width:3.6rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--blue-lt);background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.1rem .4rem;text-align:center}
+.expected{background:#07131b;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:.7rem 1rem}
+.expected-label{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.expected pre{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#86efac;white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.6}
+.code-container .output-panel.show,.output-panel[style*="block"]{display:block}
+.output-panel img.plot{max-width:100%;background:#fff;border-radius:8px;margin-top:.6rem;display:block}
+.local-badge{font-size:.62rem;color:var(--amber);border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:20px;padding:.1rem .55rem}
+.code-snippet pre{white-space:pre;word-break:normal;overflow-x:auto}
+.mistake h4{color:var(--text)}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;margin-bottom:1rem}
+.quiz-text{color:var(--text);margin-bottom:.7rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{text-align:left;background:rgba(75,139,190,.08);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.7rem .9rem;font-family:'Syne',sans-serif;font-size:.78rem;cursor:pointer;min-height:44px}
+.quiz-opt:hover{border-color:var(--blue)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(16,185,129,.15)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-why{margin-top:.7rem;font-size:.76rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:.8rem}
+.quiz-score{font-weight:800;color:var(--gold);text-align:center;padding:1rem}
+.card-grid .card{text-decoration:none}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="progress-bar-wrap"><div class="progress-bar" id="pbar"></div></div>
+<nav class="nav-bar" aria-label="Main navigation"><div class="nav-inner">
+<a href="/" class="brand" aria-label="Poetic Bytes Home"><div class="brand-icon">🐍</div>POETIC BYTES</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li><li><a href="/#toc">Curriculum</a></li>
+<li><a href="#lesson-1">Lessons</a></li><li><a href="#quiz">Quiz</a></li><li><a href="#faq">FAQ</a></li>
+</ul>
+<button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+</div></nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+<div class="drawer-hd"><button class="drawer-close" id="drawerClose" aria-label="Close navigation"><i class="fas fa-times"></i></button></div>
+<div class="drawer-body"><ul>
+<li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+<li><a href="/#toc"><i class="fas fa-book"></i>Curriculum</a></li>
+<li><a href="#lesson-1"><i class="fas fa-code"></i>Lessons</a></li>
+<li><a href="#quiz"><i class="fas fa-brain"></i>Quiz</a></li>
+<li><a href="#faq"><i class="fas fa-question-circle"></i>FAQ</a></li>
+</ul></div></div>
+<div class="floating-toc" id="floatingToc" role="navigation" aria-label="Quick table of contents">
+<div class="toc-header"><span>📚 Jump to</span><button id="tocCloseBtn" aria-label="Close table of contents"><i class="fas fa-times"></i></button></div>
+<div class="toc-body" id="tocBody"><a href="#intro">📖 Introduction</a><a href="#why">🎯 Why learn this</a><a href="#lesson-1">1. Waiting versus computing: I/O-bound and CPU-bound</a><a href="#lesson-2">2. Starting and joining threads</a><a href="#lesson-3">3. Race conditions, step by step</a><a href="#lesson-4">4. Lock, RLock and Queue in real code</a><a href="#lesson-5">5. Thread pools and futures</a><a href="#lesson-6">6. Processes for CPU-bound work</a><a href="#lesson-7">7. The __main__ guard and what processes can share</a><a href="#lesson-8">8. Choosing the right tool, and the free-threaded build</a><a href="#mistakes">⚠️ Common mistakes</a><a href="#quiz">🧠 Quiz</a><a href="#faq">❓ FAQ</a><a href="#next">➡️ Next lessons</a></div></div>
+<div class="floating-share" id="floatingShare" role="toolbar" aria-label="Share options">
+<button class="fs-btn fs-toc" id="tocToggleBtn" aria-label="Open table of contents" aria-expanded="false"><i class="fas fa-list-ul"></i><span class="tooltip">Table of Contents</span></button>
+<button class="fs-btn fs-copy" id="copyLinkBtn" aria-label="Copy link"><i class="fas fa-link"></i><span class="tooltip">Copy link</span></button>
+<a href="#" class="fs-btn" id="shareFb" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i><span class="tooltip">Facebook</span></a>
+<a href="#" class="fs-btn" id="shareTw" target="_blank" rel="noopener" aria-label="Share on X"><i class="fab fa-twitter"></i><span class="tooltip">X</span></a>
+<a href="#" class="fs-btn" id="shareLi" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in"></i><span class="tooltip">LinkedIn</span></a>
+<a href="#" class="fs-btn" id="shareWa" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i><span class="tooltip">WhatsApp</span></a>
+</div>
+<button class="back-top" id="backTop" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<main id="main-content" style="padding-top:56px;">
+<section class="hero" aria-label="Lesson header"><div class="page-col">
+<div class="crumbs"><a href="/">Home</a> › <a href="/#toc">Curriculum</a> › Threading &amp; Multiprocessing</div>
+<div class="hero-tag"><span class="live-dot"></span> Updated for Python 3.12+ · November 2026</div>
+<h1>🧵 Threading &amp; Multiprocessing<br><span style="color:var(--blue-lt)">in Python</span></h1>
+<p class="lead">Understand Python threads, locks, queues, thread pools, multiprocessing and process pools, I/O-bound versus CPU-bound work, and how to avoid race conditions.</p>
+<div class="card-meta" style="margin-bottom:1.2rem;"><span class="badge badge-adv">Advanced</span>
+<span class="lesson-count">8 lessons</span><span class="lesson-count">≈ 54 min read</span>
+<span class="lesson-count">by Glenn Pansensoy</span></div>
+<div class="toc-grid"><a href="#lesson-1">1. Waiting versus computing: I/O-bound and CPU-bound</a><a href="#lesson-2">2. Starting and joining threads</a><a href="#lesson-3">3. Race conditions, step by step</a><a href="#lesson-4">4. Lock, RLock and Queue in real code</a><a href="#lesson-5">5. Thread pools and futures</a><a href="#lesson-6">6. Processes for CPU-bound work</a><a href="#lesson-7">7. The __main__ guard and what processes can share</a><a href="#lesson-8">8. Choosing the right tool, and the free-threaded build</a></div>
+</div></section>
+
+<section id="intro"><div class="page-col"><div class="section-label">Introduction</div>
+<h2>What this lesson is about</h2><p>Sooner or later a Python program feels slow. Sometimes it is slow because it sits waiting: for a web server to answer, for a disk, for a database. Other times it is slow because it is crunching numbers and one processor core is working flat out while the rest of your machine idles. These are two different problems, and Python gives you two different tools for them: <strong>threads</strong> for waiting, <strong>processes</strong> for computing.</p><p>Concurrency is also where beginners meet their first truly confusing bugs. A counter that ends at the wrong number, a program that hangs forever, a script that spawns itself in an endless loop on Windows. Almost every one of these comes from a handful of ideas: shared state, the order in which things interleave, and what a process can and cannot share with its parent. If you understand those ideas, the library calls are the easy part.</p><p>A note about this page: your browser cannot create real operating-system threads or processes for Python, so the real <code>threading</code> and <code>multiprocessing</code> examples are marked as run-on-your-computer. To make sure you can still experiment, I built small runnable models: a tiny scheduler written with generators, a race condition you can watch step by step, a deterministic lock, and a fake executor. Run those, change the numbers, then copy the real versions to your own machine and see the same ideas with real threads.</p>
+<h3 style="margin-top:1.2rem;color:var(--gold);">What you will learn</h3><ul class="checklist"><li><span class="check">✓</span><span>Tell I/O-bound work apart from CPU-bound work, and pick threads or processes accordingly</span></li><li><span class="check">✓</span><span>Start and join threads with <code>threading.Thread</code></span></li><li><span class="check">✓</span><span>See exactly how a race condition loses updates, and fix it with a <code>Lock</code></span></li><li><span class="check">✓</span><span>Use <code>RLock</code> and <code>queue.Queue</code> for safe cooperation between threads</span></li><li><span class="check">✓</span><span>Run many tasks with <code>ThreadPoolExecutor</code> and read results from futures</span></li><li><span class="check">✓</span><span>Use <code>multiprocessing.Pool</code> and <code>ProcessPoolExecutor</code> for CPU-heavy jobs</span></li><li><span class="check">✓</span><span>Protect your entry point with <code>if __name__ == &quot;__main__&quot;:</code> and know why it matters</span></li><li><span class="check">✓</span><span>Understand what the free-threaded Python build changes, and what it does not</span></li></ul></div></section>
+
+<section id="why"><div class="page-col"><div class="section-label">Why it matters</div>
+<h2>Why programmers should learn this</h2><ul class="checklist"><li><span class="check">★</span><span>Programs that talk to networks or disks spend most of their time waiting; threads let that waiting overlap, which can turn minutes of sequential requests into seconds.</span></li><li><span class="check">★</span><span>CPU-heavy jobs such as image processing, simulations or parsing large files can use every core through processes, which is often the cheapest speed-up available.</span></li><li><span class="check">★</span><span>Race conditions are among the hardest bugs to reproduce, so learning to prevent them by design (queues, locks, no shared state) saves far more time than debugging them later.</span></li><li><span class="check">★</span><span>Web servers, task runners and data pipelines all use these building blocks internally, so understanding them helps you read framework documentation and tune worker settings sensibly.</span></li><li><span class="check">★</span><span>Choosing the wrong tool is a common and expensive mistake: threads on a CPU-bound job gain almost nothing in standard CPython, and processes for tiny tasks cost more than they save.</span></li></ul></div></section>
+
+<section id="lesson-1" aria-labelledby="lesson-1-h"><div class="page-col">
+<div class="section-label">Lesson 1 of 8</div>
+<h2 id="lesson-1-h">Waiting versus computing: I/O-bound and CPU-bound</h2>
+<p>Before writing any concurrent code I always ask one question: what is this program actually spending its time on? If it spends it <strong>waiting</strong> (network requests, file reads, database queries, <code>time.sleep</code>), the work is <strong>I/O-bound</strong>. The processor is idle during those waits, so another task can use the time. If it spends it <strong>calculating</strong> (looping over numbers, compressing, encrypting, parsing), the work is <strong>CPU-bound</strong>, and the only way to go faster is to use more than one core at the same moment.</p>
+<p>Concurrency means several tasks are in progress during the same period. Parallelism means they are literally executing at the same instant on different cores. Threads give you concurrency in every case, but in standard CPython only one thread runs Python bytecode at a time (the subject of the next lesson on the <a href="python-gil-memory.html">GIL and memory</a>). That is fine when threads mostly wait, because a waiting thread releases the interpreter for others. It is useless for pure number crunching. Processes each have their own interpreter, so they run in parallel.</p>
+<p>The example below is a model, not real threading, so it runs here in the browser. Each task is a generator that yields what it wants to do next: <code>(&quot;io&quot;, ticks)</code> for waiting or <code>(&quot;cpu&quot;, ticks)</code> for computing. A small scheduler keeps a virtual clock. Waiting overlaps freely, but computing needs a free core, and I let you choose how many cores exist. With one core the CPU work queues up, which is the thread situation; with four cores it spreads out, which is the process situation. Nothing is timed, so the output is the same every run.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import heapq
+
+def make_task(*steps):
+    for step in steps:
+        yield step
+
+def run(tasks, cores):
+    clock = 0
+    core_free = [0] * cores
+    ready = [(0, i, t) for i, t in enumerate(tasks)]
+    heapq.heapify(ready)
+    while ready:
+        when, i, task = heapq.heappop(ready)
+        clock = max(clock, when)
+        try:
+            kind, ticks = next(task)
+        except StopIteration:
+            continue
+        if kind == &quot;io&quot;:
+            wake = clock + ticks
+        else:
+            c = core_free.index(min(core_free))
+            start = max(clock, core_free[c])
+            core_free[c] = start + ticks
+            wake = core_free[c]
+        heapq.heappush(ready, (wake, i, task))
+    return clock
+
+def io_jobs():
+    return [make_task((&quot;io&quot;, 3), (&quot;io&quot;, 2)) for _ in range(4)]
+
+def cpu_jobs():
+    return [make_task((&quot;cpu&quot;, 5)) for _ in range(4)]
+
+print(&quot;one after another, I/O :&quot;, 4 * 5)
+print(&quot;overlapped, I/O        :&quot;, run(io_jobs(), cores=1))
+print(&quot;overlapped, CPU, 1 core:&quot;, run(cpu_jobs(), cores=1))
+print(&quot;overlapped, CPU, 4 core:&quot;, run(cpu_jobs(), cores=4))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>one after another, I/O : 20
+overlapped, I/O        : 5
+overlapped, CPU, 1 core: 20
+overlapped, CPU, 4 core: 5</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-4</span><span>A task is a generator. Each <code>yield</code> announces the next step: a kind (<code>io</code> or <code>cpu</code>) and how many ticks it takes.</span></li><li><span class="ln">6-9</span><span><code>run</code> simulates a scheduler. <code>core_free</code> records when each core becomes free; <code>ready</code> is a priority queue of tasks ordered by when they can continue.</span></li><li><span class="ln">10-14</span><span>Pop the task that wakes earliest, move the clock forward, and ask it for its next step. When the generator ends the task is finished.</span></li><li><span class="ln">15-16</span><span>Waiting needs no core, so any number of tasks can wait at once: the task just wakes <code>ticks</code> later.</span></li><li><span class="ln">17-21</span><span>Computing needs a core. Pick the core that frees up first, start when both the task and the core are ready, and block that core until the work finishes.</span></li><li><span class="ln">26-30</span><span>Four I/O jobs of 5 ticks each would take 20 ticks one after another. Four CPU jobs of 5 ticks each.</span></li><li><span class="ln">32-35</span><span>I/O overlaps completely (5 ticks) even on one core. CPU work on one core stays serial (20 ticks), but four cores finish in 5.</span></li></ol></div>
+<p>Read the last three lines carefully, because they are the whole decision in miniature. Overlapped waiting is a big win regardless of cores. Computing only improves when there are more cores to run on. A thread pool in CPython behaves like the one-core line for computation and like the overlapped line for waiting; a process pool behaves like the four-core line.</p>
+<div class="callout callout-info"><span>ℹ️</span><p>The model ignores the cost of starting a process or copying data to it. Real processes take noticeable time to start, so tiny tasks can run slower in a pool than in a plain loop.</p></div>
+</div></section>
+<section id="lesson-2" aria-labelledby="lesson-2-h"><div class="page-col">
+<div class="section-label">Lesson 2 of 8</div>
+<h2 id="lesson-2-h">Starting and joining threads</h2>
+<p>A thread is a separate path of execution inside the same process, and all threads share the same memory. You create one with <code>threading.Thread(target=function, args=(...))</code>, call <code>.start()</code> to launch it, and call <code>.join()</code> to wait until it finishes. If you forget to join, your main program may carry on (or exit) before the work is done.</p>
+<p>Sharing memory is what makes threads cheap and convenient, but it is also the source of every problem in the next sections. In the example I make each thread write its answer into its <strong>own slot</strong> of a pre-sized list. Because no two threads touch the same slot, there is nothing to fight over, and the output is the same every time. Designing work so that threads do not share writable data is the simplest form of thread safety.</p>
+<p>The block is marked as run-on-your-computer because browsers cannot start Python threads. Copy it, run it, and then try changing the range to 10 and see that the order of the result list never changes even though the threads finish in an unpredictable order.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">python</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import threading
+
+results = [None] * 4
+
+def worker(i):
+    results[i] = i * i
+
+threads = [threading.Thread(target=worker, args=(i,)) for i in range(4)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(results)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>[0, 1, 4, 9]</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3</span><span>A list with one empty slot per thread, created before any thread starts.</span></li><li><span class="ln">5-6</span><span>The function each thread runs. It writes only to slot <code>i</code>, so threads never collide.</span></li><li><span class="ln">8</span><span>Create four <code>Thread</code> objects (not started yet), each with its own argument. <code>args</code> must be a tuple, hence the trailing comma.</span></li><li><span class="ln">9-10</span><span><code>start()</code> launches each thread. From here they run concurrently with the main thread.</span></li><li><span class="ln">11-12</span><span><code>join()</code> blocks until a thread finishes. Joining all of them guarantees <code>results</code> is complete before we print.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>Pass work in through <code>args</code> and get results out through slots, queues or futures. Avoid having threads share a single variable they all modify.</p></div>
+</div></section>
+<section id="lesson-3" aria-labelledby="lesson-3-h"><div class="page-col">
+<div class="section-label">Lesson 3 of 8</div>
+<h2 id="lesson-3-h">Race conditions, step by step</h2>
+<p>Here is the classic bug. <code>counter += 1</code> looks like one action, but the interpreter performs three: <strong>read</strong> the current value, <strong>add</strong> one, <strong>write</strong> the result back. If two threads each do this, the operating system may switch between them in the middle. Thread A reads 0, thread B reads 0, A writes 1, B writes 1. Two increments happened and the counter says 1. One update was lost. That is a <strong>race condition</strong>: the result depends on the unlucky timing of the switch.</p>
+<p>Real races are rare and hard to reproduce, which is exactly why they are dangerous. So instead of hoping to catch one, let me show you one deliberately. I model each worker as a generator and put a <code>yield</code> between each of the three steps. The <code>yield</code> is the point where the scheduler may switch to someone else. A round-robin scheduler resumes each worker in turn, so the interleaving is the same every run and you can see precisely how the update is lost.</p>
+<p>Then I add a lock model. The worker must <code>acquire</code> the lock before it reads, and must <code>release</code> after it writes. While one worker holds it, the others politely wait by yielding. The same scheduler, the same three workers, and now the total is correct. This is what <code>threading.Lock</code> does for you in real programs, with the operating system handling the waiting.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Unsafe: lost updates</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>def increment(shared, name):
+    local = shared[&quot;n&quot;]
+    print(f&quot;{name} read {local}&quot;)
+    yield
+    local += 1
+    yield
+    shared[&quot;n&quot;] = local
+    print(f&quot;{name} wrote {local}&quot;)
+
+def round_robin(workers):
+    active = list(workers)
+    while active:
+        for w in list(active):
+            try:
+                next(w)
+            except StopIteration:
+                active.remove(w)
+
+shared = {&quot;n&quot;: 0}
+round_robin([increment(shared, &quot;A&quot;), increment(shared, &quot;B&quot;)])
+print(&quot;expected 2, got&quot;, shared[&quot;n&quot;])</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>A read 0
+B read 0
+A wrote 1
+B wrote 1
+expected 2, got 1</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-8</span><span>One increment broken into read, add and write. The <code>yield</code> statements are the places where another worker could run.</span></li><li><span class="ln">10-16</span><span>A minimal scheduler: give every worker one step in turn and drop each one when it finishes.</span></li><li><span class="ln">18-20</span><span>Both workers read 0 before either writes, so both write 1. One increment vanishes.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Safe: a modelled lock</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class SimLock:
+    def __init__(self):
+        self.owner = None
+    def acquire(self, who):
+        if self.owner is None:
+            self.owner = who
+            return True
+        return False
+    def release(self, who):
+        assert self.owner == who
+        self.owner = None
+
+def safe_increment(shared, lock, name):
+    while not lock.acquire(name):
+        yield
+    local = shared[&quot;n&quot;]
+    yield
+    local += 1
+    yield
+    shared[&quot;n&quot;] = local
+    lock.release(name)
+
+def round_robin(workers):
+    active = list(workers)
+    while active:
+        for w in list(active):
+            try:
+                next(w)
+            except StopIteration:
+                active.remove(w)
+
+shared = {&quot;n&quot;: 0}
+lock = SimLock()
+round_robin([safe_increment(shared, lock, c) for c in &quot;ABC&quot;])
+print(&quot;expected 3, got&quot;, shared[&quot;n&quot;])</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>expected 3, got 3</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-11</span><span>A deterministic lock: only one owner at a time. <code>acquire</code> returns False if someone else holds it.</span></li><li><span class="ln">13-21</span><span>The worker keeps yielding while it cannot get the lock. Once it has it, the read-add-write sequence cannot be interleaved with another worker&#x27;s.</span></li><li><span class="ln">23-29</span><span>The same round-robin scheduler as before.</span></li><li><span class="ln">31-34</span><span>Three workers now produce exactly 3, because each one completes its whole read-add-write before the next begins.</span></li></ol></div>
+<div class="callout callout-warn"><span>⚠️</span><p>A race is a property of the code, not of how often it fails. Code that works on your laptop a thousand times can still be wrong. Reason about shared data instead of testing your way to confidence.</p></div>
+</div></section>
+<section id="lesson-4" aria-labelledby="lesson-4-h"><div class="page-col">
+<div class="section-label">Lesson 4 of 8</div>
+<h2 id="lesson-4-h">Lock, RLock and Queue in real code</h2>
+<p>A real <code>threading.Lock</code> works like the model: <code>with lock:</code> acquires it on entry and releases it on exit even if an exception is raised, so always prefer the <code>with</code> form over manual <code>acquire</code> and <code>release</code>. Keep the locked section as short as you can, because every other thread that needs the lock is stuck until you leave. The static example below runs four threads that each add 10,000 to a shared counter under a lock, and the answer is always 40,000.</p>
+<p>An ordinary <code>Lock</code> is not <strong>re-entrant</strong>: if the thread that holds it tries to acquire it again, it blocks forever and deadlocks itself. An <code>RLock</code> remembers its owner and a count, so the same thread may acquire it several times, which matters when one locked method calls another locked method. The runnable block after it shows both behaviours in one thread by using <code>acquire(blocking=False)</code>, which returns immediately instead of waiting, so nothing hangs.</p>
+<p>My favourite way to avoid locks altogether is <code>queue.Queue</code>. A queue is already thread-safe: producers <code>put</code> items in, consumers <code>get</code> them out, and the queue does the locking. Passing messages instead of sharing variables turns most race conditions into simple data flow. The runnable block demonstrates the three queue flavours and the <code>Empty</code> exception with no threads at all, and the static block at the end has a real producer and consumer joined by a bounded queue.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Real threads with a Lock</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import threading
+
+counter = 0
+lock = threading.Lock()
+
+def work(n):
+    global counter
+    for _ in range(n):
+        with lock:
+            counter += 1
+
+threads = [threading.Thread(target=work, args=(10_000,)) for _ in range(4)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(counter)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>40000</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-4</span><span>A module-level counter and the lock that guards it.</span></li><li><span class="ln">6-10</span><span>Each thread increments the counter 10,000 times. <code>with lock:</code> makes the read-add-write atomic with respect to the other threads.</span></li><li><span class="ln">12-16</span><span>Start four threads and join them all.</span></li><li><span class="ln">17</span><span>Always 40000. Without the lock, the total can come out lower on some runs.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Lock versus RLock, and queue types (runnable)</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import queue
+import threading
+
+lock = threading.Lock()
+lock.acquire()
+print(&quot;Lock, second acquire possible?&quot;, lock.acquire(blocking=False))
+lock.release()
+
+rlock = threading.RLock()
+rlock.acquire()
+print(&quot;RLock, second acquire possible?&quot;, rlock.acquire(blocking=False))
+rlock.release()
+rlock.release()
+
+fifo = queue.Queue()
+lifo = queue.LifoQueue()
+prio = queue.PriorityQueue()
+for item in (3, 1, 2):
+    fifo.put(item)
+    lifo.put(item)
+    prio.put(item)
+print([fifo.get() for _ in range(3)])
+print([lifo.get() for _ in range(3)])
+print([prio.get() for _ in range(3)])
+
+try:
+    fifo.get_nowait()
+except queue.Empty:
+    print(&quot;queue is empty&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>Lock, second acquire possible? False
+RLock, second acquire possible? True
+[3, 1, 2]
+[2, 1, 3]
+[1, 2, 3]
+queue is empty</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">5-7</span><span>Take a plain lock, then try to take it again without waiting. It says no, because a <code>Lock</code> does not know who owns it. A blocking second acquire here would hang forever.</span></li><li><span class="ln">9-13</span><span>An <code>RLock</code> allows the owner to acquire again, so the answer is yes. It must be released as many times as it was acquired.</span></li><li><span class="ln">15-21</span><span>Three queue types, filled with the same items in the same order.</span></li><li><span class="ln">22-24</span><span>FIFO returns 3, 1, 2 (first in, first out); LIFO reverses it; the priority queue returns the smallest first.</span></li><li><span class="ln">26-29</span><span><code>get_nowait</code> raises <code>queue.Empty</code> instead of waiting, which is useful for polling.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Producer and consumer (real threads)</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import queue
+import threading
+
+q = queue.Queue(maxsize=2)
+DONE = object()
+
+def producer():
+    for n in range(5):
+        q.put(n)
+    q.put(DONE)
+
+def consumer():
+    while True:
+        item = q.get()
+        if item is DONE:
+            break
+        print(&quot;got&quot;, item * 10)
+
+p = threading.Thread(target=producer)
+c = threading.Thread(target=consumer)
+p.start()
+c.start()
+p.join()
+c.join()</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>got 0
+got 10
+got 20
+got 30
+got 40</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4-5</span><span>A bounded queue: <code>put</code> blocks when two items are waiting, which stops a fast producer from flooding memory. <code>DONE</code> is a unique sentinel object.</span></li><li><span class="ln">7-10</span><span>The producer sends five numbers, then the sentinel to say there is nothing more.</span></li><li><span class="ln">12-17</span><span>The consumer loops forever, pulling items. When it sees the sentinel it stops. Only one consumer reads, so the order is preserved.</span></li><li><span class="ln">19-24</span><span>Start both threads and wait for both. The queue handles all locking between them.</span></li></ol></div>
+</div></section>
+<div class="ad-slot page-col"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+<section id="lesson-5" aria-labelledby="lesson-5-h"><div class="page-col">
+<div class="section-label">Lesson 5 of 8</div>
+<h2 id="lesson-5-h">Thread pools and futures</h2>
+<p>Creating threads by hand is fine for learning, but in real code I almost always reach for <code>concurrent.futures.ThreadPoolExecutor</code>. It owns a fixed set of worker threads, accepts tasks, and hands you a <strong>future</strong> for each: an object that will eventually contain the result (or the exception). <code>pool.map(fn, items)</code> gives results in input order, while <code>pool.submit(fn, arg)</code> returns a future immediately and <code>as_completed</code> yields futures in the order they finish.</p>
+<p>A future also carries failures. If the function raises, the exception is stored and re-raised when you call <code>future.result()</code>. That is a big improvement over a bare thread, where an exception just prints a traceback and the thread dies quietly. The <code>with</code> block waits for all submitted work to finish before leaving, so you do not need to join anything.</p>
+<p>The first block is real and run-on-your-computer. Each fake download sleeps for a fifth of a second, so four tasks finish in roughly the time of one rather than four. The second block is a <strong>fake executor</strong> that runs everything synchronously but speaks the same interface, using the real <code>Future</code> class, which works fine without threads. It is good for understanding the API in the browser and, in a real project, for testing code that normally uses a pool, because a synchronous executor makes tests deterministic.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Real ThreadPoolExecutor</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+def fetch(name):
+    time.sleep(0.2)
+    return f&quot;{name}: done&quot;
+
+names = [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&quot;]
+with ThreadPoolExecutor(max_workers=4) as pool:
+    for line in pool.map(fetch, names):
+        print(line)
+
+with ThreadPoolExecutor(max_workers=2) as pool:
+    futures = {pool.submit(fetch, n): n for n in names}
+    for fut in as_completed(futures):
+        fut.result()
+    print(sorted(futures[f] for f in futures))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>a: done
+b: done
+c: done
+d: done
+[&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;, &#x27;d&#x27;]</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4-6</span><span>A stand-in for slow I/O. <code>sleep</code> releases the interpreter so other threads run during the wait.</span></li><li><span class="ln">9-11</span><span><code>map</code> runs <code>fetch</code> for every name on four threads and yields results in the original order.</span></li><li><span class="ln">13-17</span><span><code>submit</code> returns a future per task; a dict remembers which name belongs to which. <code>as_completed</code> hands them back as they finish, and <code>result()</code> re-raises any exception from the task.</span></li><li><span class="ln">18</span><span>Sorting makes the printed list the same whatever the completion order was.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">A fake executor you can run here</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>from concurrent.futures import Future
+
+class SyncExecutor:
+    &quot;&quot;&quot;Same shape as ThreadPoolExecutor, but runs each task immediately.&quot;&quot;&quot;
+    def submit(self, fn, *args):
+        fut = Future()
+        try:
+            fut.set_result(fn(*args))
+        except Exception as exc:
+            fut.set_exception(exc)
+        return fut
+
+    def map(self, fn, items):
+        return [self.submit(fn, x).result() for x in items]
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc_info):
+        return False
+
+def parse(text):
+    return int(text) * 2
+
+with SyncExecutor() as pool:
+    print(pool.map(parse, [&quot;1&quot;, &quot;2&quot;, &quot;3&quot;]))
+    good = pool.submit(parse, &quot;21&quot;)
+    bad = pool.submit(parse, &quot;x&quot;)
+    print(good.result(), good.done())
+    print(type(bad.exception()).__name__)
+    try:
+        bad.result()
+    except ValueError:
+        print(&quot;error re-raised from the future&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>[2, 4, 6]
+42 True
+ValueError
+error re-raised from the future</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-12</span><span><code>submit</code> creates a real <code>Future</code>, runs the function immediately and stores either the result or the exception on it.</span></li><li><span class="ln">14-15</span><span><code>map</code> runs every item and returns results in order.</span></li><li><span class="ln">17-21</span><span>Context-manager methods so it can be used in a <code>with</code> block just like the real pool.</span></li><li><span class="ln">23-24</span><span>A function that fails for non-numeric text.</span></li><li><span class="ln">26-33</span><span>Successful futures hold their value, failed futures hold the exception, and <code>result()</code> re-raises it, exactly like a real pool.</span></li></ol></div>
+</div></section>
+<section id="lesson-6" aria-labelledby="lesson-6-h"><div class="page-col">
+<div class="section-label">Lesson 6 of 8</div>
+<h2 id="lesson-6-h">Processes for CPU-bound work</h2>
+<p>When the job is computation, use <strong>processes</strong>. Each process is a separate Python interpreter with its own memory and its own GIL, so on a four-core machine four processes really do run four calculations at once. <code>multiprocessing.Pool</code> offers <code>map</code> much like the thread pool, and <code>concurrent.futures.ProcessPoolExecutor</code> offers the same futures interface as <code>ThreadPoolExecutor</code>, so switching between threads and processes can be a one-word change.</p>
+<p>The cost is that processes do not share memory. Arguments and return values are <strong>pickled</strong> (serialised), sent through a pipe, and unpickled on the other side. That means the function you send must be importable by name (a top-level function, not a lambda or a function defined inside another function) and your data must be picklable. It also means sending huge objects back and forth can cost more than the computation itself. Send small inputs, return small outputs, and give each task enough work to be worth the trip.</p>
+<p>Both examples below are real and run-on-your-computer. They count primes with a deliberately slow function, which is pure CPU work. The expected results are fixed, so you can check them, but the speed-up you see depends on how many cores you have. Notice the <code>if __name__ == &quot;__main__&quot;:</code> guard in each; the next section explains why it is not optional.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">multiprocessing.Pool</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>from multiprocessing import Pool
+
+def is_prime(n):
+    if n &lt; 2:
+        return False
+    i = 2
+    while i * i &lt;= n:
+        if n % i == 0:
+            return False
+        i += 1
+    return True
+
+def count_primes(limit):
+    return sum(1 for n in range(limit) if is_prime(n))
+
+if __name__ == &quot;__main__&quot;:
+    limits = [10_000, 20_000, 30_000, 40_000]
+    with Pool(processes=4) as pool:
+        print(pool.map(count_primes, limits))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>[1229, 2262, 3245, 4203]</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-11</span><span>Trial division, a classic CPU-bound loop.</span></li><li><span class="ln">13-14</span><span>One task: count the primes below a limit. It is a top-level function so child processes can import it.</span></li><li><span class="ln">16</span><span>The guard: only the original process runs the code beneath it.</span></li><li><span class="ln">17-19</span><span>Create a pool of four worker processes and map the function over four inputs. Results come back in order.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">ProcessPoolExecutor</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>from concurrent.futures import ProcessPoolExecutor
+
+def heavy(n):
+    return sum(i * i for i in range(n))
+
+def main():
+    jobs = [100_000, 200_000, 300_000]
+    with ProcessPoolExecutor() as pool:
+        for n, total in zip(jobs, pool.map(heavy, jobs)):
+            print(n, total)
+
+if __name__ == &quot;__main__&quot;:
+    main()</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>100000 333328333350000
+200000 2666646666700000
+300000 8999955000050000</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-4</span><span>A CPU-bound task that sums squares. It returns one integer, which is cheap to send back.</span></li><li><span class="ln">6-10</span><span><code>main</code> builds the pool (the default size is the number of CPU cores) and pairs each job with its result.</span></li><li><span class="ln">12-13</span><span>Keep the real work inside <code>main()</code> and call it only from the guarded block.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>For a first speed-up, try <code>Pool</code> or <code>ProcessPoolExecutor</code> with the default size, then measure with <code>time.perf_counter()</code> on your own machine. Measure; do not guess.</p></div>
+</div></section>
+<section id="lesson-7" aria-labelledby="lesson-7-h"><div class="page-col">
+<div class="section-label">Lesson 7 of 8</div>
+<h2 id="lesson-7-h">The __main__ guard and what processes can share</h2>
+<p>On Windows and macOS, new processes are started with the <strong>spawn</strong> method (Linux has historically used fork, and newer Python versions are moving away from it, so write code that works with spawn): the child is a fresh interpreter that imports your main module to find the functions it must run. If that module creates a pool at the top level, the child would import it, create its own pool, and spawn grandchildren in an endless chain. Python detects this and raises a <code>RuntimeError</code>, but the fix is yours to make: put the pool creation behind <code>if __name__ == &quot;__main__&quot;:</code>. Children import your module under the name <code>__mp_main__</code>, so the guarded block is skipped for them.</p>
+<p>The runnable block below simulates that import so you can see the mechanism without any processes. It also tests the pickle rule: a top-level function survives a pickle round trip, while a lambda does not. When a pool raises a baffling pickling error, this is nearly always the reason.</p>
+<p>Finally, remember that a child works on a <strong>copy</strong>. If you append to a list inside a worker process, the parent&#x27;s list is untouched. The second block imitates this with a pickle round trip. To genuinely share state between processes you need explicit tools (<code>multiprocessing.Queue</code>, <code>Value</code>, <code>Manager</code>, shared memory), and I would treat them as a last resort. Returning results from workers and combining them in the parent is simpler and safer.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Why the guard exists, and the pickle rule</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import pickle
+
+def module_body(dunder_name):
+    print(&quot;module imported as&quot;, dunder_name)
+    if dunder_name == &quot;__main__&quot;:
+        print(&quot;  -&gt; create the pool here&quot;)
+    else:
+        print(&quot;  -&gt; child process: skip the pool&quot;)
+
+module_body(&quot;__main__&quot;)
+module_body(&quot;__mp_main__&quot;)
+
+def square(x):
+    return x * x
+
+clone = pickle.loads(pickle.dumps(square))
+print(clone(7))
+
+try:
+    pickle.dumps(lambda x: x * x)
+except Exception:
+    print(&quot;a lambda cannot be pickled&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>module imported as __main__
+  -&gt; create the pool here
+module imported as __mp_main__
+  -&gt; child process: skip the pool
+49
+a lambda cannot be pickled</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-8</span><span>A model of a module being imported. Only the name <code>__main__</code> takes the branch that creates the pool.</span></li><li><span class="ln">10-11</span><span>The original program is <code>__main__</code>; a spawned child imports the same file as <code>__mp_main__</code>, so it skips the pool.</span></li><li><span class="ln">13-17</span><span>A top-level function pickles by name, so a child process can find it again and call it.</span></li><li><span class="ln">19-22</span><span>A lambda has no importable name, so pickling fails. Use a top-level <code>def</code> for pool tasks.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Children work on copies</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import pickle
+
+parent_data = {&quot;scores&quot;: [1, 2, 3]}
+
+def child_job(data):
+    data[&quot;scores&quot;].append(99)
+    return sum(data[&quot;scores&quot;])
+
+child_copy = pickle.loads(pickle.dumps(parent_data))
+print(&quot;child result:&quot;, child_job(child_copy))
+print(&quot;parent still has:&quot;, parent_data[&quot;scores&quot;])
+
+chunks = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+partials = [sum(chunk) for chunk in chunks]
+print(partials, sum(partials))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>child result: 105
+parent still has: [1, 2, 3]
+[6, 15, 24] 45</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-7</span><span>Some parent data, and a job that mutates the dictionary it receives.</span></li><li><span class="ln">9-11</span><span>A process receives a pickled copy, so the append happens to the copy and the parent&#x27;s list keeps its three values.</span></li><li><span class="ln">13-15</span><span>The healthy pattern: split data into chunks, let each worker return a small partial result, and combine the partials in the parent.</span></li></ol></div>
+</div></section>
+<section id="lesson-8" aria-labelledby="lesson-8-h"><div class="page-col">
+<div class="section-label">Lesson 8 of 8</div>
+<h2 id="lesson-8-h">Choosing the right tool, and the free-threaded build</h2>
+<p>Here is the decision I walk through. Mostly waiting on many connections or files, with Python glue in between: threads (<code>ThreadPoolExecutor</code>) or, for thousands of connections, <a href="python-async.html">async code</a>. Heavy computation in pure Python: processes. Heavy computation inside a compiled library such as <a href="python-numpy.html">NumPy</a>: often threads are enough, because such libraries usually release the GIL while they compute. A few tiny tasks: probably none of these, just a plain loop.</p>
+<p>A recent change deserves an honest, careful note. Python 3.13 introduced an <strong>optional, experimental free-threaded build</strong> (usually installed as <code>python3.13t</code>) in which the GIL is removed so threads can run Python code in parallel. In Python 3.14 that build is officially supported but still optional, and the standard build you get by default keeps the GIL. Single-threaded programs can be a bit slower on the free-threaded build, and some C extension packages need updates before they work well on it. So for now, treat it as something to try deliberately, not as the new default. Check the current documentation for your Python version before relying on it.</p>
+<p>Even if you run on a free-threaded build, everything in this lesson about race conditions still applies, and it applies more strongly. Locks, queues and avoiding shared mutable state are not workarounds for the GIL; they are how correct concurrent programs are written. The block below is a small static snippet to see which build you are on.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Which interpreter am I on?</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import sys
+import sysconfig
+
+print(sys.version)
+print(&quot;free-threaded build:&quot;, bool(sysconfig.get_config_var(&quot;Py_GIL_DISABLED&quot;)))
+
+check = getattr(sys, &quot;_is_gil_enabled&quot;, None)
+if check is not None:
+    print(&quot;GIL currently enabled:&quot;, check())
+else:
+    print(&quot;This Python predates the free-threaded work (before 3.13)&quot;)</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4</span><span>The full version string of the interpreter.</span></li><li><span class="ln">5</span><span><code>Py_GIL_DISABLED</code> is set in free-threaded builds. It is <code>None</code> otherwise, so <code>bool()</code> turns it into True or False.</span></li><li><span class="ln">7-11</span><span><code>sys._is_gil_enabled()</code> exists from 3.13 and tells you whether the GIL is on right now. On older versions the attribute is missing, so we use <code>getattr</code> with a default.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">A tiny decision helper (runnable)</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>def choose_tool(waits_on, task_count):
+    if task_count &lt; 4:
+        return &quot;plain loop: too few tasks to bother&quot;
+    if waits_on == &quot;io&quot;:
+        return &quot;ThreadPoolExecutor (or async for thousands)&quot;
+    if waits_on == &quot;cpu&quot;:
+        return &quot;ProcessPoolExecutor / multiprocessing.Pool&quot;
+    return &quot;measure first&quot;
+
+for kind, n in [(&quot;io&quot;, 100), (&quot;cpu&quot;, 8), (&quot;cpu&quot;, 2), (&quot;unknown&quot;, 50)]:
+    print(f&quot;{kind:8} x{n:&lt;4} -&gt; {choose_tool(kind, n)}&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>io       x100  -&gt; ThreadPoolExecutor (or async for thousands)
+cpu      x8    -&gt; ProcessPoolExecutor / multiprocessing.Pool
+cpu      x2    -&gt; plain loop: too few tasks to bother
+unknown  x50   -&gt; measure first</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-9</span><span>A rule of thumb as code: few tasks need no concurrency, waiting suggests threads, computing suggests processes, and anything unclear should be measured.</span></li><li><span class="ln">11-12</span><span>Try four situations. Edit the list to match your own jobs.</span></li></ol></div>
+</div></section>
+
+<section id="mistakes"><div class="page-col"><div class="section-label">Avoid these</div>
+<h2>Common mistakes</h2><div class="card-grid"><div class="card mistake"><h4>❌ Using threads to speed up CPU-bound code</h4><p>In standard CPython only one thread executes Python bytecode at a time, so a pure-Python calculation split across threads is no faster, and can be slower. Use processes for that, or move the hot loop into a compiled library.</p></div><div class="card mistake"><h4>❌ Forgetting the <code>if __name__ == &quot;__main__&quot;:</code> guard</h4><p>With the spawn start method, each child re-imports your module. Without the guard it tries to create more pools and fails with a <code>RuntimeError</code>, or appears to run your script repeatedly. Guard the entry point every time you use <code>multiprocessing</code> or <code>ProcessPoolExecutor</code>.</p></div><div class="card mistake"><h4>❌ Modifying a shared variable without a lock</h4><p><code>counter += 1</code> is read, add, write. Two threads can interleave and lose an update, and it will only fail occasionally. Protect shared writes with <code>with lock:</code>, or better, pass messages through a <code>queue.Queue</code>.</p></div><div class="card mistake"><h4>❌ Expecting worker processes to change the parent&#x27;s data</h4><p>Each process has its own memory. Appending to a list in a child changes only the child&#x27;s copy. Return results from the worker and combine them in the parent.</p></div><div class="card mistake"><h4>❌ Sending lambdas or nested functions to a process pool</h4><p>Pool tasks are pickled by name, so they must be top-level functions of an importable module. A lambda or inner function fails with a pickling error.</p></div></div></div></section>
+
+<section id="quiz"><div class="page-col"><div class="section-label">Check yourself</div>
+<h2>Quick quiz</h2><p>Tap an answer. I explain every one, right or wrong.</p>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q1.</strong> A script downloads 200 small files, mostly waiting on the network. Which is the best first choice?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">ProcessPoolExecutor with one process per file</button><button class="quiz-opt" type="button" data-i="1">ThreadPoolExecutor</button><button class="quiz-opt" type="button" data-i="2">A single thread with a bigger loop</button><button class="quiz-opt" type="button" data-i="3">Nothing can speed this up</button></div><div class="quiz-why" hidden>The work is I/O-bound, so threads can overlap the waiting cheaply. Processes would add start-up and pickling costs for no benefit.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q2.</strong> Two threads run <code>counter += 1</code> on a shared integer with no lock. What can happen?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Python raises an error immediately</button><button class="quiz-opt" type="button" data-i="1">Nothing, the operation is always safe</button><button class="quiz-opt" type="button" data-i="2">An increment can be lost</button><button class="quiz-opt" type="button" data-i="3">The counter becomes a float</button></div><div class="quiz-why" hidden>The statement is read, add, write. If the threads interleave between those steps, both write the same new value and one increment is lost.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q3.</strong> What happens if the thread that holds a plain <code>threading.Lock</code> blocks on acquiring it again?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">It succeeds, because it already owns the lock</button><button class="quiz-opt" type="button" data-i="1">It deadlocks</button><button class="quiz-opt" type="button" data-i="2">It raises <code>queue.Empty</code></button><button class="quiz-opt" type="button" data-i="3">The lock is released automatically</button></div><div class="quiz-why" hidden>A plain <code>Lock</code> is not re-entrant, so the owner waits for a release that only it could perform. Use <code>RLock</code> when the same thread must re-acquire.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q4.</strong> Why do children not run the code under <code>if __name__ == &quot;__main__&quot;:</code>?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Python deletes that code</button><button class="quiz-opt" type="button" data-i="1">Children import the main module under another name, <code>__mp_main__</code></button><button class="quiz-opt" type="button" data-i="2">Children cannot run Python code</button><button class="quiz-opt" type="button" data-i="3">The guard only works on Linux</button></div><div class="quiz-why" hidden>With spawn, the child imports the main file as <code>__mp_main__</code>, so the <code>__name__ == &quot;__main__&quot;</code> test is false and the pool-creating code is skipped.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q5.</strong> Which function can be sent to a <code>ProcessPoolExecutor</code> reliably?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">A lambda defined inline</button><button class="quiz-opt" type="button" data-i="1">A function nested inside another function</button><button class="quiz-opt" type="button" data-i="2">A top-level <code>def</code> in an importable module</button><button class="quiz-opt" type="button" data-i="3">A bound method of an open file</button></div><div class="quiz-why" hidden>Tasks are pickled by reference to their module and name. Only top-level functions can be found again in the child process.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q6.</strong> Which statement about the free-threaded Python build is most accurate?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">It is the default build in every Python 3.13 install</button><button class="quiz-opt" type="button" data-i="1">It removes the need for locks</button><button class="quiz-opt" type="button" data-i="2">It is optional, and locks and queues are still needed</button><button class="quiz-opt" type="button" data-i="3">It makes every program faster</button></div><div class="quiz-why" hidden>The free-threaded build is optional. Removing the GIL does not make shared data safe, so you still need locks, queues or immutable data.</div></div>
+<div class="quiz-score" id="quizScore" hidden></div></div></section>
+
+<section id="faq"><div class="page-col"><div class="section-label">FAQ</div>
+<h2>Frequently asked questions</h2><div class="faq-list"><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Is Python multithreading useless because of the GIL?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>No. The GIL limits how many threads run Python bytecode at once, but a thread that is waiting for I/O releases it, so threads are very effective for network and disk work. They just do not speed up pure-Python computation. See the <a href="python-gil-memory.html">GIL lesson</a> for the details.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>How many threads or processes should I use?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>For processes, start with the number of CPU cores, which is the default for <code>ProcessPoolExecutor</code>. For I/O threads, the useful number depends on the server or disk you are talking to, so begin with a modest number such as 8 to 32, measure, and adjust. More is not automatically faster.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Should I use threads or async?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Both suit I/O-bound work. Threads are easier to add to existing blocking code. <a href="python-async.html">Async</a> scales to far more simultaneous connections but requires async-aware libraries throughout. For a handful of tasks, threads are usually the simpler choice.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>How do I stop a running thread?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Python has no safe way to kill a thread from outside. Make the thread check a <code>threading.Event</code> regularly and exit when it is set, or send it a sentinel value through its queue.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Why does my pool example hang or crash in a Jupyter notebook or on Windows?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Usually because of the spawn start method: functions defined interactively cannot be imported by the child, or the guard is missing. Put task functions in a separate <code>.py</code> module, import them, and keep pool creation inside <code>if __name__ == &quot;__main__&quot;:</code>.</p></div></div></div></div></section>
+
+<section id="summary"><div class="page-col"><div class="section-label">Recap</div>
+<h2>Key takeaways</h2><ul class="checklist"><li><span class="check">✓</span><span>Ask whether the job is waiting (I/O-bound) or computing (CPU-bound) before choosing a tool.</span></li><li><span class="check">✓</span><span>Threads share memory and suit I/O-bound work; processes have separate memory and suit CPU-bound work.</span></li><li><span class="check">✓</span><span>A race condition is an unlucky interleaving of read, modify and write; fix it with a <code>Lock</code>, a <code>Queue</code> or by not sharing mutable data.</span></li><li><span class="check">✓</span><span>Prefer <code>with lock:</code> and keep locked sections short; use <code>RLock</code> only when the same thread must re-acquire.</span></li><li><span class="check">✓</span><span>Use <code>ThreadPoolExecutor</code> or <code>ProcessPoolExecutor</code> and read results from futures, which also carry exceptions.</span></li><li><span class="check">✓</span><span>Guard process-spawning code with <code>if __name__ == &quot;__main__&quot;:</code>, send picklable top-level functions, and treat free-threaded Python as optional.</span></li></ul></div></section>
+
+<section id="next"><div class="page-col"><div class="section-label">Keep going</div>
+<h2>Next lessons</h2><div class="card-grid"><a class="card" href="python-gil-memory.html"><div class="card-icon">🧠</div><div class="card-meta"><h4>The GIL &amp; Memory Management</h4></div><p>Reference counting, garbage collection, the GIL, and the free-threaded future.</p></a><a class="card" href="python-async.html"><div class="card-icon">📘</div><h4>Async</h4><p>Continue learning on Poetic Bytes.</p></a><a class="card" href="python-context-managers.html"><div class="card-icon">📘</div><h4>Context Managers</h4><p>Continue learning on Poetic Bytes.</p></a><a class="card" href="python-iterators.html"><div class="card-icon">📘</div><h4>Iterators</h4><p>Continue learning on Poetic Bytes.</p></a></div>
+<p style="margin-top:1.2rem;"><a class="btn btn-outline" href="/#toc"><i class="fas fa-list"></i> Back to the full curriculum</a></p></div></section>
+</main>
+
+<footer class="page-footer" aria-label="Site footer">
+        <div class="page-col">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h5>Guided Tracks</h5>
+                    <ul>
+                        <li><a href="beginners.html">First-time dev</a></li>
+                        <li><a href="data-science.html">Data &amp; statistics</a></li>
+                        <li><a href="backend.html">Backend / Django</a></li>
+                        <li><a href="aiml.html">ML fundamentals</a></li>
+                        <li><a href="web-development.html">Web Development</a></li>
+                        <li><a href="automation.html">Automation</a></li>
+                        <li><a href="sample-programs.html">Sample Programs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>New Modules</h5>
+                    <ul>
+                        <li><a href="python-sets.html">Python Sets</a></li>
+                        <li><a href="python-modules.html">Modules &amp; Packages</a></li>
+                        <li><a href="python-exceptions.html">Exception Handling</a></li>
+                        <li><a href="python-iterators.html">Iterators &amp; Generators</a></li>
+                        <li><a href="python-async.html">Async &amp; Concurrency</a></li>
+                        <li><a href="python-decorators.html">Decorators In Depth</a></li>
+                        <li><a href="python-type-hints.html">Type Hints &amp; mypy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Toolkit</h5>
+                    <ul>
+                        <li><a href="/#debugging-heading">Debugging Guide</a></li>
+                        <li><a href="/#testing-heading">Unit Testing</a></li>
+                        <li><a href="programming-history.html">History of Python</a></li>
+                        <li><a href="cheat-sheet.html">Cheatsheets</a></li>
+                        <li><a href="snippet-library.html">Snippet library</a></li>
+                        <li><a href="code-runner.html">Code runner</a></li>
+                        <li><a href="design-patterns.html">Design Patterns</a></li>
+                        <li><a href="coding-concepts.html">Coding Concepts</a></li>
+                        <li><a href="algorithm-history.html">History of Algorithm</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Connect</h5>
+                    <ul>
+                        <li><a href="https://www.facebook.com/Glenn-Pansensoy" rel="noopener">Facebook</a></li>
+                        <li><a href="https://www.linkedin.com/in/glenn-pansensoy" rel="noopener">LinkedIn</a></li>
+                        <li><a href="https://twitter.com/PoeticGlenn" rel="noopener">Twitter</a></li>
+                        <li><a href="https://www.instagram.com/glennpansensoy" rel="noopener">Instagram</a></li>
+                        <li><a href="https://github.com/pansensoyglenn-dev" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Policies</h5>
+                    <ul>
+                        <li><a href="/#instructor">About</a></li>
+                        <li><a href="privacy.html">Data privacy</a></li>
+                        <li><a href="terms.html">Terms</a></li>
+                        <li><a href="cookie.html">Cookies</a></li>
+                        <li><a href="disclaimer.html">Disclaimers</a></li>
+                        <li><a href="accessibility.html">Accessibility</a></li>
+                        <li><a href="sitemap.html">Sitemap</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2026 Poetic Bytes · Written and maintained by <a href="https://www.linkedin.com/in/glenn-pansensoy">Glenn Junsay Pansensoy</a>.</p>
+                <p style="margin-top:.4rem;">Built with <i class="fab fa-python" style="color:#4B8BBE;"></i> | <a href="contact.html">Contact</a></p>
+            </div>
+        </div>
+    </footer>
+
+<script>
+(function(){'use strict';
+function qs(s,c){return (c||document).querySelector(s)}function qsa(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))}
+var pbar=qs('#pbar');window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;if(pbar)pbar.style.width=Math.min(p,100)+'%';var bt=qs('#backTop');if(bt)bt.classList.toggle('visible',window.scrollY>500)},{passive:true});
+var bt=qs('#backTop');if(bt)bt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+/* drawer */
+var mt=qs('#menuToggle'),dr=qs('#mobileDrawer'),ov=qs('#drawerOverlay'),dc=qs('#drawerClose');
+function od(){mt.classList.add('active');dr.classList.add('active');ov.classList.add('active')}
+function cd(){mt.classList.remove('active');dr.classList.remove('active');ov.classList.remove('active')}
+if(mt){mt.addEventListener('click',function(){dr.classList.contains('active')?cd():od()});ov.addEventListener('click',cd);dc.addEventListener('click',cd);qsa('a',dr).forEach(function(a){a.addEventListener('click',cd)});document.addEventListener('keydown',function(e){if(e.key==='Escape')cd()})}
+/* toc + share */
+var tt=qs('#tocToggleBtn'),tp=qs('#floatingToc'),tcl=qs('#tocCloseBtn');
+if(tt&&tp){tt.addEventListener('click',function(){var o=tp.classList.toggle('open');tt.setAttribute('aria-expanded',o?'true':'false')});tcl.addEventListener('click',function(){tp.classList.remove('open');tt.setAttribute('aria-expanded','false')});qsa('a',tp).forEach(function(a){a.addEventListener('click',function(){tp.classList.remove('open')})})}
+var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);
+function sh(id,href){var e=qs(id);if(e)e.href=href}
+sh('#shareFb','https://www.facebook.com/sharer/sharer.php?u='+u);sh('#shareTw','https://twitter.com/intent/tweet?url='+u+'&text='+t);sh('#shareLi','https://www.linkedin.com/sharing/share-offsite/?url='+u);sh('#shareWa','https://wa.me/?text='+t+'%20'+u);
+var cl=qs('#copyLinkBtn');if(cl)cl.addEventListener('click',function(){if(navigator.clipboard){navigator.clipboard.writeText(location.href)}});
+/* faq */
+qsa('.faq-q').forEach(function(q){function tog(){var a=q.nextElementSibling;var o=a.classList.contains('open');qsa('.faq-a.open').forEach(function(x){x.classList.remove('open');x.previousElementSibling.setAttribute('aria-expanded','false')});if(!o){a.classList.add('open');q.setAttribute('aria-expanded','true')}}
+q.addEventListener('click',tog);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}})});
+/* quiz */
+var total=qsa('.quiz-q').length,done=0,right=0;
+qsa('.quiz-q').forEach(function(q){var ans=parseInt(q.getAttribute('data-answer'),10);var opts=qsa('.quiz-opt',q);
+opts.forEach(function(o,i){o.addEventListener('click',function(){if(q.getAttribute('data-done'))return;q.setAttribute('data-done','1');done++;
+if(i===ans){o.classList.add('correct');right++}else{o.classList.add('wrong');opts[ans].classList.add('correct')}
+qs('.quiz-why',q).hidden=false;
+if(done===total){var s=qs('#quizScore');s.hidden=false;s.textContent='You scored '+right+' out of '+total+(right===total?' — perfect! 🎉':'. Re-read the explanations and try again.')}})})});
+/* copy buttons + python runner */
+function copyText(btn,text){var ok=function(){var o=btn.innerHTML;btn.innerHTML='<i class="fas fa-check"></i> Copied!';setTimeout(function(){btn.innerHTML=o},1800)};
+if(navigator.clipboard){navigator.clipboard.writeText(text).then(ok).catch(function(){fb(text,ok)})}else{fb(text,ok)}}
+function fb(text,ok){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(ta)}
+var pyP=null;
+function getPy(){if(!pyP){pyP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js';
+s.onload=function(){loadPyodide().then(res,rej)};s.onerror=function(){pyP=null;rej(new Error('Could not download the Python runtime. Check your connection and try again.'))};document.head.appendChild(s)})}return pyP}
+var PRE="import matplotlib\nmatplotlib.use('AGG')\nimport matplotlib.pyplot as __plt, io as __io, base64 as __b64\n__figs=[]\ndef __show(*a,**k):\n    for n in __plt.get_fignums():\n        b=__io.BytesIO()\n        __plt.figure(n).savefig(b,format='png',dpi=90,bbox_inches='tight')\n        __figs.append(__b64.b64encode(b.getvalue()).decode())\n    __plt.close('all')\n__plt.show=__show\n";
+async function runBlock(box){var code=qs('pre',box).textContent;var out=qs('.output-panel',box);var btn=qs('.run-btn',box);
+var pk=(box.getAttribute('data-packages')||'').split(',').filter(Boolean);var orig=btn.innerHTML;
+btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Running…';out.style.display='block';out.className='output-panel loading';out.textContent='Loading Python runtime… (first run can take 10–20 seconds)';
+try{var py=await getPy();
+if(pk.length){out.textContent='Loading packages: '+pk.join(', ')+'…';await py.loadPackage(pk)}
+var buf=[];py.setStdout({batched:function(s){buf.push(s)}});py.setStderr({batched:function(s){buf.push(s)}});
+var ns=py.globals.get('dict')();var plots=[];
+if(pk.indexOf('matplotlib')>-1){await py.runPythonAsync(PRE,{globals:ns})}
+await py.runPythonAsync(code,{globals:ns});
+if(pk.indexOf('matplotlib')>-1){var f=ns.get('__figs');if(f){plots=f.toJs();f.destroy()}}
+ns.destroy();out.className='output-panel';out.style.color='#4ade80';out.textContent=buf.join('\n')||(plots.length?'':'✓ Ran successfully (no output).');
+plots.forEach(function(b){var im=document.createElement('img');im.className='plot';im.alt='Plot output';im.src='data:image/png;base64,'+b;out.appendChild(im)});
+}catch(err){out.className='output-panel error';out.style.color='#f87171';var m=String(err.message||err).trim().split('\n');out.textContent='Error:\n'+m.slice(-10).join('\n')}
+finally{btn.disabled=false;btn.innerHTML=orig}}
+qsa('.code-container').forEach(function(box){var pre=qs('pre',box);var cb=qs('.copy-btn',box);var rb=qs('.run-btn',box);
+if(cb)cb.addEventListener('click',function(){copyText(cb,pre.textContent)});
+if(rb)rb.addEventListener('click',function(){runBlock(box)})});
+})();
+</script>
+</body>
+</html>
