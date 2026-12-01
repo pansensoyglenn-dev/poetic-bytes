@@ -1,0 +1,47 @@
+name: Add AdSense code
+
+on:
+  workflow_dispatch:
+    inputs:
+      publisher_id:
+        description: "AdSense publisher ID"
+        required: true
+        default: "ca-pub-6428799122405621"
+      apply:
+        description: "Write the changes? (false = preview only)"
+        required: true
+        default: "true"
+
+permissions:
+  contents: write
+
+jobs:
+  adsense:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Preview or apply
+        run: |
+          if [ "${{ github.event.inputs.apply }}" = "true" ]; then
+            python .github/scripts/add_adsense.py . --id "${{ github.event.inputs.publisher_id }}" --apply
+          else
+            python .github/scripts/add_adsense.py . --id "${{ github.event.inputs.publisher_id }}"
+          fi
+
+      - name: Commit changes
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to commit - every page already has the code."
+          else
+            git commit -m "Add AdSense code to pages missing it"
+            git push
+          fi
