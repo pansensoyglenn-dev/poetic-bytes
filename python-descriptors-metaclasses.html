@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Descriptors &amp; Metaclasses in Python – Free Interactive Lesson | Poetic Bytes</title>
+<meta name="description" content="Understand Python descriptors and metaclasses: __get__, __set__, __set_name__, how property and classmethod work, validators, __init_subclass__, type() and when not to use metaclasses." />
+<meta name="keywords" content="python descriptors, python metaclass, __set_name__, __init_subclass__, how property works, python type() class factory, descriptor protocol, descriptor, metaclass, __new__, python, poetic bytes" />
+<meta name="author" content="Glenn Junsay Pansensoy" />
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-descriptors-metaclasses.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-descriptors-metaclasses.html" />
+<meta property="og:title" content="Descriptors &amp; Metaclasses in Python | Poetic Bytes" />
+<meta property="og:description" content="Understand Python descriptors and metaclasses: __get__, __set__, __set_name__, how property and classmethod work, validators, __init_subclass__, type() and when not to use metaclasses." />
+<meta property="og:image" content="https://pansensoyglenn-dev.github.io/poetic-bytes/og-python-image.png" />
+<meta property="og:site_name" content="Poetic Bytes" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@PoeticGlenn" />
+<meta name="twitter:title" content="Descriptors &amp; Metaclasses in Python | Poetic Bytes" />
+<meta name="twitter:description" content="Understand Python descriptors and metaclasses: __get__, __set__, __set_name__, how property and classmethod work, validators, __init_subclass__, type() and when not to use metaclasses." />
+<meta name="theme-color" content="#0B121C" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Descriptors & Metaclasses in Python – Poetic Bytes", "description": "Understand Python descriptors and metaclasses: __get__, __set__, __set_name__, how property and classmethod work, validators, __init_subclass__, type() and when not to use metaclasses.", "author": {"@type": "Person", "name": "Glenn Junsay Pansensoy", "url": "https://www.linkedin.com/in/glenn-pansensoy"}, "publisher": {"@type": "Organization", "name": "Poetic Bytes", "url": "https://poetic-bytes.vercel.app"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://poetic-bytes.vercel.app/python-descriptors-metaclasses.html", "inLanguage": "en", "isAccessibleForFree": true, "educationalLevel": "Advanced", "keywords": "python descriptors, python metaclass, __set_name__, __init_subclass__, how property works, python type() class factory, descriptor protocol, descriptor, metaclass, __new__, python, poetic bytes"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://poetic-bytes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Curriculum", "item": "https://poetic-bytes.vercel.app/#toc"}, {"@type": "ListItem", "position": 3, "name": "Descriptors & Metaclasses", "item": "https://poetic-bytes.vercel.app/python-descriptors-metaclasses.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is @property a descriptor?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. property is a built-in class that implements __get__, __set__ and __delete__, so it is a data descriptor. Even a property with no setter blocks assignment because its __set__ raises AttributeError."}}, {"@type": "Question", "name": "Do I need to learn metaclasses to be a good Python programmer?", "acceptedAnswer": {"@type": "Answer", "text": "No. Most professional Python code never defines a metaclass. It is worth understanding so you can read framework code and decide wisely, but descriptors, decorators and __init_subclass__ cover nearly every practical need."}}, {"@type": "Question", "name": "What is the difference between __getattr__ and __getattribute__?", "acceptedAnswer": {"@type": "Answer", "text": "__getattribute__ runs on every attribute access and is where descriptor lookup happens. __getattr__ is only a fallback called when normal lookup fails. Overriding __getattribute__ is risky because mistakes cause infinite recursion."}}, {"@type": "Question", "name": "Can a descriptor work with __slots__?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, and __slots__ itself uses descriptors: each slot becomes a member descriptor on the class. Your own descriptor can coexist, but you must store data in slots or another place, since there is no instance __dict__ to write to."}}, {"@type": "Question", "name": "How do descriptors relate to dataclasses and type hints?", "acceptedAnswer": {"@type": "Answer", "text": "A dataclass field can have a descriptor as its default, which is an advanced pattern. For most validation, __post_init__ is simpler; see the [dataclasses](python-dataclasses.html) and [type hints](python-type-hints.html) lessons. Descriptors shine when one rule is reused across many classes."}}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/css/all.min.css" />
+<style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        html{overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+        body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;overflow-x:hidden}
+        .skip-link{position:absolute;top:-100%;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:.6rem 1.2rem;border-radius:0 0 8px 8px;font-weight:700;z-index:9999;text-decoration:none;transition:top .2s}
+        .skip-link:focus{top:0}
+        :root{--bg:#0B121C;--panel:#0F1C2F;--card:#111e30;--border:#1F4060;--blue:#4B8BBE;--blue-deep:#306998;--blue-lt:#78B9E6;--gold:#FFD966;--text:#E2E8F0;--muted:#A8C0D8;--code-bg:#0A1A24;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--purple:#c084fc;--teal:#2DD4BF;--orange:#FB923C;--btn-h:44px;--btn-r:8px;--card-r:12px;--gap:1rem}
+        @media print{
+            .nav-bar,.floating-share,.back-top,.floating-toc,.ad-slot,.subscribe-box,.share-box,#commentForm,.code-container .code-header .code-actions,.code-container .output-panel{display:none!important}
+            body{background:#fff;color:#000;font-size:12pt}
+            .page-col{max-width:100%;padding:0 .5in}
+            .card,.project-card,.oop-block{break-inside:avoid;border-color:#ccc;background:#f9f9f9}
+            .code-snippet,.code-body{background:#f0f0f0;border:1px solid #ccc;color:#000}
+            .terminal{background:#eee;color:#000;border-top:1px solid #ccc}
+            .hero{background:none}
+            .metric-tile{border-color:#ccc;background:#f5f5f5}
+            .section-label::before,.section-label::after{background:#ccc}
+            a{color:#000;text-decoration:underline}
+            .page-footer{background:#f5f5f5;border-top:1px solid #ccc}
+            .copyright{border-top:1px solid #ccc}
+            .curriculum-desc::before{opacity:.1}
+            .code-container .code-header{background:#eaeaea;border-bottom:1px solid #ccc;color:#000}
+            .code-container .code-header span{color:#000!important}
+            .output-panel{background:#f5f5f5;border:1px solid #ccc;border-top:none;color:#000}
+            .output-panel.error{color:#c00}
+            .faq-item,.info-box{border-color:#ccc;background:#f5f5f5}
+            table{border-collapse:collapse;font-size:10pt}
+            th,td{border:1px solid #aaa;padding:.3rem .5rem}
+            thead tr{background:#e0e0e0}
+            .project-demo-output{border-color:#ccc;background:#f5f5f5;color:#000}
+            .badge{border:1px solid #999;background:#eee!important;color:#000!important}
+            .badge-beg{background:#e0f0e0!important;color:#000!important}
+            .badge-int{background:#f0f0d0!important;color:#000!important}
+            .badge-adv{background:#e0e0f0!important;color:#000!important}
+            .badge-oop{background:#d0e0f0!important;color:#000!important}
+            .badge-new{background:#f0e0d0!important;color:#000!important}
+        }
+        .page-col{width:100%;max-width:860px;margin:0 auto;padding:0 1.25rem}
+        section{padding:3rem 0;border-bottom:1px solid var(--border)}
+        section:last-child{border-bottom:none}
+        .progress-bar-wrap{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(31,64,96,.3);z-index:2000}
+        .progress-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-lt));width:0%;transition:width .2s}
+        .nav-bar{position:fixed;top:3px;left:0;right:0;background:rgba(11,18,28,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:1000}
+        .nav-inner{max-width:860px;margin:0 auto;padding:.6rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+        .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#fff;font-weight:800;font-size:.85rem;letter-spacing:.08em}
+        .brand-icon{width:2rem;height:2rem;border-radius:6px;background:linear-gradient(145deg,var(--blue),var(--blue-deep));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+        .nav-links{display:flex;gap:1.2rem;list-style:none}
+        .nav-links a{color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:color .2s;letter-spacing:.04em}
+        .nav-links a:hover{color:var(--gold)}
+        @media(max-width:680px){.nav-links{display:none}}
+        .menu-toggle{display:none;flex-direction:column;justify-content:center;align-items:center;background:rgba(75,139,190,.1);border:1px solid var(--border);border-radius:6px;width:40px;height:40px;cursor:pointer;gap:4px}
+        .menu-toggle span{width:18px;height:2px;background:#fff;border-radius:2px;transition:.25s}
+        .menu-toggle.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+        .menu-toggle.active span:nth-child(2){opacity:0}
+        .menu-toggle.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+        @media(max-width:680px){.menu-toggle{display:flex}}
+        .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1050;opacity:0;visibility:hidden;transition:.2s;backdrop-filter:blur(4px)}
+        .drawer-overlay.active{opacity:1;visibility:visible}
+        .mobile-drawer{position:fixed;top:0;right:-300px;width:280px;height:100vh;background:var(--panel);border-left:1px solid var(--border);z-index:1100;display:flex;flex-direction:column;transition:right .3s;box-shadow:-5px 0 30px rgba(0,0,0,.5)}
+        .mobile-drawer.active{right:0}
+        .drawer-hd{padding:.8rem;border-bottom:1px solid var(--border);display:flex;justify-content:flex-end}
+        .drawer-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .drawer-body{flex:1;overflow-y:auto;padding:.8rem}
+        .drawer-body li{list-style:none;margin-bottom:.5rem}
+        .drawer-body a,.drawer-body button{display:flex;align-items:center;gap:.6rem;width:100%;padding:.7rem .9rem;background:rgba(75,139,190,.12);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .2s}
+        .drawer-body a:active,.drawer-body button:active{background:rgba(75,139,190,.3)}
+        .drawer-body i{color:var(--gold);width:1.2rem}
+        h1,h2,h3,h4,h5{font-family:'Syne',sans-serif;line-height:1.25;font-weight:700}
+        h1{font-size:1.6rem}
+        h2{font-size:1.25rem;margin-bottom:.5rem}
+        h3{font-size:.95rem}
+        h4{font-size:.85rem}
+        p{font-size:.82rem;color:var(--muted);line-height:1.7}
+        code{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#a5d6ff}
+        .section-label{font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem}
+        .section-label::before,.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+        .section-intro{max-width:640px;margin:0 auto .5rem;text-align:center}
+        .section-intro h2{color:var(--text)}
+        .section-intro p{font-size:.8rem}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:var(--btn-h);padding:0 1.4rem;border-radius:var(--btn-r);font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:all .2s;border:none;text-decoration:none;white-space:nowrap}
+        .btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;box-shadow:0 4px 14px rgba(75,139,190,.35)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(75,139,190,.45)}
+        .btn-primary:active{transform:scale(.97)}
+        .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+        .btn-outline:hover{border-color:var(--blue);background:rgba(75,139,190,.08)}
+        @media(max-width:480px){.btn{width:100%}}
+        .hero{padding:5rem 0 3rem;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(75,139,190,.18) 0%,transparent 70%)}
+        .hero-tag{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:40px;padding:.3rem .9rem;font-size:.68rem;font-weight:600;letter-spacing:.04em;margin-bottom:1.2rem;background:var(--card)}
+        .live-dot{width:7px;height:7px;background:var(--blue-lt);border-radius:50%;animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .hero h1{font-size:clamp(1.6rem,4vw,2.4rem);color:var(--gold);margin-bottom:.8rem}
+        .hero p.lead{font-size:.88rem;color:var(--muted);max-width:560px;margin-bottom:1.6rem;line-height:1.75}
+        .hero-btns{display:flex;flex-direction:column;gap:.6rem;margin-bottom:2rem}
+        .metrics-row{display:flex;flex-direction:column;gap:var(--gap);margin-bottom:2rem}
+        .metric-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center}
+        .metric-tile .num{font-size:1.4rem;font-weight:800;color:var(--gold);line-height:1.1}
+        .metric-tile .lbl{font-size:.68rem;color:var(--muted);margin-top:.2rem}
+        .metric-tile .stars i{color:#ffb83b;font-size:.65rem}
+        .code-preview{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden;margin-top:1.5rem}
+        .code-chrome{background:#0a1a24;padding:.6rem .9rem;display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--border)}
+        .dots{display:flex;gap:.35rem}
+        .dots span{width:10px;height:10px;border-radius:50%}
+        .dot-r{background:#ff5f56}.dot-y{background:#ffbd2e}.dot-g{background:#27c93f}
+        .win-title{font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-left:.4rem}
+        .code-body{padding:1rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.7}
+        .code-body pre{margin:0;white-space:pre-wrap;word-break:break-word}
+        .terminal{background:#0a1a24;border-top:1px solid var(--border);padding:.7rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80}
+        .card-grid{display:flex;flex-direction:column;gap:var(--gap)}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.55rem;transition:border-color .2s,transform .2s,box-shadow .2s;text-decoration:none;color:inherit;cursor:pointer;min-height:140px}
+        .card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 24px rgba(75,139,190,.16)}
+        .card:active{transform:scale(.98)}
+        .card-icon{font-size:1.5rem;line-height:1}
+        .card h3,.card h4{font-size:.82rem;color:var(--text)}
+        .card p{font-size:.74rem;margin:0}
+        .card-arrow{margin-top:auto;font-size:.65rem;color:var(--blue);opacity:0;transition:opacity .2s,transform .2s}
+        .card:hover .card-arrow{opacity:1;transform:translateX(3px)}
+        .card-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+        .lesson-count{font-size:.6rem;color:var(--teal);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.2);border-radius:20px;padding:.1rem .45rem}
+        .new-badge{font-size:.58rem;background:rgba(251,146,60,.15);color:var(--orange);border:1px solid rgba(251,146,60,.25);border-radius:20px;padding:.1rem .45rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+        .badge{display:inline-block;padding:.12rem .55rem;border-radius:20px;font-size:.6rem;font-weight:700}
+        .badge-beg{background:rgba(16,185,129,.15);color:#10b981}
+        .badge-int{background:rgba(245,158,11,.15);color:#f59e0b}
+        .badge-adv{background:rgba(139,92,246,.15);color:#a78bfa}
+        .badge-exp{background:rgba(239,68,68,.15);color:#f87171}
+        .badge-oop{background:rgba(75,139,190,.15);color:var(--blue-lt)}
+        .badge-new{background:rgba(251,146,60,.15);color:var(--orange)}
+        .tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+        .tag{font-size:.6rem;background:rgba(75,139,190,.1);border:1px solid rgba(75,139,190,.2);border-radius:20px;padding:.1rem .45rem;color:var(--blue-lt)}
+        .card.oop-enc{border-color:#2a6496}.card.oop-enc:hover{border-color:var(--blue)}
+        .card.oop-inh{border-color:#1a6b3a}.card.oop-inh:hover{border-color:#22c55e}
+        .card.oop-abs{border-color:#6b5700}.card.oop-abs:hover{border-color:var(--gold)}
+        .card.oop-pol{border-color:#6b3096}.card.oop-pol:hover{border-color:#a855f7}
+        .stats-2{display:flex;flex-direction:column;gap:var(--gap)}
+        .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center;min-height:80px;display:flex;flex-direction:column;justify-content:center}
+        .stat-card .big{font-size:1.5rem;font-weight:800;color:var(--gold)}
+        .stat-card .sm{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+        .checklist{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .checklist li{display:flex;gap:.55rem;align-items:flex-start;font-size:.78rem;color:var(--muted);padding:.5rem;border-bottom:1px dashed var(--border)}
+        .checklist li:last-child{border-bottom:none}
+        .checklist li span.check{color:var(--blue);flex-shrink:0;margin-top:.1rem}
+        .roadmap{display:flex;flex-direction:column;gap:1rem}
+        .roadmap-step{display:flex;flex-direction:column;gap:.6rem}
+        .step-num{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem}
+        .step-body{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;flex:1}
+        .step-title{font-size:.82rem;font-weight:700;color:var(--gold);margin-bottom:.3rem}
+        .table-wrap{overflow-x:auto;margin-top:1rem}
+        table{width:100%;border-collapse:collapse;font-size:.76rem;min-width:480px}
+        thead tr{background:var(--card);border-bottom:2px solid var(--blue)}
+        th{padding:.75rem .8rem;text-align:left}
+        th:first-child{color:var(--gold)}
+        th:nth-child(2){color:var(--blue)}
+        td{padding:.65rem .8rem;border-bottom:1px solid var(--border);color:var(--muted)}
+        td:nth-child(2){color:var(--green);font-weight:600}
+        tbody tr:nth-child(even){background:rgba(75,139,190,.03)}
+        .faq-list{display:flex;flex-direction:column;gap:.6rem}
+        .faq-item{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden}
+        .faq-q{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.1rem;cursor:pointer;gap:.8rem;min-height:var(--btn-h);background:transparent;border:none;width:100%;font-family:inherit;text-align:left;color:var(--text);font-weight:600;font-size:.8rem}
+        .faq-q h3{font-size:.8rem;font-weight:600;color:var(--text);flex:1;margin:0}
+        .faq-toggle{font-size:.9rem;color:var(--blue);width:20px;text-align:center;flex-shrink:0;transition:transform .25s}
+        .faq-item.open .faq-toggle{transform:rotate(45deg)}
+        .faq-a{max-height:0;overflow:hidden;transition:max-height .28s ease,padding .28s}
+        .faq-a.open{max-height:300px;padding:0 1.1rem 1rem}
+        .faq-a p{font-size:.78rem}
+        .instructor-wrap{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+        .avatar{width:120px;height:120px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:3rem;flex-shrink:0}
+        .creds{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .creds li{display:flex;align-items:center;gap:.6rem;font-size:.76rem;color:var(--muted);padding:.45rem 0;border-bottom:1px dashed var(--border)}
+        .creds li i{color:var(--gold);width:1rem}
+        .social-row{display:flex;flex-direction:row;gap:.5rem;margin-top:.8rem;flex-wrap:wrap}
+        .social-btn{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:.85rem;transition:.2s}
+        .social-btn:hover{border-color:var(--blue);color:var(--blue-lt)}
+        blockquote{font-family:'Crimson Pro',serif;font-style:italic;font-size:.9rem;color:var(--text);line-height:1.6;margin-bottom:.6rem}
+        .testi-meta{display:flex;align-items:center;gap:.6rem}
+        .testi-ava{width:32px;height:32px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+        .testi-name{font-size:.75rem;font-weight:700;color:var(--text)}
+        .testi-role{font-size:.68rem;color:var(--muted)}
+        .achiev{display:inline-block;margin-top:.6rem;padding:.18rem .65rem;border-radius:20px;font-size:.62rem;background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt)}
+        .cat-label{display:flex;align-items:center;gap:.5rem;font-size:.68rem;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin:1.8rem 0 .8rem}
+        .oop-block{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.3rem;margin-bottom:1.2rem}
+        .oop-block h3{font-size:.88rem;color:var(--gold);margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+        .oop-block p{font-size:.78rem;margin-bottom:.8rem}
+        .code-snippet{background:var(--code-bg);border-radius:6px;border-left:3px solid var(--blue);padding:.9rem 1rem;overflow-x:auto;margin-bottom:.7rem;position:relative}
+        .code-snippet pre{font-family:'JetBrains Mono',monospace;font-size:.73rem;line-height:1.65;color:var(--text);margin:0;white-space:pre-wrap;word-break:break-word}
+        .code-snippet .kw{color:#ff7b72;font-weight:600}
+        .code-snippet .fn{color:#d2a8ff}
+        .code-snippet .st{color:#a5d6ff}
+        .code-snippet .cl{color:#FFD966;font-weight:600}
+        .code-snippet .cmt{color:#546e7a;font-style:italic}
+        .code-snippet .num{color:#f78c6c}
+        .code-snippet .op{color:#89ddff}
+        .insight{background:rgba(75,139,190,.08);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.6rem .9rem;font-size:.75rem;color:var(--blue-lt)}
+        .note-warn{font-size:.74rem;color:var(--amber);font-style:italic;margin-top:.4rem}
+        .note-new{font-size:.74rem;color:var(--teal);font-style:italic;margin-top:.4rem}
+        .subscribe-box{background:linear-gradient(135deg,#1a2a3a,#0f1c2f);border:1px solid var(--border);border-radius:var(--card-r);padding:2rem 1.5rem;text-align:center}
+        .subscribe-box h3{font-size:.95rem;color:var(--text);margin-bottom:.3rem}
+        .sub-form{display:flex;flex-direction:column;gap:.7rem;max-width:340px;margin:1.2rem auto 0}
+        .sub-form input{height:var(--btn-h);padding:0 .9rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;width:100%;transition:border-color .2s}
+        .sub-form input:focus{border-color:var(--blue);outline:none}
+        .sub-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s}
+        .sub-form button:hover{background:var(--blue-deep)}
+        .sub-message{margin-top:.8rem;font-size:.78rem;display:none}
+        .sub-message.success{color:var(--green);display:block}
+        .sub-message.error{color:var(--red);display:block}
+        .share-box{text-align:center}
+        .share-row{display:flex;flex-direction:row;flex-wrap:wrap;gap:.6rem;margin-top:1rem;justify-content:center}
+        .share-btn{height:var(--btn-h);display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--border);border-radius:var(--btn-r);font-size:.74rem;color:var(--muted);text-decoration:none;transition:.2s;font-weight:600;background:var(--card);cursor:pointer;padding:0 1rem}
+        .share-btn:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.1)}
+        .share-btn:active{transform:scale(.96)}
+        .share-btn.copy-btn{border-color:rgba(75,139,190,.3)}
+        .share-btn.copy-btn:hover{border-color:var(--blue);background:rgba(75,139,190,.15)}
+        .floating-share{position:fixed;right:20px;bottom:80px;display:flex;flex-direction:column;gap:10px;z-index:900}
+        .floating-share .fs-btn{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:1.1rem;transition:.2s;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);position:relative}
+        .floating-share .fs-btn:hover{border-color:var(--blue);color:var(--blue-lt);transform:scale(1.08)}
+        .floating-share .fs-btn.fs-copy:hover{border-color:var(--gold);color:var(--gold)}
+        .floating-share .fs-btn .tooltip{position:absolute;right:56px;background:var(--panel);color:var(--text);padding:4px 12px;border-radius:6px;font-size:.65rem;font-weight:600;border:1px solid var(--border);opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+        .floating-share .fs-btn:hover .tooltip{opacity:1}
+        .back-top{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:900;transition:.2s;opacity:0;visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+        .back-top.visible{opacity:1;visibility:visible}
+        .back-top:hover{border-color:var(--blue);color:var(--blue-lt);transform:translateY(-2px)}
+        .comment-form{display:flex;flex-direction:column;gap:.7rem}
+        .comment-form input,.comment-form textarea{background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;padding:.7rem .9rem;width:100%;transition:border-color .2s}
+        .comment-form input{height:var(--btn-h)}
+        .comment-form textarea{min-height:80px;resize:vertical}
+        .comment-form input:focus,.comment-form textarea:focus{border-color:var(--blue);outline:none}
+        .comment-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;transition:.2s}
+        .comment-form button:hover{background:var(--blue-deep)}
+        .empty-state{text-align:center;padding:2.5rem;background:var(--card);border-radius:var(--card-r);border:1px solid var(--border)}
+        .empty-state i{font-size:2rem;color:var(--muted);display:block;margin-bottom:.6rem}
+        .empty-state p{font-size:.78rem}
+        .info-box{background:rgba(75,139,190,.06);border:1px solid rgba(75,139,190,.22);border-radius:var(--card-r);padding:1.1rem 1.3rem}
+        .info-box h4{font-size:.8rem;color:var(--blue-lt);display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem}
+        .info-box p{font-size:.76rem}
+        .ad-slot{text-align:center;padding:.8rem 0;background:var(--bg)}
+        .snippet-note{font-size:.65rem;color:var(--muted);margin-top:.3rem;padding-left:.5rem;opacity:.7}
+        .snippet-note i{margin-right:.3rem}
+        .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem}
+        .toc-grid a{display:flex;align-items:center;justify-content:center;text-align:center;padding:.7rem .8rem;background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:border-color .2s,color .2s,background .2s,transform .15s;min-height:48px;width:100%;line-height:1.4;word-break:break-word}
+        .toc-grid a:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.08);transform:translateY(-2px)}
+        .toc-grid a:active{transform:scale(.98)}
+        @media(max-width:480px){.toc-grid a{font-size:.65rem;padding:.6rem .5rem;min-height:40px}}
+        .page-footer{padding:3rem 0 1.5rem;background:#1a2535;border-top:1px solid var(--border)}
+        .footer-grid{display:flex;flex-direction:column;gap:1.2rem;margin-bottom:1.5rem}
+        .footer-col h5{font-size:.72rem;font-weight:800;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.7rem}
+        .footer-col ul{list-style:none}
+        .footer-col li{margin-bottom:.4rem}
+        .footer-col a{color:rgba(255,255,255,.65);text-decoration:none;font-size:.74rem;transition:color .2s}
+        .footer-col a:hover{color:#fff}
+        .copyright{border-top:1px solid var(--border);padding-top:1.2rem;text-align:center;font-size:.72rem;color:var(--muted)}
+        .copyright a{color:rgba(255,255,255,.5);text-decoration:none}
+        ::-webkit-scrollbar{width:5px;height:5px}
+        ::-webkit-scrollbar-track{background:var(--border)}
+        ::-webkit-scrollbar-thumb{background:var(--blue);border-radius:3px}
+        @media(max-width:480px){
+            .page-col{padding:0 .8rem}
+            section{padding:2rem 0}
+            .hero{padding:3.5rem 0 2rem}
+            .hero h1{font-size:1.3rem}
+            .floating-share{right:10px;bottom:70px;gap:8px}
+            .floating-share .fs-btn{width:40px;height:40px;font-size:.9rem}
+            .floating-share .fs-btn .tooltip{display:none}
+            .back-top{width:36px;height:36px;right:10px;bottom:10px;font-size:.9rem}
+            .share-row{flex-direction:column;align-items:center}
+            .share-btn{width:100%;max-width:240px}
+            .toc-grid{grid-template-columns:1fr 1fr;gap:.4rem}
+        }
+        @media(max-width:768px){
+            .floating-share{right:14px;bottom:76px;gap:8px}
+            .floating-share .fs-btn{width:42px;height:42px;font-size:1rem}
+            .floating-share .fs-btn .tooltip{display:none}
+        }
+        .code-container{position:relative;margin:1rem 0}
+        .code-header{background:#0a1a24;padding:.5rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);border-radius:var(--card-r) var(--card-r) 0 0;font-size:.72rem;flex-wrap:wrap;gap:.5rem}
+        .code-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+        .code-btn{padding:.35rem .8rem;font-size:.7rem;font-weight:600;border-radius:6px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;font-family:'Syne',sans-serif;border:none}
+        .copy-btn{background:rgba(75,139,190,.15);color:var(--blue-lt);border:1px solid rgba(75,139,190,.3)}
+        .copy-btn:hover{background:rgba(75,139,190,.25)}
+        .run-btn{background:var(--green);color:#000;border:none;font-weight:700}
+        .run-btn:hover{background:#34d399;transform:translateY(-1px)}
+        .run-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .output-panel{background:#0a1a24;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80;max-height:300px;overflow-y:auto;display:none;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+        .output-panel.error{color:#f87171}
+        .output-panel.loading{color:var(--blue-lt)}
+        .output-panel.file-warning{color:var(--amber);border-left:3px solid var(--amber);padding-left:1rem}
+        .code-container .code-snippet{border-radius:0;border-left:none;margin-bottom:0;padding:1rem}
+        .code-container .code-body{padding:1rem;border-radius:0}
+        .code-preview .code-container{margin:0}
+        .code-preview .code-header{border-radius:0}
+        .code-preview .output-panel{border-radius:0}
+        .code-preview .code-container .code-body{padding:1rem}
+        @media(max-width:480px){
+            .code-header{flex-direction:column;align-items:stretch;gap:.4rem}
+            .code-actions{justify-content:flex-start}
+            .code-btn{font-size:.65rem;padding:.25rem .6rem}
+            .output-panel{font-size:.7rem;padding:.7rem}
+        }
+        .intro-list,.outro-list{list-style:none;padding:0;margin:.6rem 0}
+        .intro-list li,.outro-list li{padding:.3rem 0 .3rem 1.8rem;position:relative;font-size:.8rem;color:var(--muted);line-height:1.6}
+        .intro-list li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+        .outro-list li::before{content:"✅";position:absolute;left:0}
+        .intro-em{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.8rem 2rem;margin:1.5rem 0 2rem;position:relative;overflow:hidden}
+        .curriculum-desc::before{content:"📜";position:absolute;top:-10px;right:10px;font-size:4rem;opacity:.06;transform:rotate(8deg)}
+        .curriculum-desc h2{color:var(--gold);font-size:1.2rem;margin-bottom:.6rem}
+        .curriculum-desc p{font-size:.85rem;color:var(--text);line-height:1.85;margin-bottom:.6rem}
+        .curriculum-desc .highlight{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc .gold{color:var(--gold);font-weight:600}
+        .curriculum-desc .desc-meta{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border)}
+        .curriculum-desc .desc-meta span{font-size:.7rem;color:var(--muted);display:inline-flex;align-items:center;gap:.4rem}
+        .curriculum-desc .desc-meta i{color:var(--gold);font-size:.7rem}
+        @media(max-width:480px){
+            .curriculum-desc{padding:1.2rem 1rem}
+            .curriculum-desc h2{font-size:1rem}
+            .curriculum-desc p{font-size:.78rem}
+            .curriculum-desc .desc-meta{flex-direction:column;gap:.4rem}
+        }
+        .subject-desc{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;padding:.8rem 1rem;background:rgba(75,139,190,.06);border-left:3px solid var(--blue);border-radius:4px;line-height:1.6}
+        .subject-desc strong{color:var(--text)}
+        .floating-toc{position:fixed;right:80px;bottom:80px;width:280px;max-height:60vh;background:var(--panel);border:1px solid var(--border);border-radius:var(--card-r);box-shadow:0 8px 32px rgba(0,0,0,.7);z-index:950;overflow:hidden;display:none;flex-direction:column;transition:opacity .25s ease,transform .25s ease;opacity:0;transform:translateY(12px)}
+        .floating-toc.open{display:flex;opacity:1;transform:translateY(0)}
+        .floating-toc .toc-header{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:rgba(75,139,190,.08);border-bottom:1px solid var(--border);font-weight:700;font-size:.8rem;color:var(--text)}
+        .floating-toc .toc-header button{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.2rem .4rem}
+        .floating-toc .toc-header button:hover{color:var(--text)}
+        .floating-toc .toc-body{overflow-y:auto;padding:.5rem 0;flex:1}
+        .floating-toc .toc-body a{display:block;padding:.4rem 1rem;font-size:.7rem;color:var(--muted);text-decoration:none;border-left:2px solid transparent;transition:background .15s,border-color .15s,color .15s}
+        .floating-toc .toc-body a:hover{background:rgba(75,139,190,.08);border-color:var(--blue);color:var(--text)}
+        .floating-toc .toc-body a:active{background:rgba(75,139,190,.15)}
+        .floating-toc .toc-body a.toc-highlight{border-color:var(--gold);color:var(--gold);background:rgba(255,217,102,.05)}
+        .floating-share .fs-btn.fs-toc{border-color:rgba(75,139,190,.3)}
+        .floating-share .fs-btn.fs-toc:hover{border-color:var(--gold);color:var(--gold)}
+        .run-local-label{display:inline-block;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--amber);padding:.15rem .6rem;border-radius:20px;font-size:.6rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:.4rem}
+        .local-warning-box{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);border-radius:6px;padding:.6rem .9rem;font-size:.74rem;color:var(--amber);margin:.6rem 0 .2rem;display:flex;align-items:flex-start;gap:.5rem}
+        .local-warning-box i{font-size:1rem;margin-top:.1rem;flex-shrink:0}
+        .project-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.5rem;transition:border-color .25s,transform .2s,box-shadow .25s;text-decoration:none;color:inherit;cursor:pointer;position:relative;overflow:hidden}
+        .project-card::after{content:"";position:absolute;inset:0;border-radius:var(--card-r);background:linear-gradient(135deg,rgba(75,139,190,.04),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+        .project-card:hover::after{opacity:1}
+        .project-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 10px 30px rgba(75,139,190,.18)}
+        .project-card:active{transform:scale(.98)}
+        .project-card .project-header{display:flex;align-items:flex-start;gap:.8rem}
+        .project-card .project-icon{font-size:2rem;line-height:1;flex-shrink:0;margin-top:.1rem}
+        .project-card .project-title-group{flex:1}
+        .project-card .project-title-group h4{font-size:.88rem;color:var(--text);margin-bottom:.1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+        .project-card .project-title-group .badge{font-size:.55rem;padding:.1rem .5rem;vertical-align:middle}
+        .project-card .project-desc{font-size:.76rem;color:var(--muted);line-height:1.6;margin:.2rem 0 .3rem}
+        .project-card .project-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 .3rem}
+        .project-card .project-tags .tag{font-size:.58rem;padding:.08rem .5rem}
+        .project-card .project-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.4rem;gap:.8rem;flex-wrap:wrap}
+        .project-card .project-footer .project-arrow{font-size:.7rem;color:var(--blue);display:flex;align-items:center;gap:.4rem;font-weight:600;transition:transform .2s,color .2s}
+        .project-card:hover .project-footer .project-arrow{transform:translateX(4px);color:var(--blue-lt)}
+        .project-card .project-demo-btn{background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt);padding:.2rem .9rem;border-radius:20px;font-size:.65rem;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s;font-family:'Syne',sans-serif;display:inline-flex;align-items:center;gap:.3rem}
+        .project-card .project-demo-btn:hover{background:rgba(75,139,190,.22);border-color:rgba(75,139,190,.45)}
+        .project-card .project-demo-btn:active{transform:scale(.96)}
+        .project-card .project-demo-output{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#4ade80;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .3s ease,opacity .3s ease;opacity:0;padding:0 .9rem;margin-top:0;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+        .project-card .project-demo-output.open{max-height:300px;padding:.7rem .9rem;opacity:1;margin-top:.4rem}
+        .project-card .project-demo-output.error{color:#f87171}
+        @media(max-width:480px){
+            .project-card .project-header{flex-direction:column;align-items:flex-start}
+            .project-card .project-footer{flex-direction:column;align-items:stretch;gap:.5rem}
+            .project-card .project-footer .project-arrow{justify-content:center}
+            .project-card .project-demo-btn{justify-content:center;padding:.4rem .9rem}
+        }
+        @media(max-width:768px){.floating-toc{right:10px;bottom:130px;width:220px;max-height:50vh}}
+    .card.is-soon{opacity:.62;cursor:default}.card.is-soon:hover{transform:none}.soon-badge{display:inline-block;margin-top:.5rem;font-size:.75rem;opacity:.85}
+/* adsense-collapse-unfilled */
+.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
+.ad-slot:has(> .adsbygoogle[data-ad-status="unfilled"]){display:none!important}
+</style>
+<style>
+.crumbs{font-size:.7rem;color:var(--muted);margin-bottom:.8rem}.crumbs a{color:var(--blue-lt);text-decoration:none}
+.lead{margin-bottom:1rem}
+section p+p{margin-top:.8rem}
+section h2{color:var(--text);margin-bottom:.8rem}
+.callout{display:flex;gap:.7rem;align-items:flex-start;border-radius:var(--card-r);padding:.9rem 1rem;margin:1.1rem 0;border:1px solid var(--border);background:var(--card)}
+.callout p{margin:0;font-size:.78rem}.callout-tip{border-left:3px solid var(--green)}.callout-warn{border-left:3px solid var(--amber)}.callout-info{border-left:3px solid var(--blue)}
+.explain{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:.9rem 1rem;margin:.9rem 0}
+.explain h4{color:var(--gold);font-size:.75rem;margin-bottom:.5rem;letter-spacing:.05em;text-transform:uppercase}
+.explain ol{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.explain li{display:flex;gap:.7rem;font-size:.76rem;color:var(--muted);line-height:1.6;align-items:flex-start}
+.explain .ln{flex:0 0 auto;min-width:3.6rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--blue-lt);background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.1rem .4rem;text-align:center}
+.expected{background:#07131b;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:.7rem 1rem}
+.expected-label{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.expected pre{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#86efac;white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.6}
+.code-container .output-panel.show,.output-panel[style*="block"]{display:block}
+.output-panel img.plot{max-width:100%;background:#fff;border-radius:8px;margin-top:.6rem;display:block}
+.local-badge{font-size:.62rem;color:var(--amber);border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:20px;padding:.1rem .55rem}
+.code-snippet pre{white-space:pre;word-break:normal;overflow-x:auto}
+.mistake h4{color:var(--text)}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;margin-bottom:1rem}
+.quiz-text{color:var(--text);margin-bottom:.7rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{text-align:left;background:rgba(75,139,190,.08);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.7rem .9rem;font-family:'Syne',sans-serif;font-size:.78rem;cursor:pointer;min-height:44px}
+.quiz-opt:hover{border-color:var(--blue)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(16,185,129,.15)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-why{margin-top:.7rem;font-size:.76rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:.8rem}
+.quiz-score{font-weight:800;color:var(--gold);text-align:center;padding:1rem}
+.card-grid .card{text-decoration:none}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="progress-bar-wrap"><div class="progress-bar" id="pbar"></div></div>
+<nav class="nav-bar" aria-label="Main navigation"><div class="nav-inner">
+<a href="/" class="brand" aria-label="Poetic Bytes Home"><div class="brand-icon">🐍</div>POETIC BYTES</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li><li><a href="/#toc">Curriculum</a></li>
+<li><a href="#lesson-1">Lessons</a></li><li><a href="#quiz">Quiz</a></li><li><a href="#faq">FAQ</a></li>
+</ul>
+<button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+</div></nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+<div class="drawer-hd"><button class="drawer-close" id="drawerClose" aria-label="Close navigation"><i class="fas fa-times"></i></button></div>
+<div class="drawer-body"><ul>
+<li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+<li><a href="/#toc"><i class="fas fa-book"></i>Curriculum</a></li>
+<li><a href="#lesson-1"><i class="fas fa-code"></i>Lessons</a></li>
+<li><a href="#quiz"><i class="fas fa-brain"></i>Quiz</a></li>
+<li><a href="#faq"><i class="fas fa-question-circle"></i>FAQ</a></li>
+</ul></div></div>
+<div class="floating-toc" id="floatingToc" role="navigation" aria-label="Quick table of contents">
+<div class="toc-header"><span>📚 Jump to</span><button id="tocCloseBtn" aria-label="Close table of contents"><i class="fas fa-times"></i></button></div>
+<div class="toc-body" id="tocBody"><a href="#intro">📖 Introduction</a><a href="#why">🎯 Why learn this</a><a href="#lesson-1">1. What attribute lookup really does</a><a href="#lesson-2">2. __set__, __delete__ and __set_name__</a><a href="#lesson-3">3. Data versus non-data descriptors</a><a href="#lesson-4">4. How property, classmethod and staticmethod work</a><a href="#lesson-5">5. Reusable validators with descriptors</a><a href="#lesson-6">6. Customising subclasses with __init_subclass__ and class decorators</a><a href="#lesson-7">7. type() as a class factory</a><a href="#lesson-8">8. Writing a metaclass: __new__, __prepare__ and __call__</a><a href="#lesson-9">9. Registries, plugins and when NOT to use a metaclass</a><a href="#mistakes">⚠️ Common mistakes</a><a href="#quiz">🧠 Quiz</a><a href="#faq">❓ FAQ</a><a href="#next">➡️ Next lessons</a></div></div>
+<div class="floating-share" id="floatingShare" role="toolbar" aria-label="Share options">
+<button class="fs-btn fs-toc" id="tocToggleBtn" aria-label="Open table of contents" aria-expanded="false"><i class="fas fa-list-ul"></i><span class="tooltip">Table of Contents</span></button>
+<button class="fs-btn fs-copy" id="copyLinkBtn" aria-label="Copy link"><i class="fas fa-link"></i><span class="tooltip">Copy link</span></button>
+<a href="#" class="fs-btn" id="shareFb" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i><span class="tooltip">Facebook</span></a>
+<a href="#" class="fs-btn" id="shareTw" target="_blank" rel="noopener" aria-label="Share on X"><i class="fab fa-twitter"></i><span class="tooltip">X</span></a>
+<a href="#" class="fs-btn" id="shareLi" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in"></i><span class="tooltip">LinkedIn</span></a>
+<a href="#" class="fs-btn" id="shareWa" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i><span class="tooltip">WhatsApp</span></a>
+</div>
+<button class="back-top" id="backTop" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<main id="main-content" style="padding-top:56px;">
+<section class="hero" aria-label="Lesson header"><div class="page-col">
+<div class="crumbs"><a href="/">Home</a> › <a href="/#toc">Curriculum</a> › Descriptors &amp; Metaclasses</div>
+<div class="hero-tag"><span class="live-dot"></span> Updated for Python 3.12+ · November 2026</div>
+<h1>🪄 Descriptors &amp; Metaclasses<br><span style="color:var(--blue-lt)">in Python</span></h1>
+<p class="lead">Understand Python descriptors and metaclasses: __get__, __set__, __set_name__, how property and classmethod work, validators, __init_subclass__, type() and when not to use metaclasses.</p>
+<div class="card-meta" style="margin-bottom:1.2rem;"><span class="badge badge-adv">Advanced</span>
+<span class="lesson-count">9 lessons</span><span class="lesson-count">≈ 57 min read</span>
+<span class="lesson-count">by Glenn Pansensoy</span></div>
+<div class="toc-grid"><a href="#lesson-1">1. What attribute lookup really does</a><a href="#lesson-2">2. __set__, __delete__ and __set_name__</a><a href="#lesson-3">3. Data versus non-data descriptors</a><a href="#lesson-4">4. How property, classmethod and staticmethod work</a><a href="#lesson-5">5. Reusable validators with descriptors</a><a href="#lesson-6">6. Customising subclasses with __init_subclass__ and class decorators</a><a href="#lesson-7">7. type() as a class factory</a><a href="#lesson-8">8. Writing a metaclass: __new__, __prepare__ and __call__</a><a href="#lesson-9">9. Registries, plugins and when NOT to use a metaclass</a></div>
+</div></section>
+
+<section id="intro"><div class="page-col"><div class="section-label">Introduction</div>
+<h2>What this lesson is about</h2><p>Every time you write <code>@property</code>, call a method, use <code>@classmethod</code> or define a field in a Django model or an SQLAlchemy table, Python quietly runs two pieces of machinery that most tutorials never show you. The first is the <strong>descriptor protocol</strong>: objects that live on a class and take over what happens when an attribute is read, written or deleted. The second is the <strong>metaclass</strong>: the object that builds a class in the first place. Together they explain why Python&#x27;s object model feels so uniform, and why frameworks can offer such compact declarative syntax.</p><p>You will not need these tools every day, and I want to be honest about that up front. Most code is better served by plain classes, <code>@property</code> and dataclasses. But when you maintain a library, read framework internals, write a reusable validation layer or debug a puzzling <code>AttributeError</code>, knowing what happens underneath turns mystery into mechanism. I also want you to leave with good judgement, which includes knowing the simpler alternatives, <code>__init_subclass__</code> and class decorators, that replace most metaclass use.</p><p>I have organised the page from the bottom up. We start with how attribute lookup works and write a first descriptor, then add <code>__set__</code>, <code>__delete__</code> and <code>__set_name__</code>. After that we study data versus non-data descriptors, rebuild <code>property</code>, <code>classmethod</code> and <code>staticmethod</code> from scratch, and write reusable validators. Then we move to classes: <code>__init_subclass__</code>, <code>type()</code> as a class factory, metaclass <code>__new__</code>, <code>__prepare__</code> and <code>__call__</code>, registries and plugins, and finally the cases where you should not reach for a metaclass. Every block runs with the standard library only, so press Run and experiment.</p>
+<h3 style="margin-top:1.2rem;color:var(--gold);">What you will learn</h3><ul class="checklist"><li><span class="check">✓</span><span>Describe what the descriptor protocol is and where Python calls it</span></li><li><span class="check">✓</span><span>Write descriptors using <code>__get__</code>, <code>__set__</code>, <code>__delete__</code> and <code>__set_name__</code></span></li><li><span class="check">✓</span><span>Explain why data descriptors beat instance attributes and non-data descriptors do not</span></li><li><span class="check">✓</span><span>Rebuild <code>property</code>, <code>classmethod</code> and <code>staticmethod</code> to see how they really work</span></li><li><span class="check">✓</span><span>Build reusable validators that enforce types and ranges on attributes</span></li><li><span class="check">✓</span><span>Hook into subclass creation with <code>__init_subclass__</code> and class decorators</span></li><li><span class="check">✓</span><span>Create classes at runtime with <code>type()</code> and customise creation with a metaclass</span></li><li><span class="check">✓</span><span>Decide when a metaclass is justified and when a simpler tool is better</span></li></ul></div></section>
+
+<section id="why"><div class="page-col"><div class="section-label">Why it matters</div>
+<h2>Why programmers should learn this</h2><ul class="checklist"><li><span class="check">★</span><span>Descriptors are the mechanism behind methods, <code>property</code>, <code>classmethod</code>, <code>staticmethod</code>, <code>functools.cached_property</code> and <code>__slots__</code>, so understanding them explains behaviour you already use every day.</span></li><li><span class="check">★</span><span>Frameworks such as Django models, SQLAlchemy and Pydantic-style libraries rely on descriptors and class-creation hooks to give you declarative field definitions; reading their source becomes far easier.</span></li><li><span class="check">★</span><span>A reusable validator descriptor lets you write a rule once and apply it to many attributes in many classes, instead of repeating the same property boilerplate.</span></li><li><span class="check">★</span><span>Knowing <code>__init_subclass__</code> and class decorators lets you build plugin registries and class-level checks with a few lines, with no metaclass complexity.</span></li><li><span class="check">★</span><span>Judgement matters as much as knowledge: being able to say why a metaclass is the wrong tool is a sign of an experienced Python programmer and saves your teammates from clever, fragile code.</span></li></ul></div></section>
+
+<section id="lesson-1" aria-labelledby="lesson-1-h"><div class="page-col">
+<div class="section-label">Lesson 1 of 9</div>
+<h2 id="lesson-1-h">What attribute lookup really does</h2>
+<p>When you write <code>obj.name</code>, Python does not simply look in a dictionary. It runs a lookup procedure, implemented by <code>object.__getattribute__</code>, that checks several places in a precise order. Roughly: first it looks for <code>name</code> on the type of the object (and the classes it inherits from); if what it finds there is a <strong>descriptor</strong>, special rules apply; otherwise it checks the instance&#x27;s own <code>__dict__</code>; and finally it falls back to a non-data descriptor or plain class attribute. If nothing is found, <code>__getattr__</code> is tried, and then you get an <code>AttributeError</code>.</p>
+<p>A <strong>descriptor</strong> is any object whose class defines at least one of <code>__get__</code>, <code>__set__</code> or <code>__delete__</code>. When such an object is stored as a class attribute, Python calls those methods instead of just returning or replacing the object. That is the entire protocol. Nothing is registered and no base class is needed; having the method is enough, which is very Pythonic.</p>
+<p>The signature of <code>__get__</code> is <code>__get__(self, obj, objtype=None)</code>. When you access the attribute through an instance, <code>obj</code> is that instance. When you access it through the class itself, <code>obj</code> is <code>None</code>, and by convention a descriptor then returns itself so tools such as <code>help()</code> and documentation generators can inspect it. The example below prints a line every time Python calls the descriptor, so you can watch the protocol working.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class Loud:
+    &quot;&quot;&quot;A descriptor that announces every lookup.&quot;&quot;&quot;
+
+    def __get__(self, obj, objtype=None):
+        if obj is None:
+            print(&quot;  accessed through the class&quot;)
+            return self
+        print(&quot;  __get__ called for an instance&quot;)
+        return 42
+
+
+class Box:
+    answer = Loud()
+
+
+b = Box()
+print(&quot;instance access:&quot;)
+print(b.answer)
+print(&quot;class access:&quot;)
+print(type(Box.answer).__name__)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>instance access:
+  __get__ called for an instance
+42
+class access:
+  accessed through the class
+Loud</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-9</span><span><code>Loud</code> defines only <code>__get__</code>, which makes it a descriptor. The <code>obj is None</code> branch handles access through the class and returns the descriptor itself.</span></li><li><span class="ln">8-9</span><span>For instance access it prints a message and returns a fixed value, 42, instead of anything stored on the object.</span></li><li><span class="ln">12-13</span><span><code>answer = Loud()</code> places the descriptor in the class body. It is a class attribute, which is where descriptors must live to work.</span></li><li><span class="ln">16-18</span><span><code>b.answer</code> triggers <code>Loud.__get__(descriptor, b, Box)</code> behind the scenes; you never call it yourself.</span></li><li><span class="ln">19-20</span><span><code>Box.answer</code> passes <code>obj=None</code>, so we get the descriptor object back. I print only its type name because the default repr includes a memory address.</span></li></ol></div>
+<div class="callout callout-info"><span>ℹ️</span><p>Descriptors only work when they are attributes of a <strong>class</strong>. If you assign a descriptor to an instance (<code>b.x = Loud()</code>), Python treats it as an ordinary value and never calls <code>__get__</code>.</p></div>
+</div></section>
+<section id="lesson-2" aria-labelledby="lesson-2-h"><div class="page-col">
+<div class="section-label">Lesson 2 of 9</div>
+<h2 id="lesson-2-h">__set__, __delete__ and __set_name__</h2>
+<p>A descriptor becomes much more useful when it also controls writing and deleting. <code>__set__(self, obj, value)</code> runs on <code>obj.attr = value</code>, and <code>__delete__(self, obj)</code> runs on <code>del obj.attr</code>. A descriptor that defines <code>__set__</code> or <code>__delete__</code> is called a <strong>data descriptor</strong>, and that distinction matters in the next section.</p>
+<p>The key design question is: where does the descriptor store the value? The descriptor object is shared by every instance of the class, so it must never keep per-instance data on itself (<code>self.value = ...</code> would make all instances share one value, a classic bug). Instead, it stores data on the instance, usually in <code>obj.__dict__</code> under a name derived from the attribute name.</p>
+<p>How does the descriptor learn that name? Before Python 3.6 you had to pass it in by hand, writing <code>age = Field(&#x27;age&#x27;)</code>, which is repetitive and easy to get wrong. Now Python calls <code>__set_name__(self, owner, name)</code> on each descriptor when the class is created, passing the owning class and the attribute name. That small hook is what makes declarative fields pleasant. In the example I store values under a private-looking key, so the public name stays free for the descriptor itself.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class Field:
+    &quot;&quot;&quot;Stores its value on the instance under a private key.&quot;&quot;&quot;
+
+    def __set_name__(self, owner, name):
+        self.public = name
+        self.private = &quot;_&quot; + name
+        print(f&quot;  __set_name__: {owner.__name__}.{name}&quot;)
+
+    def __get__(self, obj, objtype=None):
+        if obj is None:
+            return self
+        try:
+            return obj.__dict__[self.private]
+        except KeyError:
+            raise AttributeError(f&quot;{self.public} has not been set&quot;) from None
+
+    def __set__(self, obj, value):
+        print(f&quot;  setting {self.public} = {value!r}&quot;)
+        obj.__dict__[self.private] = value
+
+    def __delete__(self, obj):
+        print(f&quot;  deleting {self.public}&quot;)
+        del obj.__dict__[self.private]
+
+
+class User:
+    name = Field()
+    email = Field()
+
+
+u = User()
+u.name = &quot;Glenn&quot;
+u.email = &quot;glenn@example.com&quot;
+print(u.name, u.email)
+print(sorted(u.__dict__))
+del u.email
+try:
+    print(u.email)
+except AttributeError as exc:
+    print(&quot;AttributeError:&quot;, exc)
+
+v = User()
+v.name = &quot;Ana&quot;
+print(u.name, v.name)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>  __set_name__: User.name
+  __set_name__: User.email
+  setting name = &#x27;Glenn&#x27;
+  setting email = &#x27;glenn@example.com&#x27;
+Glenn glenn@example.com
+[&#x27;_email&#x27;, &#x27;_name&#x27;]
+  deleting email
+AttributeError: email has not been set
+  setting name = &#x27;Ana&#x27;
+Glenn Ana</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4-7</span><span><code>__set_name__</code> runs once per descriptor, during class creation, so the descriptor learns its own attribute name and builds a private key like <code>_name</code>. The print shows when it happens.</span></li><li><span class="ln">9-16</span><span><code>__get__</code> reads from the instance&#x27;s <code>__dict__</code>. A missing key becomes a clear <code>AttributeError</code> mentioning the public name.</span></li><li><span class="ln">18-20</span><span><code>__set__</code> is what makes this a data descriptor. It writes into the instance dictionary rather than onto the shared descriptor.</span></li><li><span class="ln">22-24</span><span><code>__delete__</code> removes the stored value, so a later read raises an error.</span></li><li><span class="ln">27-29</span><span>The class body creates two descriptors. The <code>__set_name__</code> messages print as soon as the class statement finishes, before any instance exists.</span></li><li><span class="ln">32-35</span><span>Assignment goes through <code>__set__</code>; the instance dictionary contains only <code>_email</code> and <code>_name</code>, not <code>name</code> or <code>email</code>.</span></li><li><span class="ln">36-40</span><span>After <code>del u.email</code>, reading it raises <code>AttributeError</code> with our message.</span></li><li><span class="ln">42-44</span><span>Two instances keep separate values because the data lives on each instance, not on the descriptor.</span></li></ol></div>
+<p>Notice that the class body printed the <code>__set_name__</code> lines at definition time. That is an important mental model for everything that follows: class bodies run top to bottom when Python first reaches them, and hooks like this run during that process, not at the first instance.</p>
+<div class="callout callout-warn"><span>⚠️</span><p>Never write <code>self.value = value</code> inside <code>__set__</code>. The descriptor is shared by all instances, so every object would see the last value assigned.</p></div>
+</div></section>
+<section id="lesson-3" aria-labelledby="lesson-3-h"><div class="page-col">
+<div class="section-label">Lesson 3 of 9</div>
+<h2 id="lesson-3-h">Data versus non-data descriptors</h2>
+<p>Python decides who wins a lookup using a simple precedence rule. If the class attribute is a <strong>data descriptor</strong> (it defines <code>__set__</code> or <code>__delete__</code>), it takes priority over the instance <code>__dict__</code>. If the instance dictionary has the name and the class attribute is only a <strong>non-data descriptor</strong> (just <code>__get__</code>), the instance dictionary wins. And a plain class attribute with no descriptor methods loses to the instance dictionary as well.</p>
+<p>This rule is not trivia. It is the reason functions can be overridden on a single instance (functions are non-data descriptors), and the reason <code>property</code> cannot be overridden that way (property is a data descriptor, even if you never define a setter: it implements <code>__set__</code> and raises <code>AttributeError</code>). It is also what makes caching work: a non-data descriptor can compute a value, store it in the instance dictionary, and from then on the instance entry shadows the descriptor so later reads are as fast as plain attribute access.</p>
+<p>The experiment below puts one of each kind on a class and then forces an entry of the same name into the instance dictionary. Watch which value comes back.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class NonData:
+    def __get__(self, obj, objtype=None):
+        return &quot;from the non-data descriptor&quot;
+
+
+class Data:
+    def __get__(self, obj, objtype=None):
+        return &quot;from the data descriptor&quot;
+
+    def __set__(self, obj, value):
+        raise AttributeError(&quot;read-only&quot;)
+
+
+class Demo:
+    plain = &quot;class attribute&quot;
+    nd = NonData()
+    d = Data()
+
+
+x = Demo()
+for name in (&quot;plain&quot;, &quot;nd&quot;, &quot;d&quot;):
+    x.__dict__[name] = &quot;instance dict&quot;
+    print(f&quot;{name:5} -&gt;&quot;, getattr(x, name))
+
+print(&quot;--- normal assignment ---&quot;)
+try:
+    x.d = &quot;new&quot;
+except AttributeError as exc:
+    print(&quot;blocked:&quot;, exc)
+x.nd = &quot;assigned&quot;
+print(x.nd)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>plain -&gt; instance dict
+nd    -&gt; instance dict
+d     -&gt; from the data descriptor
+--- normal assignment ---
+blocked: read-only
+assigned</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-3</span><span><code>NonData</code> defines only <code>__get__</code>: a non-data descriptor, like a plain function.</span></li><li><span class="ln">6-11</span><span><code>Data</code> adds <code>__set__</code>, which makes it a data descriptor. Here the setter refuses all writes.</span></li><li><span class="ln">14-17</span><span>Three class attributes of different kinds share the same instance.</span></li><li><span class="ln">21-23</span><span>I write directly into <code>x.__dict__</code>, bypassing normal assignment, so each name exists in both places. Then I read each with <code>getattr</code>.</span></li><li><span class="ln">22-23</span><span>The plain attribute and the non-data descriptor are shadowed by the instance dictionary, but the data descriptor still wins and returns its own value.</span></li><li><span class="ln">26-29</span><span>Normal assignment <code>x.d = ...</code> goes through the data descriptor&#x27;s <code>__set__</code> and is blocked.</span></li><li><span class="ln">30-31</span><span>Assigning to <code>x.nd</code> has no <code>__set__</code> to call, so Python simply stores the value in the instance dictionary.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>A handy summary: data descriptor beats instance dict, instance dict beats non-data descriptor, non-data descriptor beats nothing. Remembering that order explains most descriptor surprises.</p></div>
+</div></section>
+<section id="lesson-4" aria-labelledby="lesson-4-h"><div class="page-col">
+<div class="section-label">Lesson 4 of 9</div>
+<h2 id="lesson-4-h">How property, classmethod and staticmethod work</h2>
+<p>Now you can see that nothing about <code>@property</code> is magical. It is a class written in C that implements <code>__get__</code>, <code>__set__</code> and <code>__delete__</code>, and calls the functions you gave it. Writing it yourself in Python takes about fifteen lines and is the best way to remember the protocol.</p>
+<p>Ordinary methods are descriptors too. A <code>def</code> inside a class creates a function object, and function objects define <code>__get__</code>. When you access <code>obj.method</code>, <code>function.__get__(obj, type(obj))</code> runs and returns a <strong>bound method</strong>: a small object that remembers <code>obj</code> and inserts it as the first argument when called. That single mechanism is why <code>self</code> appears without you passing it. <code>staticmethod</code> is a descriptor whose <code>__get__</code> returns the raw function with no binding, and <code>classmethod</code> returns a method bound to the class instead of the instance.</p>
+<p>The code below rebuilds all three. I name them with a <code>My</code> prefix so they do not shadow the built-ins. After that I show the bound-method behaviour on a real function, and a tiny caching descriptor in the style of <code>functools.cached_property</code>, which is a non-data descriptor that replaces itself with the computed value.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Rebuilding the built-ins</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import types
+
+
+class MyProperty:
+    def __init__(self, fget=None, fset=None):
+        self.fget = fget
+        self.fset = fset
+
+    def __set_name__(self, owner, name):
+        self.name = name
+
+    def __get__(self, obj, objtype=None):
+        if obj is None:
+            return self
+        if self.fget is None:
+            raise AttributeError(&quot;unreadable attribute&quot;)
+        return self.fget(obj)
+
+    def __set__(self, obj, value):
+        if self.fset is None:
+            raise AttributeError(f&quot;{self.name} is read-only&quot;)
+        self.fset(obj, value)
+
+    def setter(self, fset):
+        return type(self)(self.fget, fset)
+
+
+class MyStaticMethod:
+    def __init__(self, func):
+        self.func = func
+
+    def __get__(self, obj, objtype=None):
+        return self.func
+
+
+class MyClassMethod:
+    def __init__(self, func):
+        self.func = func
+
+    def __get__(self, obj, objtype=None):
+        if objtype is None:
+            objtype = type(obj)
+        return types.MethodType(self.func, objtype)
+
+
+class Circle:
+    def __init__(self, radius):
+        self._radius = radius
+
+    @MyProperty
+    def radius(self):
+        return self._radius
+
+    @radius.setter
+    def radius(self, value):
+        if value &lt; 0:
+            raise ValueError(&quot;radius must be &gt;= 0&quot;)
+        self._radius = value
+
+    @MyProperty
+    def area(self):
+        return round(3.14159 * self._radius ** 2, 2)
+
+    @MyStaticMethod
+    def unit():
+        return &quot;cm&quot;
+
+    @MyClassMethod
+    def unit_circle(cls):
+        return cls(1)
+
+
+c = Circle(2)
+print(c.radius, c.area)
+c.radius = 3
+print(c.radius, c.area)
+try:
+    c.radius = -1
+except ValueError as exc:
+    print(&quot;ValueError:&quot;, exc)
+try:
+    c.area = 5
+except AttributeError as exc:
+    print(&quot;AttributeError:&quot;, exc)
+print(Circle.unit(), c.unit())
+print(Circle.unit_circle().radius)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>2 12.57
+3 28.27
+ValueError: radius must be &gt;= 0
+AttributeError: area is read-only
+cm cm
+1</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span><code>types.MethodType</code> lets us build a bound method by hand, which <code>classmethod</code> needs.</span></li><li><span class="ln">4-8</span><span><code>MyProperty</code> stores the getter and optional setter function.</span></li><li><span class="ln">10-11</span><span><code>__set_name__</code> records the attribute name so error messages can mention it.</span></li><li><span class="ln">13-18</span><span><code>__get__</code> calls the getter with the instance. Access through the class returns the descriptor itself, as the real <code>property</code> does.</span></li><li><span class="ln">20-23</span><span><code>__set__</code> calls the setter, or raises if none was given. This is why a property with no setter is read-only.</span></li><li><span class="ln">25-26</span><span><code>setter</code> returns a new property carrying both functions, which is how <code>@radius.setter</code> replaces the attribute.</span></li><li><span class="ln">29-34</span><span><code>MyStaticMethod.__get__</code> returns the plain function, with no binding at all.</span></li><li><span class="ln">37-45</span><span><code>MyClassMethod.__get__</code> binds the function to the class (or the instance&#x27;s class) with <code>MethodType</code>.</span></li><li><span class="ln">48-72</span><span><code>Circle</code> uses all three decorators exactly as you would use the built-in ones.</span></li><li><span class="ln">75-86</span><span>The tests: reading and writing, a validation error from the setter, a read-only <code>area</code>, and calling the static and class methods through both the class and an instance.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Functions are descriptors, and a cached property</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class Greeter:
+    def hello(self, who):
+        return f&quot;hello {who}, from {type(self).__name__}&quot;
+
+
+g = Greeter()
+raw = Greeter.__dict__[&quot;hello&quot;]
+print(type(raw).__name__)
+bound = raw.__get__(g, Greeter)
+print(type(bound).__name__)
+print(bound(&quot;Ana&quot;))
+print(bound == g.hello)
+print(bound.__self__ is g, bound.__func__ is raw)
+
+
+class CachedProperty:
+    def __init__(self, func):
+        self.func = func
+
+    def __set_name__(self, owner, name):
+        self.name = name
+
+    def __get__(self, obj, objtype=None):
+        if obj is None:
+            return self
+        value = self.func(obj)
+        obj.__dict__[self.name] = value
+        return value
+
+
+class Report:
+    def __init__(self):
+        self.calls = 0
+
+    @CachedProperty
+    def total(self):
+        self.calls += 1
+        return sum(range(1000))
+
+
+r = Report()
+print(r.total, r.total, r.total)
+print(&quot;computed&quot;, r.calls, &quot;time(s)&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>function
+method
+hello Ana, from Greeter
+True
+True True
+499500 499500 499500
+computed 1 time(s)</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-3</span><span>A normal class with an ordinary method.</span></li><li><span class="ln">7-8</span><span><code>Greeter.__dict__[&#x27;hello&#x27;]</code> is the raw function, with no binding, so its type is <code>function</code>.</span></li><li><span class="ln">9-10</span><span>Calling <code>__get__</code> by hand does what <code>g.hello</code> does automatically and returns a <code>method</code> object.</span></li><li><span class="ln">11-13</span><span>The bound method calls the function with <code>g</code> filled in; it equals <code>g.hello</code>, and it exposes the instance and the original function.</span></li><li><span class="ln">16-27</span><span><code>CachedProperty</code> is a non-data descriptor: it has no <code>__set__</code>. On the first read it computes the value and stores it in the instance dictionary under its own name.</span></li><li><span class="ln">30-38</span><span><code>Report</code> counts how often the expensive method really runs.</span></li><li><span class="ln">41-43</span><span>After the first read, the instance dictionary entry shadows the descriptor (non-data loses to instance dict), so the function is not called again.</span></li></ol></div>
+<div class="callout callout-info"><span>ℹ️</span><p>The real <code>property</code>, <code>classmethod</code>, <code>staticmethod</code> and <code>functools.cached_property</code> are written in C or in the standard library with extra features (docstrings, <code>__isabstractmethod__</code>, thread safety). The ideas above are the core.</p></div>
+</div></section>
+<div class="ad-slot page-col"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+<section id="lesson-5" aria-labelledby="lesson-5-h"><div class="page-col">
+<div class="section-label">Lesson 5 of 9</div>
+<h2 id="lesson-5-h">Reusable validators with descriptors</h2>
+<p>The most practical use of descriptors in everyday code is validation that you write once and reuse. Compare this with <code>@property</code>: a property is defined per attribute per class, so ten validated attributes mean ten getter/setter pairs. A descriptor is a class, so you instantiate it ten times in ten one-line declarations.</p>
+<p>A good design is a small abstract base class that handles storage and the <code>__set_name__</code> plumbing, with subclasses that only implement a <code>validate</code> method. Because validation happens in <code>__set__</code>, it runs on every assignment, including inside <code>__init__</code>, so an object can never be in an invalid state unless someone bypasses <code>__dict__</code> directly.</p>
+<p>Here I build three validators: a type checker, a positive-number checker and a choice checker. They compose naturally, and the error messages mention the attribute name, which is why <code>__set_name__</code> pays off. If you prefer dataclasses with validation, the <a href="python-dataclasses.html">dataclasses</a> lesson shows <code>__post_init__</code> as a lighter alternative for simple cases; descriptors win when the same rule is shared across many classes.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class Validated:
+    &quot;&quot;&quot;Base class: handles naming and storage, subclasses validate.&quot;&quot;&quot;
+
+    def __set_name__(self, owner, name):
+        self.name = name
+        self.private = &quot;_&quot; + name
+
+    def __get__(self, obj, objtype=None):
+        if obj is None:
+            return self
+        return getattr(obj, self.private)
+
+    def __set__(self, obj, value):
+        self.validate(value)
+        setattr(obj, self.private, value)
+
+    def validate(self, value):
+        raise NotImplementedError
+
+
+class Typed(Validated):
+    def __init__(self, kind):
+        self.kind = kind
+
+    def validate(self, value):
+        if not isinstance(value, self.kind):
+            raise TypeError(
+                f&quot;{self.name} must be {self.kind.__name__}, got {type(value).__name__}&quot;
+            )
+
+
+class Positive(Typed):
+    def __init__(self):
+        super().__init__((int, float))
+
+    def validate(self, value):
+        super().validate(value)
+        if value &lt;= 0:
+            raise ValueError(f&quot;{self.name} must be positive, got {value}&quot;)
+
+
+class OneOf(Validated):
+    def __init__(self, *choices):
+        self.choices = choices
+
+    def validate(self, value):
+        if value not in self.choices:
+            raise ValueError(f&quot;{self.name} must be one of {self.choices}, got {value!r}&quot;)
+
+
+class Product:
+    title = Typed(str)
+    price = Positive()
+    size = OneOf(&quot;S&quot;, &quot;M&quot;, &quot;L&quot;)
+
+    def __init__(self, title, price, size):
+        self.title = title
+        self.price = price
+        self.size = size
+
+
+p = Product(&quot;Shirt&quot;, 19.5, &quot;M&quot;)
+print(p.title, p.price, p.size)
+
+for args in [(&quot;Shirt&quot;, -3, &quot;M&quot;), (123, 5, &quot;M&quot;), (&quot;Shirt&quot;, 5, &quot;XL&quot;)]:
+    try:
+        Product(*args)
+    except (TypeError, ValueError) as exc:
+        print(type(exc).__name__ + &quot;:&quot;, exc)
+
+p.price = 25
+print(p.price)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>Shirt 19.5 M
+ValueError: price must be positive, got -3
+TypeError: title must be str, got int
+ValueError: size must be one of (&#x27;S&#x27;, &#x27;M&#x27;, &#x27;L&#x27;), got &#x27;XL&#x27;
+25</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-17</span><span><code>Validated</code> supplies storage (<code>setattr</code> on a private name) and calls <code>self.validate(value)</code> before every write. Subclasses only override <code>validate</code>.</span></li><li><span class="ln">20-27</span><span><code>Typed</code> rejects values of the wrong type and reports both the expected and actual type names.</span></li><li><span class="ln">30-37</span><span><code>Positive</code> reuses <code>Typed</code> for the number check, then adds a range check. This shows descriptors composing through ordinary inheritance.</span></li><li><span class="ln">40-46</span><span><code>OneOf</code> allows only a fixed set of choices.</span></li><li><span class="ln">49-57</span><span>The model declares its rules in the class body. <code>__init__</code> just assigns, and validation happens automatically.</span></li><li><span class="ln">60-61</span><span>A valid product is created normally.</span></li><li><span class="ln">63-67</span><span>Three invalid inputs each fail with a clear, attribute-specific message.</span></li><li><span class="ln">69-70</span><span>Later assignment is validated too, which a plain attribute could never do.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>Because validators live on the class and store data per instance, they work with inheritance and cost almost nothing to apply. Keep them small and single-purpose.</p></div>
+</div></section>
+<section id="lesson-6" aria-labelledby="lesson-6-h"><div class="page-col">
+<div class="section-label">Lesson 6 of 9</div>
+<h2 id="lesson-6-h">Customising subclasses with __init_subclass__ and class decorators</h2>
+<p>Descriptors customise attributes. To customise <strong>classes</strong> themselves, many people think immediately of metaclasses, but Python 3.6 added a much simpler hook. If a class defines <code>__init_subclass__</code>, Python calls it automatically every time someone creates a subclass. It receives the new subclass as its first argument and may accept extra keyword arguments from the <code>class</code> statement, such as <code>class Csv(Exporter, name=&#x27;csv&#x27;)</code>.</p>
+<p>That is enough for registries, plugin systems and class-level validation, which are the most common reasons people reach for metaclasses. It is a normal classmethod (Python makes it implicit), it composes with multiple inheritance, and you do not suffer from metaclass conflicts. Remember to call <code>super().__init_subclass__(**kwargs)</code> so cooperative inheritance keeps working.</p>
+<p>An even simpler tool is a <strong>class decorator</strong>: a function that takes a class, modifies or registers it, and returns it. <code>@dataclass</code> is a class decorator. Decorators are explicit at the point of use, easy to read and easy to test. The block below implements the same plugin registry both ways, so you can compare them.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Registry with __init_subclass__</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class Exporter:
+    registry = {}
+
+    def __init_subclass__(cls, /, name=None, **kwargs):
+        super().__init_subclass__(**kwargs)
+        key = name or cls.__name__.lower()
+        if key in Exporter.registry:
+            raise ValueError(f&quot;duplicate exporter {key!r}&quot;)
+        Exporter.registry[key] = cls
+
+    def export(self, rows):
+        raise NotImplementedError
+
+
+class Csv(Exporter):
+    def export(self, rows):
+        return &quot;\n&quot;.join(&quot;,&quot;.join(map(str, r)) for r in rows)
+
+
+class Pipe(Exporter, name=&quot;pipe&quot;):
+    def export(self, rows):
+        return &quot;\n&quot;.join(&quot;|&quot;.join(map(str, r)) for r in rows)
+
+
+rows = [(1, &quot;a&quot;), (2, &quot;b&quot;)]
+print(sorted(Exporter.registry))
+for key in sorted(Exporter.registry):
+    print(f&quot;[{key}]&quot;)
+    print(Exporter.registry[key]().export(rows))
+
+try:
+    class Other(Exporter, name=&quot;csv&quot;):
+        pass
+except ValueError as exc:
+    print(&quot;ValueError:&quot;, exc)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>[&#x27;csv&#x27;, &#x27;pipe&#x27;]
+[csv]
+1,a
+2,b
+[pipe]
+1|a
+2|b
+ValueError: duplicate exporter &#x27;csv&#x27;</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-2</span><span>The base class holds a shared dictionary of registered subclasses.</span></li><li><span class="ln">4-9</span><span><code>__init_subclass__</code> runs once for every subclass definition. It takes an optional <code>name</code> keyword from the class statement, defaults to the lower-cased class name, and refuses duplicates.</span></li><li><span class="ln">5</span><span>Calling <code>super().__init_subclass__(**kwargs)</code> keeps cooperative multiple inheritance working.</span></li><li><span class="ln">16-23</span><span>Two subclasses register themselves just by being defined; one uses the default key and one passes <code>name=&quot;pipe&quot;</code>.</span></li><li><span class="ln">26-30</span><span>The registry is available immediately, so we look up a class by key and use it.</span></li><li><span class="ln">32-36</span><span>A third subclass with a duplicate key fails at class-definition time, which is exactly when you want such errors.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">The same registry as a class decorator</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>REGISTRY = {}
+
+
+def register(name=None):
+    def decorator(cls):
+        key = name or cls.__name__.lower()
+        if key in REGISTRY:
+            raise ValueError(f&quot;duplicate exporter {key!r}&quot;)
+        REGISTRY[key] = cls
+        return cls
+    return decorator
+
+
+@register()
+class Csv:
+    def export(self, rows):
+        return &quot;\n&quot;.join(&quot;,&quot;.join(map(str, r)) for r in rows)
+
+
+@register(&quot;pipe&quot;)
+class Pipe:
+    def export(self, rows):
+        return &quot;\n&quot;.join(&quot;|&quot;.join(map(str, r)) for r in rows)
+
+
+print(sorted(REGISTRY))
+print(REGISTRY[&quot;pipe&quot;]().export([(1, &quot;a&quot;), (2, &quot;b&quot;)]))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>[&#x27;csv&#x27;, &#x27;pipe&#x27;]
+1|a
+2|b</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span>A plain module-level dictionary holds the registry; no special base class is required.</span></li><li><span class="ln">4-11</span><span><code>register</code> is a decorator factory. The inner <code>decorator</code> records the class and returns it unchanged.</span></li><li><span class="ln">14-23</span><span>Each class opts in explicitly with <code>@register(...)</code>. A reader sees the registration right where the class is defined.</span></li><li><span class="ln">26-27</span><span>Lookup works the same way as before.</span></li></ol></div>
+<p>Which should you choose? Use <code>__init_subclass__</code> when every subclass of a base must participate and you want that guaranteed. Use a decorator when registration should be opt-in or when the classes do not share a base. Both are far easier to debug than a metaclass.</p>
+</div></section>
+<section id="lesson-7" aria-labelledby="lesson-7-h"><div class="page-col">
+<div class="section-label">Lesson 7 of 9</div>
+<h2 id="lesson-7-h">type() as a class factory</h2>
+<p>To understand metaclasses you first need one surprising fact: <strong>classes are objects, and they are instances of <code>type</code></strong>. The <code>class</code> statement is not magic syntax; it is a convenient way to call <code>type</code> for you. The call <code>type(name, bases, namespace)</code> builds a brand new class from a name string, a tuple of base classes and a dictionary of attributes. Classes created this way are indistinguishable from classes written with <code>class</code>.</p>
+<p>When Python executes a <code>class</code> statement it does roughly this: it creates an empty namespace dictionary, runs the indented body in that namespace, and then calls the metaclass (by default <code>type</code>) with the class name, bases and the filled namespace. The result is bound to the class name. Knowing that, you can see where each hook sits: <code>__prepare__</code> creates the namespace, the body fills it, and the metaclass&#x27;s <code>__new__</code> and <code>__init__</code> create and initialise the class.</p>
+<p>Why would you build a class at runtime? Dynamic model generation is the common case: you read a schema (from JSON, a database or a config file) and need a class with matching fields. Libraries use this for namedtuples, enums and ORMs. Here is the manual version, followed by a small factory function that builds simple record classes from a list of field names.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>def describe(self):
+    return f&quot;I am a {type(self).__name__} with x={self.x}&quot;
+
+
+Point = type(&quot;Point&quot;, (), {&quot;x&quot;: 0, &quot;describe&quot;: describe})
+p = Point()
+print(p.describe())
+print(Point.__name__, type(Point).__name__, type(p).__name__)
+
+
+class Same:
+    x = 0
+    describe = describe
+
+
+print(Same().describe())
+
+
+def make_record(name, fields):
+    def __init__(self, *args):
+        if len(args) != len(fields):
+            raise TypeError(f&quot;{name} expects {len(fields)} values&quot;)
+        for field, value in zip(fields, args):
+            setattr(self, field, value)
+
+    def __repr__(self):
+        inner = &quot;, &quot;.join(f&quot;{f}={getattr(self, f)!r}&quot; for f in fields)
+        return f&quot;{name}({inner})&quot;
+
+    return type(name, (), {&quot;__init__&quot;: __init__, &quot;__repr__&quot;: __repr__, &quot;__slots__&quot;: tuple(fields)})
+
+
+Person = make_record(&quot;Person&quot;, [&quot;name&quot;, &quot;age&quot;])
+person = Person(&quot;Ana&quot;, 30)
+print(person)
+print(isinstance(person, Person), type(Person).__name__)
+try:
+    person.email = &quot;x&quot;
+except AttributeError:
+    print(&quot;no extra attributes, thanks to __slots__&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>I am a Point with x=0
+Point type Point
+I am a Same with x=0
+Person(name=&#x27;Ana&#x27;, age=30)
+True type
+no extra attributes, thanks to __slots__</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-2</span><span>A plain function that will become a method.</span></li><li><span class="ln">5-6</span><span><code>type(&quot;Point&quot;, (), {...})</code> builds a class named <code>Point</code> with no bases and two attributes, then we instantiate it.</span></li><li><span class="ln">8</span><span>The class&#x27;s name is <code>Point</code>, the class&#x27;s own type is <code>type</code>, and the instance&#x27;s type is <code>Point</code>.</span></li><li><span class="ln">11-16</span><span>The equivalent <code>class</code> statement. It produces the same kind of object.</span></li><li><span class="ln">19-31</span><span><code>make_record</code> defines <code>__init__</code> and <code>__repr__</code> as closures over the field list and the name.</span></li><li><span class="ln">33</span><span><code>type(...)</code> is called with <code>__slots__</code> too, so the generated class rejects unknown attributes.</span></li><li><span class="ln">36-37</span><span>We create a class from data and use it like any other, including the usual repr.</span></li><li><span class="ln">38-42</span><span><code>isinstance</code> works, and the <code>__slots__</code> restriction blocks stray attributes.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>For ready-made dynamic classes, the standard library already offers <code>collections.namedtuple</code>, <code>typing.NamedTuple</code>, <code>enum.Enum(&#x27;Color&#x27;, &#x27;RED GREEN&#x27;)</code> and <code>dataclasses.make_dataclass</code>. Use those before inventing your own factory.</p></div>
+</div></section>
+<section id="lesson-8" aria-labelledby="lesson-8-h"><div class="page-col">
+<div class="section-label">Lesson 8 of 9</div>
+<h2 id="lesson-8-h">Writing a metaclass: __new__, __prepare__ and __call__</h2>
+<p>A <strong>metaclass</strong> is simply a class whose instances are classes. You write one by subclassing <code>type</code> and then request it with <code>class Model(metaclass=Meta)</code>. Every subclass of <code>Model</code> inherits that metaclass automatically. The three methods worth knowing are these. <code>__prepare__(mcs, name, bases)</code> returns the dictionary-like object used as the class body namespace, so you can observe or restrict what the body does. <code>__new__(mcs, name, bases, namespace)</code> runs after the body finished and creates the class, so you can inspect or change the namespace first. <code>__call__(cls, ...)</code> is on the metaclass but runs when you <strong>call a class</strong> to create an instance, which lets you control instantiation (singletons, pooling and so on).</p>
+<p>The first example uses <code>__prepare__</code> to return a dictionary that raises an error if a name is defined twice in the class body. Normally, a second <code>def</code> with the same name silently replaces the first, a frequent source of lost tests and dead code. The second example uses <code>__new__</code> to scan the namespace for descriptors and collect them into a <code>_fields</code> tuple, which is the pattern ORMs use. The third overrides <code>__call__</code> to implement a singleton.</p>
+<p>Read each one slowly. They are short, but each demonstrates a different stage in the class lifecycle, and together they show nearly everything a metaclass can do.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">__prepare__: reject duplicate names</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class NoDupes(dict):
+    def __setitem__(self, key, value):
+        if key in self and not key.startswith(&quot;__&quot;):
+            raise TypeError(f&quot;duplicate definition of {key!r} in class body&quot;)
+        super().__setitem__(key, value)
+
+
+class StrictMeta(type):
+    @classmethod
+    def __prepare__(mcs, name, bases, **kwargs):
+        print(f&quot;  __prepare__ for {name}&quot;)
+        return NoDupes()
+
+    def __new__(mcs, name, bases, namespace, **kwargs):
+        print(f&quot;  __new__ for {name}&quot;)
+        return super().__new__(mcs, name, bases, dict(namespace), **kwargs)
+
+
+class Good(metaclass=StrictMeta):
+    def run(self):
+        return 1
+
+    def stop(self):
+        return 2
+
+
+try:
+    class Bad(metaclass=StrictMeta):
+        def run(self):
+            return 1
+
+        def run(self):
+            return 2
+except TypeError as exc:
+    print(&quot;TypeError:&quot;, exc)
+
+print(Good().run(), Good().stop())</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>  __prepare__ for Good
+  __new__ for Good
+  __prepare__ for Bad
+TypeError: duplicate definition of &#x27;run&#x27; in class body
+1 2</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-5</span><span><code>NoDupes</code> is a dictionary that refuses to overwrite an existing name (ignoring dunder names such as <code>__module__</code>).</span></li><li><span class="ln">8-11</span><span><code>__prepare__</code> is a classmethod on the metaclass. Python calls it first and uses whatever it returns as the class body namespace.</span></li><li><span class="ln">13-15</span><span><code>__new__</code> runs after the body finishes. We convert the special dictionary back to a normal <code>dict</code> before creating the class.</span></li><li><span class="ln">18-24</span><span><code>Good</code> has distinct names, so creation succeeds. The prints show the order: prepare first, then new.</span></li><li><span class="ln">27-33</span><span><code>Bad</code> defines <code>run</code> twice. The second definition hits <code>NoDupes.__setitem__</code> while the body is still executing, so the class is never created.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">__new__ and __call__: collecting fields and controlling instances</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class Field:
+    def __init__(self, kind):
+        self.kind = kind
+
+    def __set_name__(self, owner, name):
+        self.name = name
+
+
+class ModelMeta(type):
+    def __new__(mcs, name, bases, namespace):
+        fields = {k: v for k, v in namespace.items() if isinstance(v, Field)}
+        for base in bases:
+            fields = {**getattr(base, &quot;_fields&quot;, {}), **fields}
+        namespace[&quot;_fields&quot;] = fields
+        return super().__new__(mcs, name, bases, namespace)
+
+
+class Model(metaclass=ModelMeta):
+    def __init__(self, **kwargs):
+        for fname, field in self._fields.items():
+            value = kwargs.get(fname)
+            if value is not None and not isinstance(value, field.kind):
+                raise TypeError(f&quot;{fname} must be {field.kind.__name__}&quot;)
+            setattr(self, fname, value)
+
+    def __repr__(self):
+        inner = &quot;, &quot;.join(f&quot;{f}={getattr(self, f)!r}&quot; for f in self._fields)
+        return f&quot;{type(self).__name__}({inner})&quot;
+
+
+class User(Model):
+    name = Field(str)
+    age = Field(int)
+
+
+class Admin(User):
+    level = Field(int)
+
+
+print(list(User._fields))
+print(list(Admin._fields))
+print(User(name=&quot;Ana&quot;, age=30))
+print(Admin(name=&quot;Bo&quot;, level=2))
+
+
+class Singleton(type):
+    _instances = {}
+
+    def __call__(cls, *args, **kwargs):
+        if cls not in Singleton._instances:
+            Singleton._instances[cls] = super().__call__(*args, **kwargs)
+        return Singleton._instances[cls]
+
+
+class Config(metaclass=Singleton):
+    def __init__(self):
+        print(&quot;  building Config once&quot;)
+        self.debug = True
+
+
+a = Config()
+b = Config()
+print(a is b)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>[&#x27;name&#x27;, &#x27;age&#x27;]
+[&#x27;name&#x27;, &#x27;age&#x27;, &#x27;level&#x27;]
+User(name=&#x27;Ana&#x27;, age=30)
+Admin(name=&#x27;Bo&#x27;, age=None, level=2)
+  building Config once
+True</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-6</span><span>A tiny descriptor-like field marker that remembers its expected type.</span></li><li><span class="ln">9-15</span><span><code>ModelMeta.__new__</code> scans the class body for <code>Field</code> objects, merges fields inherited from base classes, and stores them in <code>_fields</code> before the class is built.</span></li><li><span class="ln">18-28</span><span><code>Model</code> uses <code>_fields</code> to validate keyword arguments generically, which is how ORMs build <code>__init__</code> for you.</span></li><li><span class="ln">31-37</span><span>Subclasses simply declare fields; the metaclass is inherited, so <code>User</code> and <code>Admin</code> are processed automatically.</span></li><li><span class="ln">40-43</span><span><code>_fields</code> is ordered and inheritance-aware: <code>Admin</code> sees name, age and level.</span></li><li><span class="ln">46-52</span><span><code>Singleton.__call__</code> runs whenever you call a class using this metaclass. It creates the instance once and returns it forever after.</span></li><li><span class="ln">55-62</span><span>The <code>__init__</code> message prints only once, and both names point to the same object.</span></li></ol></div>
+<div class="callout callout-warn"><span>⚠️</span><p>Overriding <code>__call__</code> on a metaclass affects every instantiation and is easy to get wrong with inheritance. A module-level instance or a factory function is usually clearer than a metaclass singleton.</p></div>
+</div></section>
+<section id="lesson-9" aria-labelledby="lesson-9-h"><div class="page-col">
+<div class="section-label">Lesson 9 of 9</div>
+<h2 id="lesson-9-h">Registries, plugins and when NOT to use a metaclass</h2>
+<p>A metaclass-based plugin registry is the textbook example, and it is worth seeing once: the metaclass&#x27;s <code>__new__</code> (or <code>__init__</code>) records each class as it is created. But look at the previous section&#x27;s result. <code>__init_subclass__</code> gave us the same registry with a normal base class, and a decorator gave it with no inheritance at all. That is the key lesson: <strong>if the job is registering, validating or slightly modifying classes at creation, you do not need a metaclass.</strong></p>
+<p>Metaclasses carry real costs. They make code harder to read because behaviour is invisible at the place where the class is defined. They can conflict: a class cannot combine two bases whose metaclasses are unrelated, so adopting a metaclass in your library can make it impossible for users to combine your base with another framework&#x27;s. They complicate testing, type checking and documentation tools. And they tempt developers to be clever, which is expensive for the next reader.</p>
+<p>My rule of thumb is a ladder. First try plain code and composition. Then a function or a decorator. Then <code>__init_subclass__</code> or <code>__set_name__</code> descriptors. Reach for a metaclass only when you must control something those cannot: the class namespace (<code>__prepare__</code>), the creation of the class object in ways that need to happen before it exists, or the call behaviour of the class itself (<code>__call__</code>), and even then ask whether a factory function would do. The block below shows the conflict problem concretely and then lists what each tool can do.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class MetaA(type):
+    pass
+
+
+class MetaB(type):
+    pass
+
+
+class A(metaclass=MetaA):
+    pass
+
+
+class B(metaclass=MetaB):
+    pass
+
+
+try:
+    class C(A, B):
+        pass
+except TypeError as exc:
+    print(&quot;TypeError:&quot;, str(exc)[:42])
+
+
+class MetaAB(MetaA, MetaB):
+    pass
+
+
+class C2(A, B, metaclass=MetaAB):
+    pass
+
+
+print(type(C2).__name__)
+
+tools = [
+    (&quot;class decorator&quot;, &quot;registers or edits a finished class&quot;, &quot;easy&quot;),
+    (&quot;__set_name__&quot;, &quot;tells a descriptor its attribute name&quot;, &quot;easy&quot;),
+    (&quot;__init_subclass__&quot;, &quot;runs code when a subclass is defined&quot;, &quot;easy&quot;),
+    (&quot;metaclass&quot;, &quot;controls namespace, creation and calls&quot;, &quot;hard&quot;),
+]
+for name, does, difficulty in tools:
+    print(f&quot;{name:18} {difficulty:5} {does}&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>TypeError: metaclass conflict: the metaclass of a der
+MetaAB
+class decorator    easy  registers or edits a finished class
+__set_name__       easy  tells a descriptor its attribute name
+__init_subclass__  easy  runs code when a subclass is defined
+metaclass          hard  controls namespace, creation and calls</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-14</span><span>Two unrelated metaclasses and two classes that use them.</span></li><li><span class="ln">17-21</span><span>Combining <code>A</code> and <code>B</code> fails because Python cannot decide which metaclass to use. I print only the start of the message.</span></li><li><span class="ln">24-29</span><span>The fix is to write a metaclass that inherits from both, and pass it explicitly. Possible, but awkward, and a user of your library has to know about it.</span></li><li><span class="ln">32</span><span>The combined class&#x27;s metaclass is <code>MetaAB</code>.</span></li><li><span class="ln">34-42</span><span>A small comparison table of the tools from easiest to hardest, printed so you can keep it as a checklist.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>If you are unsure whether you need a metaclass, you do not. Tim Peters&#x27;s famous remark applies: metaclasses are deeper magic than 99 percent of users should ever worry about. If you are asking whether you need them, you do not.</p></div>
+</div></section>
+
+<section id="mistakes"><div class="page-col"><div class="section-label">Avoid these</div>
+<h2>Common mistakes</h2><div class="card-grid"><div class="card mistake"><h4>❌ Storing per-instance data on the descriptor</h4><p>A descriptor object is created once per class attribute and shared by every instance. Writing <code>self.value = value</code> in <code>__set__</code> makes all instances see the latest value. Store the data on the instance, usually in <code>obj.__dict__</code> under a private key, or in a <code>WeakKeyDictionary</code> keyed by the instance if you cannot touch <code>__dict__</code>.</p></div><div class="card mistake"><h4>❌ Forgetting that descriptors must be class attributes</h4><p>Descriptor methods are only called when the object is found on the class. Assigning a descriptor in <code>__init__</code> as <code>self.x = Field()</code> stores an ordinary object and <code>__get__</code> never runs. Declare descriptors in the class body.</p></div><div class="card mistake"><h4>❌ Not returning self when obj is None</h4><p>When someone accesses the attribute on the class (<code>Model.price</code>), <code>__get__</code> receives <code>obj=None</code>. If you do not handle that case, tools, documentation and your own tests may crash with confusing errors. Return the descriptor itself, as <code>property</code> does.</p></div><div class="card mistake"><h4>❌ Using a metaclass when <code>__init_subclass__</code> or a decorator would do</h4><p>Metaclasses hide behaviour and cause metaclass conflicts with other frameworks. If you only need to register a class, validate its attributes or add a method, a class decorator or <code>__init_subclass__</code> is simpler, more readable and composable.</p></div><div class="card mistake"><h4>❌ Forgetting super().__init_subclass__(**kwargs) or super().__new__</h4><p>Hooks participate in cooperative inheritance. If your <code>__init_subclass__</code> or metaclass <code>__new__</code> does not call the parent version, other mixins&#x27; hooks silently stop running and keyword arguments are lost. Always forward them.</p></div></div></div></section>
+
+<section id="quiz"><div class="page-col"><div class="section-label">Check yourself</div>
+<h2>Quick quiz</h2><p>Tap an answer. I explain every one, right or wrong.</p>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q1.</strong> Which method makes an object a data descriptor?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0"><code>__get__</code> only</button><button class="quiz-opt" type="button" data-i="1"><code>__set__</code> or <code>__delete__</code></button><button class="quiz-opt" type="button" data-i="2"><code>__init__</code></button><button class="quiz-opt" type="button" data-i="3"><code>__call__</code></button></div><div class="quiz-why" hidden>A data descriptor defines <code>__set__</code> or <code>__delete__</code> (usually along with <code>__get__</code>). A class with only <code>__get__</code> is a non-data descriptor.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q2.</strong> An instance&#x27;s <code>__dict__</code> contains <code>x</code>, and the class attribute <code>x</code> is a non-data descriptor. What does <code>obj.x</code> return?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">The descriptor&#x27;s <code>__get__</code> result</button><button class="quiz-opt" type="button" data-i="1">The value in the instance <code>__dict__</code></button><button class="quiz-opt" type="button" data-i="2">An <code>AttributeError</code></button><button class="quiz-opt" type="button" data-i="3">The class&#x27;s <code>__dict__</code></button></div><div class="quiz-why" hidden>Instance dictionary beats non-data descriptors. That is why functions can be overridden on one instance and why cached properties work.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q3.</strong> What is <code>__set_name__</code> for?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">It renames the class</button><button class="quiz-opt" type="button" data-i="1">It tells a descriptor the attribute name and owner class when the class is created</button><button class="quiz-opt" type="button" data-i="2">It is called on every assignment</button><button class="quiz-opt" type="button" data-i="3">It sets the module name</button></div><div class="quiz-why" hidden>Python calls <code>descriptor.__set_name__(owner, name)</code> when the class body finishes, so descriptors do not need the name passed in by hand.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q4.</strong> What does <code>type(&#x27;Dog&#x27;, (Animal,), {&#x27;sound&#x27;: &#x27;woof&#x27;})</code> do?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Checks whether an object is a Dog</button><button class="quiz-opt" type="button" data-i="1">Creates a new class named Dog that inherits Animal</button><button class="quiz-opt" type="button" data-i="2">Creates a Dog instance</button><button class="quiz-opt" type="button" data-i="3">Raises a TypeError</button></div><div class="quiz-why" hidden>Called with three arguments, <code>type</code> is the class factory: name, tuple of bases, and namespace dictionary.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q5.</strong> Which is the simplest way to run code every time a subclass is defined?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">A metaclass <code>__call__</code></button><button class="quiz-opt" type="button" data-i="1"><code>__init_subclass__</code></button><button class="quiz-opt" type="button" data-i="2"><code>__getattr__</code></button><button class="quiz-opt" type="button" data-i="3"><code>__del__</code></button></div><div class="quiz-why" hidden><code>__init_subclass__</code> is called on the parent each time a subclass is created, which covers most registry and validation needs without a metaclass.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q6.</strong> When you call <code>Config()</code> and <code>Config</code> uses a metaclass that defines <code>__call__</code>, what runs first?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0"><code>Config.__init__</code></button><button class="quiz-opt" type="button" data-i="1">The metaclass <code>__call__</code></button><button class="quiz-opt" type="button" data-i="2"><code>type.__prepare__</code></button><button class="quiz-opt" type="button" data-i="3">Nothing; metaclasses only act at class creation</button></div><div class="quiz-why" hidden>Calling a class calls <code>type(Config).__call__</code>. By default that creates the instance via <code>__new__</code> and <code>__init__</code>, and a custom metaclass can intercept the process.</div></div>
+<div class="quiz-score" id="quizScore" hidden></div></div></section>
+
+<section id="faq"><div class="page-col"><div class="section-label">FAQ</div>
+<h2>Frequently asked questions</h2><div class="faq-list"><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Is <code>@property</code> a descriptor?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Yes. <code>property</code> is a built-in class that implements <code>__get__</code>, <code>__set__</code> and <code>__delete__</code>, so it is a data descriptor. Even a property with no setter blocks assignment because its <code>__set__</code> raises <code>AttributeError</code>.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Do I need to learn metaclasses to be a good Python programmer?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>No. Most professional Python code never defines a metaclass. It is worth understanding so you can read framework code and decide wisely, but descriptors, decorators and <code>__init_subclass__</code> cover nearly every practical need.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>What is the difference between <code>__getattr__</code> and <code>__getattribute__</code>?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p><code>__getattribute__</code> runs on every attribute access and is where descriptor lookup happens. <code>__getattr__</code> is only a fallback called when normal lookup fails. Overriding <code>__getattribute__</code> is risky because mistakes cause infinite recursion.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Can a descriptor work with <code>__slots__</code>?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Yes, and <code>__slots__</code> itself uses descriptors: each slot becomes a member descriptor on the class. Your own descriptor can coexist, but you must store data in slots or another place, since there is no instance <code>__dict__</code> to write to.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>How do descriptors relate to dataclasses and type hints?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>A dataclass field can have a descriptor as its default, which is an advanced pattern. For most validation, <code>__post_init__</code> is simpler; see the <a href="python-dataclasses.html">dataclasses</a> and <a href="python-type-hints.html">type hints</a> lessons. Descriptors shine when one rule is reused across many classes.</p></div></div></div></div></section>
+
+<section id="summary"><div class="page-col"><div class="section-label">Recap</div>
+<h2>Key takeaways</h2><ul class="checklist"><li><span class="check">✓</span><span>A descriptor is an object on a class with <code>__get__</code>, <code>__set__</code> or <code>__delete__</code>; Python calls those methods during attribute access.</span></li><li><span class="check">✓</span><span>Data descriptors beat the instance <code>__dict__</code>; non-data descriptors lose to it. Functions and cached properties are non-data, <code>property</code> is data.</span></li><li><span class="check">✓</span><span><code>property</code>, <code>classmethod</code>, <code>staticmethod</code> and bound methods are all descriptors, and you can rebuild them in a few lines.</span></li><li><span class="check">✓</span><span>Store per-instance values on the instance (not on the descriptor), and use <code>__set_name__</code> so descriptors know their attribute name.</span></li><li><span class="check">✓</span><span>Classes are instances of <code>type</code>; <code>type(name, bases, namespace)</code> builds a class, and a metaclass customises <code>__prepare__</code>, <code>__new__</code> and <code>__call__</code>.</span></li><li><span class="check">✓</span><span>Prefer decorators, <code>__set_name__</code> and <code>__init_subclass__</code> over metaclasses; use a metaclass only when nothing simpler can control what you need.</span></li></ul></div></section>
+
+<section id="next"><div class="page-col"><div class="section-label">Keep going</div>
+<h2>Next lessons</h2><div class="card-grid"><a class="card" href="python-decorators.html"><div class="card-icon">📘</div><h4>Decorators</h4><p>Continue learning on Poetic Bytes.</p></a><a class="card" href="python-classes.html"><div class="card-icon">📘</div><h4>Classes</h4><p>Continue learning on Poetic Bytes.</p></a><a class="card" href="python-dataclasses.html"><div class="card-icon">📘</div><h4>Dataclasses</h4><p>Continue learning on Poetic Bytes.</p></a><a class="card" href="python-type-hints.html"><div class="card-icon">📘</div><h4>Type Hints</h4><p>Continue learning on Poetic Bytes.</p></a></div>
+<p style="margin-top:1.2rem;"><a class="btn btn-outline" href="/#toc"><i class="fas fa-list"></i> Back to the full curriculum</a></p></div></section>
+</main>
+
+<footer class="page-footer" aria-label="Site footer">
+        <div class="page-col">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h5>Guided Tracks</h5>
+                    <ul>
+                        <li><a href="beginners.html">First-time dev</a></li>
+                        <li><a href="data-science.html">Data &amp; statistics</a></li>
+                        <li><a href="backend.html">Backend / Django</a></li>
+                        <li><a href="aiml.html">ML fundamentals</a></li>
+                        <li><a href="web-development.html">Web Development</a></li>
+                        <li><a href="automation.html">Automation</a></li>
+                        <li><a href="sample-programs.html">Sample Programs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>New Modules</h5>
+                    <ul>
+                        <li><a href="python-sets.html">Python Sets</a></li>
+                        <li><a href="python-modules.html">Modules &amp; Packages</a></li>
+                        <li><a href="python-exceptions.html">Exception Handling</a></li>
+                        <li><a href="python-iterators.html">Iterators &amp; Generators</a></li>
+                        <li><a href="python-async.html">Async &amp; Concurrency</a></li>
+                        <li><a href="python-decorators.html">Decorators In Depth</a></li>
+                        <li><a href="python-type-hints.html">Type Hints &amp; mypy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Toolkit</h5>
+                    <ul>
+                        <li><a href="/#debugging-heading">Debugging Guide</a></li>
+                        <li><a href="/#testing-heading">Unit Testing</a></li>
+                        <li><a href="programming-history.html">History of Python</a></li>
+                        <li><a href="cheat-sheet.html">Cheatsheets</a></li>
+                        <li><a href="snippet-library.html">Snippet library</a></li>
+                        <li><a href="code-runner.html">Code runner</a></li>
+                        <li><a href="design-patterns.html">Design Patterns</a></li>
+                        <li><a href="coding-concepts.html">Coding Concepts</a></li>
+                        <li><a href="algorithm-history.html">History of Algorithm</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Connect</h5>
+                    <ul>
+                        <li><a href="https://www.facebook.com/Glenn-Pansensoy" rel="noopener">Facebook</a></li>
+                        <li><a href="https://www.linkedin.com/in/glenn-pansensoy" rel="noopener">LinkedIn</a></li>
+                        <li><a href="https://twitter.com/PoeticGlenn" rel="noopener">Twitter</a></li>
+                        <li><a href="https://www.instagram.com/glennpansensoy" rel="noopener">Instagram</a></li>
+                        <li><a href="https://github.com/pansensoyglenn-dev" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Policies</h5>
+                    <ul>
+                        <li><a href="/#instructor">About</a></li>
+                        <li><a href="privacy.html">Data privacy</a></li>
+                        <li><a href="terms.html">Terms</a></li>
+                        <li><a href="cookie.html">Cookies</a></li>
+                        <li><a href="disclaimer.html">Disclaimers</a></li>
+                        <li><a href="accessibility.html">Accessibility</a></li>
+                        <li><a href="sitemap.html">Sitemap</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2026 Poetic Bytes · Written and maintained by <a href="https://www.linkedin.com/in/glenn-pansensoy">Glenn Junsay Pansensoy</a>.</p>
+                <p style="margin-top:.4rem;">Built with <i class="fab fa-python" style="color:#4B8BBE;"></i> | <a href="contact.html">Contact</a></p>
+            </div>
+        </div>
+    </footer>
+
+<script>
+(function(){'use strict';
+function qs(s,c){return (c||document).querySelector(s)}function qsa(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))}
+var pbar=qs('#pbar');window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;if(pbar)pbar.style.width=Math.min(p,100)+'%';var bt=qs('#backTop');if(bt)bt.classList.toggle('visible',window.scrollY>500)},{passive:true});
+var bt=qs('#backTop');if(bt)bt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+/* drawer */
+var mt=qs('#menuToggle'),dr=qs('#mobileDrawer'),ov=qs('#drawerOverlay'),dc=qs('#drawerClose');
+function od(){mt.classList.add('active');dr.classList.add('active');ov.classList.add('active')}
+function cd(){mt.classList.remove('active');dr.classList.remove('active');ov.classList.remove('active')}
+if(mt){mt.addEventListener('click',function(){dr.classList.contains('active')?cd():od()});ov.addEventListener('click',cd);dc.addEventListener('click',cd);qsa('a',dr).forEach(function(a){a.addEventListener('click',cd)});document.addEventListener('keydown',function(e){if(e.key==='Escape')cd()})}
+/* toc + share */
+var tt=qs('#tocToggleBtn'),tp=qs('#floatingToc'),tcl=qs('#tocCloseBtn');
+if(tt&&tp){tt.addEventListener('click',function(){var o=tp.classList.toggle('open');tt.setAttribute('aria-expanded',o?'true':'false')});tcl.addEventListener('click',function(){tp.classList.remove('open');tt.setAttribute('aria-expanded','false')});qsa('a',tp).forEach(function(a){a.addEventListener('click',function(){tp.classList.remove('open')})})}
+var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);
+function sh(id,href){var e=qs(id);if(e)e.href=href}
+sh('#shareFb','https://www.facebook.com/sharer/sharer.php?u='+u);sh('#shareTw','https://twitter.com/intent/tweet?url='+u+'&text='+t);sh('#shareLi','https://www.linkedin.com/sharing/share-offsite/?url='+u);sh('#shareWa','https://wa.me/?text='+t+'%20'+u);
+var cl=qs('#copyLinkBtn');if(cl)cl.addEventListener('click',function(){if(navigator.clipboard){navigator.clipboard.writeText(location.href)}});
+/* faq */
+qsa('.faq-q').forEach(function(q){function tog(){var a=q.nextElementSibling;var o=a.classList.contains('open');qsa('.faq-a.open').forEach(function(x){x.classList.remove('open');x.previousElementSibling.setAttribute('aria-expanded','false')});if(!o){a.classList.add('open');q.setAttribute('aria-expanded','true')}}
+q.addEventListener('click',tog);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}})});
+/* quiz */
+var total=qsa('.quiz-q').length,done=0,right=0;
+qsa('.quiz-q').forEach(function(q){var ans=parseInt(q.getAttribute('data-answer'),10);var opts=qsa('.quiz-opt',q);
+opts.forEach(function(o,i){o.addEventListener('click',function(){if(q.getAttribute('data-done'))return;q.setAttribute('data-done','1');done++;
+if(i===ans){o.classList.add('correct');right++}else{o.classList.add('wrong');opts[ans].classList.add('correct')}
+qs('.quiz-why',q).hidden=false;
+if(done===total){var s=qs('#quizScore');s.hidden=false;s.textContent='You scored '+right+' out of '+total+(right===total?' — perfect! 🎉':'. Re-read the explanations and try again.')}})})});
+/* copy buttons + python runner */
+function copyText(btn,text){var ok=function(){var o=btn.innerHTML;btn.innerHTML='<i class="fas fa-check"></i> Copied!';setTimeout(function(){btn.innerHTML=o},1800)};
+if(navigator.clipboard){navigator.clipboard.writeText(text).then(ok).catch(function(){fb(text,ok)})}else{fb(text,ok)}}
+function fb(text,ok){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(ta)}
+var pyP=null;
+function getPy(){if(!pyP){pyP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js';
+s.onload=function(){loadPyodide().then(res,rej)};s.onerror=function(){pyP=null;rej(new Error('Could not download the Python runtime. Check your connection and try again.'))};document.head.appendChild(s)})}return pyP}
+var PRE="import matplotlib\nmatplotlib.use('AGG')\nimport matplotlib.pyplot as __plt, io as __io, base64 as __b64\n__figs=[]\ndef __show(*a,**k):\n    for n in __plt.get_fignums():\n        b=__io.BytesIO()\n        __plt.figure(n).savefig(b,format='png',dpi=90,bbox_inches='tight')\n        __figs.append(__b64.b64encode(b.getvalue()).decode())\n    __plt.close('all')\n__plt.show=__show\n";
+async function runBlock(box){var code=qs('pre',box).textContent;var out=qs('.output-panel',box);var btn=qs('.run-btn',box);
+var pk=(box.getAttribute('data-packages')||'').split(',').filter(Boolean);var orig=btn.innerHTML;
+btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Running…';out.style.display='block';out.className='output-panel loading';out.textContent='Loading Python runtime… (first run can take 10–20 seconds)';
+try{var py=await getPy();
+if(pk.length){out.textContent='Loading packages: '+pk.join(', ')+'…';await py.loadPackage(pk)}
+var buf=[];py.setStdout({batched:function(s){buf.push(s)}});py.setStderr({batched:function(s){buf.push(s)}});
+var ns=py.globals.get('dict')();var plots=[];
+if(pk.indexOf('matplotlib')>-1){await py.runPythonAsync(PRE,{globals:ns})}
+await py.runPythonAsync(code,{globals:ns});
+if(pk.indexOf('matplotlib')>-1){var f=ns.get('__figs');if(f){plots=f.toJs();f.destroy()}}
+ns.destroy();out.className='output-panel';out.style.color='#4ade80';out.textContent=buf.join('\n')||(plots.length?'':'✓ Ran successfully (no output).');
+plots.forEach(function(b){var im=document.createElement('img');im.className='plot';im.alt='Plot output';im.src='data:image/png;base64,'+b;out.appendChild(im)});
+}catch(err){out.className='output-panel error';out.style.color='#f87171';var m=String(err.message||err).trim().split('\n');out.textContent='Error:\n'+m.slice(-10).join('\n')}
+finally{btn.disabled=false;btn.innerHTML=orig}}
+qsa('.code-container').forEach(function(box){var pre=qs('pre',box);var cb=qs('.copy-btn',box);var rb=qs('.run-btn',box);
+if(cb)cb.addEventListener('click',function(){copyText(cb,pre.textContent)});
+if(rb)rb.addEventListener('click',function(){runBlock(box)})});
+})();
+</script>
+</body>
+</html>
