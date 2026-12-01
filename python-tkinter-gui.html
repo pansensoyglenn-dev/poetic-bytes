@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Desktop Apps with Tkinter in Python – Free Interactive Lesson | Poetic Bytes</title>
+<meta name="description" content="Learn Tkinter step by step: windows, widgets, pack and grid, events, StringVar, Entry and Listbox, plus a full to-do app and runnable model and event-loop demos." />
+<meta name="keywords" content="tkinter tutorial, python gui, tkinter to do app, tkinter pack grid, tkinter stringvar, tkinter listbox, tkinter events, Tkinter, GUI, events, python, poetic bytes" />
+<meta name="author" content="Glenn Junsay Pansensoy" />
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-tkinter-gui.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-tkinter-gui.html" />
+<meta property="og:title" content="Desktop Apps with Tkinter in Python | Poetic Bytes" />
+<meta property="og:description" content="Learn Tkinter step by step: windows, widgets, pack and grid, events, StringVar, Entry and Listbox, plus a full to-do app and runnable model and event-loop demos." />
+<meta property="og:image" content="https://pansensoyglenn-dev.github.io/poetic-bytes/og-python-image.png" />
+<meta property="og:site_name" content="Poetic Bytes" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@PoeticGlenn" />
+<meta name="twitter:title" content="Desktop Apps with Tkinter in Python | Poetic Bytes" />
+<meta name="twitter:description" content="Learn Tkinter step by step: windows, widgets, pack and grid, events, StringVar, Entry and Listbox, plus a full to-do app and runnable model and event-loop demos." />
+<meta name="theme-color" content="#0B121C" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Desktop Apps with Tkinter in Python – Poetic Bytes", "description": "Learn Tkinter step by step: windows, widgets, pack and grid, events, StringVar, Entry and Listbox, plus a full to-do app and runnable model and event-loop demos.", "author": {"@type": "Person", "name": "Glenn Junsay Pansensoy", "url": "https://www.linkedin.com/in/glenn-pansensoy"}, "publisher": {"@type": "Organization", "name": "Poetic Bytes", "url": "https://poetic-bytes.vercel.app"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://poetic-bytes.vercel.app/python-tkinter-gui.html", "inLanguage": "en", "isAccessibleForFree": true, "educationalLevel": "Intermediate", "keywords": "tkinter tutorial, python gui, tkinter to do app, tkinter pack grid, tkinter stringvar, tkinter listbox, tkinter events, Tkinter, GUI, events, python, poetic bytes"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://poetic-bytes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Curriculum", "item": "https://poetic-bytes.vercel.app/#toc"}, {"@type": "ListItem", "position": 3, "name": "Desktop Apps with Tkinter", "item": "https://poetic-bytes.vercel.app/python-tkinter-gui.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Tkinter still worth learning?", "acceptedAnswer": {"@type": "Answer", "text": "Yes for small tools, learning and quick utilities. It is included with Python and easy to start. For a very polished or mobile-style interface, other toolkits exist, but the event-driven ideas you learn here transfer directly."}}, {"@type": "Question", "name": "Why does my Tkinter program freeze?", "acceptedAnswer": {"@type": "Answer", "text": "Usually a callback is doing slow work, or an infinite loop runs before mainloop(). Keep handlers quick, split long jobs with root.after, and never call time.sleep in a callback."}}, {"@type": "Question", "name": "Should I use tk or ttk widgets?", "acceptedAnswer": {"@type": "Answer", "text": "Prefer ttk widgets where they exist because they follow the system theme. Some classic widgets, such as Listbox, Canvas and Text, have no ttk equivalent and are still fine to use."}}, {"@type": "Question", "name": "How do I turn my script into a program I can share?", "acceptedAnswer": {"@type": "Answer", "text": "Package it with a tool such as PyInstaller, which bundles Python and your code into an executable. Check its current documentation for options, as they change between versions."}}, {"@type": "Question", "name": "Why can't I run these windows in my browser?", "acceptedAnswer": {"@type": "Answer", "text": "Tkinter needs the operating system's windowing system, which a browser page does not have. That is why the Run buttons on this page use plain-Python models of the logic, and the window code is for your own computer."}}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/css/all.min.css" />
+<style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        html{overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+        body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;overflow-x:hidden}
+        .skip-link{position:absolute;top:-100%;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:.6rem 1.2rem;border-radius:0 0 8px 8px;font-weight:700;z-index:9999;text-decoration:none;transition:top .2s}
+        .skip-link:focus{top:0}
+        :root{--bg:#0B121C;--panel:#0F1C2F;--card:#111e30;--border:#1F4060;--blue:#4B8BBE;--blue-deep:#306998;--blue-lt:#78B9E6;--gold:#FFD966;--text:#E2E8F0;--muted:#A8C0D8;--code-bg:#0A1A24;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--purple:#c084fc;--teal:#2DD4BF;--orange:#FB923C;--btn-h:44px;--btn-r:8px;--card-r:12px;--gap:1rem}
+        @media print{
+            .nav-bar,.floating-share,.back-top,.floating-toc,.ad-slot,.subscribe-box,.share-box,#commentForm,.code-container .code-header .code-actions,.code-container .output-panel{display:none!important}
+            body{background:#fff;color:#000;font-size:12pt}
+            .page-col{max-width:100%;padding:0 .5in}
+            .card,.project-card,.oop-block{break-inside:avoid;border-color:#ccc;background:#f9f9f9}
+            .code-snippet,.code-body{background:#f0f0f0;border:1px solid #ccc;color:#000}
+            .terminal{background:#eee;color:#000;border-top:1px solid #ccc}
+            .hero{background:none}
+            .metric-tile{border-color:#ccc;background:#f5f5f5}
+            .section-label::before,.section-label::after{background:#ccc}
+            a{color:#000;text-decoration:underline}
+            .page-footer{background:#f5f5f5;border-top:1px solid #ccc}
+            .copyright{border-top:1px solid #ccc}
+            .curriculum-desc::before{opacity:.1}
+            .code-container .code-header{background:#eaeaea;border-bottom:1px solid #ccc;color:#000}
+            .code-container .code-header span{color:#000!important}
+            .output-panel{background:#f5f5f5;border:1px solid #ccc;border-top:none;color:#000}
+            .output-panel.error{color:#c00}
+            .faq-item,.info-box{border-color:#ccc;background:#f5f5f5}
+            table{border-collapse:collapse;font-size:10pt}
+            th,td{border:1px solid #aaa;padding:.3rem .5rem}
+            thead tr{background:#e0e0e0}
+            .project-demo-output{border-color:#ccc;background:#f5f5f5;color:#000}
+            .badge{border:1px solid #999;background:#eee!important;color:#000!important}
+            .badge-beg{background:#e0f0e0!important;color:#000!important}
+            .badge-int{background:#f0f0d0!important;color:#000!important}
+            .badge-adv{background:#e0e0f0!important;color:#000!important}
+            .badge-oop{background:#d0e0f0!important;color:#000!important}
+            .badge-new{background:#f0e0d0!important;color:#000!important}
+        }
+        .page-col{width:100%;max-width:860px;margin:0 auto;padding:0 1.25rem}
+        section{padding:3rem 0;border-bottom:1px solid var(--border)}
+        section:last-child{border-bottom:none}
+        .progress-bar-wrap{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(31,64,96,.3);z-index:2000}
+        .progress-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-lt));width:0%;transition:width .2s}
+        .nav-bar{position:fixed;top:3px;left:0;right:0;background:rgba(11,18,28,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:1000}
+        .nav-inner{max-width:860px;margin:0 auto;padding:.6rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+        .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#fff;font-weight:800;font-size:.85rem;letter-spacing:.08em}
+        .brand-icon{width:2rem;height:2rem;border-radius:6px;background:linear-gradient(145deg,var(--blue),var(--blue-deep));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+        .nav-links{display:flex;gap:1.2rem;list-style:none}
+        .nav-links a{color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:color .2s;letter-spacing:.04em}
+        .nav-links a:hover{color:var(--gold)}
+        @media(max-width:680px){.nav-links{display:none}}
+        .menu-toggle{display:none;flex-direction:column;justify-content:center;align-items:center;background:rgba(75,139,190,.1);border:1px solid var(--border);border-radius:6px;width:40px;height:40px;cursor:pointer;gap:4px}
+        .menu-toggle span{width:18px;height:2px;background:#fff;border-radius:2px;transition:.25s}
+        .menu-toggle.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+        .menu-toggle.active span:nth-child(2){opacity:0}
+        .menu-toggle.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+        @media(max-width:680px){.menu-toggle{display:flex}}
+        .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1050;opacity:0;visibility:hidden;transition:.2s;backdrop-filter:blur(4px)}
+        .drawer-overlay.active{opacity:1;visibility:visible}
+        .mobile-drawer{position:fixed;top:0;right:-300px;width:280px;height:100vh;background:var(--panel);border-left:1px solid var(--border);z-index:1100;display:flex;flex-direction:column;transition:right .3s;box-shadow:-5px 0 30px rgba(0,0,0,.5)}
+        .mobile-drawer.active{right:0}
+        .drawer-hd{padding:.8rem;border-bottom:1px solid var(--border);display:flex;justify-content:flex-end}
+        .drawer-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .drawer-body{flex:1;overflow-y:auto;padding:.8rem}
+        .drawer-body li{list-style:none;margin-bottom:.5rem}
+        .drawer-body a,.drawer-body button{display:flex;align-items:center;gap:.6rem;width:100%;padding:.7rem .9rem;background:rgba(75,139,190,.12);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .2s}
+        .drawer-body a:active,.drawer-body button:active{background:rgba(75,139,190,.3)}
+        .drawer-body i{color:var(--gold);width:1.2rem}
+        h1,h2,h3,h4,h5{font-family:'Syne',sans-serif;line-height:1.25;font-weight:700}
+        h1{font-size:1.6rem}
+        h2{font-size:1.25rem;margin-bottom:.5rem}
+        h3{font-size:.95rem}
+        h4{font-size:.85rem}
+        p{font-size:.82rem;color:var(--muted);line-height:1.7}
+        code{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#a5d6ff}
+        .section-label{font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem}
+        .section-label::before,.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+        .section-intro{max-width:640px;margin:0 auto .5rem;text-align:center}
+        .section-intro h2{color:var(--text)}
+        .section-intro p{font-size:.8rem}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:var(--btn-h);padding:0 1.4rem;border-radius:var(--btn-r);font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:all .2s;border:none;text-decoration:none;white-space:nowrap}
+        .btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;box-shadow:0 4px 14px rgba(75,139,190,.35)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(75,139,190,.45)}
+        .btn-primary:active{transform:scale(.97)}
+        .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+        .btn-outline:hover{border-color:var(--blue);background:rgba(75,139,190,.08)}
+        @media(max-width:480px){.btn{width:100%}}
+        .hero{padding:5rem 0 3rem;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(75,139,190,.18) 0%,transparent 70%)}
+        .hero-tag{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:40px;padding:.3rem .9rem;font-size:.68rem;font-weight:600;letter-spacing:.04em;margin-bottom:1.2rem;background:var(--card)}
+        .live-dot{width:7px;height:7px;background:var(--blue-lt);border-radius:50%;animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .hero h1{font-size:clamp(1.6rem,4vw,2.4rem);color:var(--gold);margin-bottom:.8rem}
+        .hero p.lead{font-size:.88rem;color:var(--muted);max-width:560px;margin-bottom:1.6rem;line-height:1.75}
+        .hero-btns{display:flex;flex-direction:column;gap:.6rem;margin-bottom:2rem}
+        .metrics-row{display:flex;flex-direction:column;gap:var(--gap);margin-bottom:2rem}
+        .metric-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center}
+        .metric-tile .num{font-size:1.4rem;font-weight:800;color:var(--gold);line-height:1.1}
+        .metric-tile .lbl{font-size:.68rem;color:var(--muted);margin-top:.2rem}
+        .metric-tile .stars i{color:#ffb83b;font-size:.65rem}
+        .code-preview{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden;margin-top:1.5rem}
+        .code-chrome{background:#0a1a24;padding:.6rem .9rem;display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--border)}
+        .dots{display:flex;gap:.35rem}
+        .dots span{width:10px;height:10px;border-radius:50%}
+        .dot-r{background:#ff5f56}.dot-y{background:#ffbd2e}.dot-g{background:#27c93f}
+        .win-title{font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-left:.4rem}
+        .code-body{padding:1rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.7}
+        .code-body pre{margin:0;white-space:pre-wrap;word-break:break-word}
+        .terminal{background:#0a1a24;border-top:1px solid var(--border);padding:.7rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80}
+        .card-grid{display:flex;flex-direction:column;gap:var(--gap)}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.55rem;transition:border-color .2s,transform .2s,box-shadow .2s;text-decoration:none;color:inherit;cursor:pointer;min-height:140px}
+        .card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 24px rgba(75,139,190,.16)}
+        .card:active{transform:scale(.98)}
+        .card-icon{font-size:1.5rem;line-height:1}
+        .card h3,.card h4{font-size:.82rem;color:var(--text)}
+        .card p{font-size:.74rem;margin:0}
+        .card-arrow{margin-top:auto;font-size:.65rem;color:var(--blue);opacity:0;transition:opacity .2s,transform .2s}
+        .card:hover .card-arrow{opacity:1;transform:translateX(3px)}
+        .card-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+        .lesson-count{font-size:.6rem;color:var(--teal);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.2);border-radius:20px;padding:.1rem .45rem}
+        .new-badge{font-size:.58rem;background:rgba(251,146,60,.15);color:var(--orange);border:1px solid rgba(251,146,60,.25);border-radius:20px;padding:.1rem .45rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+        .badge{display:inline-block;padding:.12rem .55rem;border-radius:20px;font-size:.6rem;font-weight:700}
+        .badge-beg{background:rgba(16,185,129,.15);color:#10b981}
+        .badge-int{background:rgba(245,158,11,.15);color:#f59e0b}
+        .badge-adv{background:rgba(139,92,246,.15);color:#a78bfa}
+        .badge-exp{background:rgba(239,68,68,.15);color:#f87171}
+        .badge-oop{background:rgba(75,139,190,.15);color:var(--blue-lt)}
+        .badge-new{background:rgba(251,146,60,.15);color:var(--orange)}
+        .tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+        .tag{font-size:.6rem;background:rgba(75,139,190,.1);border:1px solid rgba(75,139,190,.2);border-radius:20px;padding:.1rem .45rem;color:var(--blue-lt)}
+        .card.oop-enc{border-color:#2a6496}.card.oop-enc:hover{border-color:var(--blue)}
+        .card.oop-inh{border-color:#1a6b3a}.card.oop-inh:hover{border-color:#22c55e}
+        .card.oop-abs{border-color:#6b5700}.card.oop-abs:hover{border-color:var(--gold)}
+        .card.oop-pol{border-color:#6b3096}.card.oop-pol:hover{border-color:#a855f7}
+        .stats-2{display:flex;flex-direction:column;gap:var(--gap)}
+        .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center;min-height:80px;display:flex;flex-direction:column;justify-content:center}
+        .stat-card .big{font-size:1.5rem;font-weight:800;color:var(--gold)}
+        .stat-card .sm{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+        .checklist{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .checklist li{display:flex;gap:.55rem;align-items:flex-start;font-size:.78rem;color:var(--muted);padding:.5rem;border-bottom:1px dashed var(--border)}
+        .checklist li:last-child{border-bottom:none}
+        .checklist li span.check{color:var(--blue);flex-shrink:0;margin-top:.1rem}
+        .roadmap{display:flex;flex-direction:column;gap:1rem}
+        .roadmap-step{display:flex;flex-direction:column;gap:.6rem}
+        .step-num{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem}
+        .step-body{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;flex:1}
+        .step-title{font-size:.82rem;font-weight:700;color:var(--gold);margin-bottom:.3rem}
+        .table-wrap{overflow-x:auto;margin-top:1rem}
+        table{width:100%;border-collapse:collapse;font-size:.76rem;min-width:480px}
+        thead tr{background:var(--card);border-bottom:2px solid var(--blue)}
+        th{padding:.75rem .8rem;text-align:left}
+        th:first-child{color:var(--gold)}
+        th:nth-child(2){color:var(--blue)}
+        td{padding:.65rem .8rem;border-bottom:1px solid var(--border);color:var(--muted)}
+        td:nth-child(2){color:var(--green);font-weight:600}
+        tbody tr:nth-child(even){background:rgba(75,139,190,.03)}
+        .faq-list{display:flex;flex-direction:column;gap:.6rem}
+        .faq-item{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden}
+        .faq-q{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.1rem;cursor:pointer;gap:.8rem;min-height:var(--btn-h);background:transparent;border:none;width:100%;font-family:inherit;text-align:left;color:var(--text);font-weight:600;font-size:.8rem}
+        .faq-q h3{font-size:.8rem;font-weight:600;color:var(--text);flex:1;margin:0}
+        .faq-toggle{font-size:.9rem;color:var(--blue);width:20px;text-align:center;flex-shrink:0;transition:transform .25s}
+        .faq-item.open .faq-toggle{transform:rotate(45deg)}
+        .faq-a{max-height:0;overflow:hidden;transition:max-height .28s ease,padding .28s}
+        .faq-a.open{max-height:300px;padding:0 1.1rem 1rem}
+        .faq-a p{font-size:.78rem}
+        .instructor-wrap{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+        .avatar{width:120px;height:120px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:3rem;flex-shrink:0}
+        .creds{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .creds li{display:flex;align-items:center;gap:.6rem;font-size:.76rem;color:var(--muted);padding:.45rem 0;border-bottom:1px dashed var(--border)}
+        .creds li i{color:var(--gold);width:1rem}
+        .social-row{display:flex;flex-direction:row;gap:.5rem;margin-top:.8rem;flex-wrap:wrap}
+        .social-btn{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:.85rem;transition:.2s}
+        .social-btn:hover{border-color:var(--blue);color:var(--blue-lt)}
+        blockquote{font-family:'Crimson Pro',serif;font-style:italic;font-size:.9rem;color:var(--text);line-height:1.6;margin-bottom:.6rem}
+        .testi-meta{display:flex;align-items:center;gap:.6rem}
+        .testi-ava{width:32px;height:32px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+        .testi-name{font-size:.75rem;font-weight:700;color:var(--text)}
+        .testi-role{font-size:.68rem;color:var(--muted)}
+        .achiev{display:inline-block;margin-top:.6rem;padding:.18rem .65rem;border-radius:20px;font-size:.62rem;background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt)}
+        .cat-label{display:flex;align-items:center;gap:.5rem;font-size:.68rem;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin:1.8rem 0 .8rem}
+        .oop-block{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.3rem;margin-bottom:1.2rem}
+        .oop-block h3{font-size:.88rem;color:var(--gold);margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+        .oop-block p{font-size:.78rem;margin-bottom:.8rem}
+        .code-snippet{background:var(--code-bg);border-radius:6px;border-left:3px solid var(--blue);padding:.9rem 1rem;overflow-x:auto;margin-bottom:.7rem;position:relative}
+        .code-snippet pre{font-family:'JetBrains Mono',monospace;font-size:.73rem;line-height:1.65;color:var(--text);margin:0;white-space:pre-wrap;word-break:break-word}
+        .code-snippet .kw{color:#ff7b72;font-weight:600}
+        .code-snippet .fn{color:#d2a8ff}
+        .code-snippet .st{color:#a5d6ff}
+        .code-snippet .cl{color:#FFD966;font-weight:600}
+        .code-snippet .cmt{color:#546e7a;font-style:italic}
+        .code-snippet .num{color:#f78c6c}
+        .code-snippet .op{color:#89ddff}
+        .insight{background:rgba(75,139,190,.08);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.6rem .9rem;font-size:.75rem;color:var(--blue-lt)}
+        .note-warn{font-size:.74rem;color:var(--amber);font-style:italic;margin-top:.4rem}
+        .note-new{font-size:.74rem;color:var(--teal);font-style:italic;margin-top:.4rem}
+        .subscribe-box{background:linear-gradient(135deg,#1a2a3a,#0f1c2f);border:1px solid var(--border);border-radius:var(--card-r);padding:2rem 1.5rem;text-align:center}
+        .subscribe-box h3{font-size:.95rem;color:var(--text);margin-bottom:.3rem}
+        .sub-form{display:flex;flex-direction:column;gap:.7rem;max-width:340px;margin:1.2rem auto 0}
+        .sub-form input{height:var(--btn-h);padding:0 .9rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;width:100%;transition:border-color .2s}
+        .sub-form input:focus{border-color:var(--blue);outline:none}
+        .sub-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s}
+        .sub-form button:hover{background:var(--blue-deep)}
+        .sub-message{margin-top:.8rem;font-size:.78rem;display:none}
+        .sub-message.success{color:var(--green);display:block}
+        .sub-message.error{color:var(--red);display:block}
+        .share-box{text-align:center}
+        .share-row{display:flex;flex-direction:row;flex-wrap:wrap;gap:.6rem;margin-top:1rem;justify-content:center}
+        .share-btn{height:var(--btn-h);display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--border);border-radius:var(--btn-r);font-size:.74rem;color:var(--muted);text-decoration:none;transition:.2s;font-weight:600;background:var(--card);cursor:pointer;padding:0 1rem}
+        .share-btn:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.1)}
+        .share-btn:active{transform:scale(.96)}
+        .share-btn.copy-btn{border-color:rgba(75,139,190,.3)}
+        .share-btn.copy-btn:hover{border-color:var(--blue);background:rgba(75,139,190,.15)}
+        .floating-share{position:fixed;right:20px;bottom:80px;display:flex;flex-direction:column;gap:10px;z-index:900}
+        .floating-share .fs-btn{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:1.1rem;transition:.2s;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);position:relative}
+        .floating-share .fs-btn:hover{border-color:var(--blue);color:var(--blue-lt);transform:scale(1.08)}
+        .floating-share .fs-btn.fs-copy:hover{border-color:var(--gold);color:var(--gold)}
+        .floating-share .fs-btn .tooltip{position:absolute;right:56px;background:var(--panel);color:var(--text);padding:4px 12px;border-radius:6px;font-size:.65rem;font-weight:600;border:1px solid var(--border);opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+        .floating-share .fs-btn:hover .tooltip{opacity:1}
+        .back-top{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:900;transition:.2s;opacity:0;visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+        .back-top.visible{opacity:1;visibility:visible}
+        .back-top:hover{border-color:var(--blue);color:var(--blue-lt);transform:translateY(-2px)}
+        .comment-form{display:flex;flex-direction:column;gap:.7rem}
+        .comment-form input,.comment-form textarea{background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;padding:.7rem .9rem;width:100%;transition:border-color .2s}
+        .comment-form input{height:var(--btn-h)}
+        .comment-form textarea{min-height:80px;resize:vertical}
+        .comment-form input:focus,.comment-form textarea:focus{border-color:var(--blue);outline:none}
+        .comment-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;transition:.2s}
+        .comment-form button:hover{background:var(--blue-deep)}
+        .empty-state{text-align:center;padding:2.5rem;background:var(--card);border-radius:var(--card-r);border:1px solid var(--border)}
+        .empty-state i{font-size:2rem;color:var(--muted);display:block;margin-bottom:.6rem}
+        .empty-state p{font-size:.78rem}
+        .info-box{background:rgba(75,139,190,.06);border:1px solid rgba(75,139,190,.22);border-radius:var(--card-r);padding:1.1rem 1.3rem}
+        .info-box h4{font-size:.8rem;color:var(--blue-lt);display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem}
+        .info-box p{font-size:.76rem}
+        .ad-slot{text-align:center;padding:.8rem 0;background:var(--bg)}
+        .snippet-note{font-size:.65rem;color:var(--muted);margin-top:.3rem;padding-left:.5rem;opacity:.7}
+        .snippet-note i{margin-right:.3rem}
+        .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem}
+        .toc-grid a{display:flex;align-items:center;justify-content:center;text-align:center;padding:.7rem .8rem;background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:border-color .2s,color .2s,background .2s,transform .15s;min-height:48px;width:100%;line-height:1.4;word-break:break-word}
+        .toc-grid a:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.08);transform:translateY(-2px)}
+        .toc-grid a:active{transform:scale(.98)}
+        @media(max-width:480px){.toc-grid a{font-size:.65rem;padding:.6rem .5rem;min-height:40px}}
+        .page-footer{padding:3rem 0 1.5rem;background:#1a2535;border-top:1px solid var(--border)}
+        .footer-grid{display:flex;flex-direction:column;gap:1.2rem;margin-bottom:1.5rem}
+        .footer-col h5{font-size:.72rem;font-weight:800;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.7rem}
+        .footer-col ul{list-style:none}
+        .footer-col li{margin-bottom:.4rem}
+        .footer-col a{color:rgba(255,255,255,.65);text-decoration:none;font-size:.74rem;transition:color .2s}
+        .footer-col a:hover{color:#fff}
+        .copyright{border-top:1px solid var(--border);padding-top:1.2rem;text-align:center;font-size:.72rem;color:var(--muted)}
+        .copyright a{color:rgba(255,255,255,.5);text-decoration:none}
+        ::-webkit-scrollbar{width:5px;height:5px}
+        ::-webkit-scrollbar-track{background:var(--border)}
+        ::-webkit-scrollbar-thumb{background:var(--blue);border-radius:3px}
+        @media(max-width:480px){
+            .page-col{padding:0 .8rem}
+            section{padding:2rem 0}
+            .hero{padding:3.5rem 0 2rem}
+            .hero h1{font-size:1.3rem}
+            .floating-share{right:10px;bottom:70px;gap:8px}
+            .floating-share .fs-btn{width:40px;height:40px;font-size:.9rem}
+            .floating-share .fs-btn .tooltip{display:none}
+            .back-top{width:36px;height:36px;right:10px;bottom:10px;font-size:.9rem}
+            .share-row{flex-direction:column;align-items:center}
+            .share-btn{width:100%;max-width:240px}
+            .toc-grid{grid-template-columns:1fr 1fr;gap:.4rem}
+        }
+        @media(max-width:768px){
+            .floating-share{right:14px;bottom:76px;gap:8px}
+            .floating-share .fs-btn{width:42px;height:42px;font-size:1rem}
+            .floating-share .fs-btn .tooltip{display:none}
+        }
+        .code-container{position:relative;margin:1rem 0}
+        .code-header{background:#0a1a24;padding:.5rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);border-radius:var(--card-r) var(--card-r) 0 0;font-size:.72rem;flex-wrap:wrap;gap:.5rem}
+        .code-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+        .code-btn{padding:.35rem .8rem;font-size:.7rem;font-weight:600;border-radius:6px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;font-family:'Syne',sans-serif;border:none}
+        .copy-btn{background:rgba(75,139,190,.15);color:var(--blue-lt);border:1px solid rgba(75,139,190,.3)}
+        .copy-btn:hover{background:rgba(75,139,190,.25)}
+        .run-btn{background:var(--green);color:#000;border:none;font-weight:700}
+        .run-btn:hover{background:#34d399;transform:translateY(-1px)}
+        .run-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .output-panel{background:#0a1a24;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80;max-height:300px;overflow-y:auto;display:none;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+        .output-panel.error{color:#f87171}
+        .output-panel.loading{color:var(--blue-lt)}
+        .output-panel.file-warning{color:var(--amber);border-left:3px solid var(--amber);padding-left:1rem}
+        .code-container .code-snippet{border-radius:0;border-left:none;margin-bottom:0;padding:1rem}
+        .code-container .code-body{padding:1rem;border-radius:0}
+        .code-preview .code-container{margin:0}
+        .code-preview .code-header{border-radius:0}
+        .code-preview .output-panel{border-radius:0}
+        .code-preview .code-container .code-body{padding:1rem}
+        @media(max-width:480px){
+            .code-header{flex-direction:column;align-items:stretch;gap:.4rem}
+            .code-actions{justify-content:flex-start}
+            .code-btn{font-size:.65rem;padding:.25rem .6rem}
+            .output-panel{font-size:.7rem;padding:.7rem}
+        }
+        .intro-list,.outro-list{list-style:none;padding:0;margin:.6rem 0}
+        .intro-list li,.outro-list li{padding:.3rem 0 .3rem 1.8rem;position:relative;font-size:.8rem;color:var(--muted);line-height:1.6}
+        .intro-list li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+        .outro-list li::before{content:"✅";position:absolute;left:0}
+        .intro-em{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.8rem 2rem;margin:1.5rem 0 2rem;position:relative;overflow:hidden}
+        .curriculum-desc::before{content:"📜";position:absolute;top:-10px;right:10px;font-size:4rem;opacity:.06;transform:rotate(8deg)}
+        .curriculum-desc h2{color:var(--gold);font-size:1.2rem;margin-bottom:.6rem}
+        .curriculum-desc p{font-size:.85rem;color:var(--text);line-height:1.85;margin-bottom:.6rem}
+        .curriculum-desc .highlight{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc .gold{color:var(--gold);font-weight:600}
+        .curriculum-desc .desc-meta{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border)}
+        .curriculum-desc .desc-meta span{font-size:.7rem;color:var(--muted);display:inline-flex;align-items:center;gap:.4rem}
+        .curriculum-desc .desc-meta i{color:var(--gold);font-size:.7rem}
+        @media(max-width:480px){
+            .curriculum-desc{padding:1.2rem 1rem}
+            .curriculum-desc h2{font-size:1rem}
+            .curriculum-desc p{font-size:.78rem}
+            .curriculum-desc .desc-meta{flex-direction:column;gap:.4rem}
+        }
+        .subject-desc{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;padding:.8rem 1rem;background:rgba(75,139,190,.06);border-left:3px solid var(--blue);border-radius:4px;line-height:1.6}
+        .subject-desc strong{color:var(--text)}
+        .floating-toc{position:fixed;right:80px;bottom:80px;width:280px;max-height:60vh;background:var(--panel);border:1px solid var(--border);border-radius:var(--card-r);box-shadow:0 8px 32px rgba(0,0,0,.7);z-index:950;overflow:hidden;display:none;flex-direction:column;transition:opacity .25s ease,transform .25s ease;opacity:0;transform:translateY(12px)}
+        .floating-toc.open{display:flex;opacity:1;transform:translateY(0)}
+        .floating-toc .toc-header{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:rgba(75,139,190,.08);border-bottom:1px solid var(--border);font-weight:700;font-size:.8rem;color:var(--text)}
+        .floating-toc .toc-header button{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.2rem .4rem}
+        .floating-toc .toc-header button:hover{color:var(--text)}
+        .floating-toc .toc-body{overflow-y:auto;padding:.5rem 0;flex:1}
+        .floating-toc .toc-body a{display:block;padding:.4rem 1rem;font-size:.7rem;color:var(--muted);text-decoration:none;border-left:2px solid transparent;transition:background .15s,border-color .15s,color .15s}
+        .floating-toc .toc-body a:hover{background:rgba(75,139,190,.08);border-color:var(--blue);color:var(--text)}
+        .floating-toc .toc-body a:active{background:rgba(75,139,190,.15)}
+        .floating-toc .toc-body a.toc-highlight{border-color:var(--gold);color:var(--gold);background:rgba(255,217,102,.05)}
+        .floating-share .fs-btn.fs-toc{border-color:rgba(75,139,190,.3)}
+        .floating-share .fs-btn.fs-toc:hover{border-color:var(--gold);color:var(--gold)}
+        .run-local-label{display:inline-block;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--amber);padding:.15rem .6rem;border-radius:20px;font-size:.6rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:.4rem}
+        .local-warning-box{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);border-radius:6px;padding:.6rem .9rem;font-size:.74rem;color:var(--amber);margin:.6rem 0 .2rem;display:flex;align-items:flex-start;gap:.5rem}
+        .local-warning-box i{font-size:1rem;margin-top:.1rem;flex-shrink:0}
+        .project-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.5rem;transition:border-color .25s,transform .2s,box-shadow .25s;text-decoration:none;color:inherit;cursor:pointer;position:relative;overflow:hidden}
+        .project-card::after{content:"";position:absolute;inset:0;border-radius:var(--card-r);background:linear-gradient(135deg,rgba(75,139,190,.04),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+        .project-card:hover::after{opacity:1}
+        .project-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 10px 30px rgba(75,139,190,.18)}
+        .project-card:active{transform:scale(.98)}
+        .project-card .project-header{display:flex;align-items:flex-start;gap:.8rem}
+        .project-card .project-icon{font-size:2rem;line-height:1;flex-shrink:0;margin-top:.1rem}
+        .project-card .project-title-group{flex:1}
+        .project-card .project-title-group h4{font-size:.88rem;color:var(--text);margin-bottom:.1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+        .project-card .project-title-group .badge{font-size:.55rem;padding:.1rem .5rem;vertical-align:middle}
+        .project-card .project-desc{font-size:.76rem;color:var(--muted);line-height:1.6;margin:.2rem 0 .3rem}
+        .project-card .project-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 .3rem}
+        .project-card .project-tags .tag{font-size:.58rem;padding:.08rem .5rem}
+        .project-card .project-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.4rem;gap:.8rem;flex-wrap:wrap}
+        .project-card .project-footer .project-arrow{font-size:.7rem;color:var(--blue);display:flex;align-items:center;gap:.4rem;font-weight:600;transition:transform .2s,color .2s}
+        .project-card:hover .project-footer .project-arrow{transform:translateX(4px);color:var(--blue-lt)}
+        .project-card .project-demo-btn{background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt);padding:.2rem .9rem;border-radius:20px;font-size:.65rem;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s;font-family:'Syne',sans-serif;display:inline-flex;align-items:center;gap:.3rem}
+        .project-card .project-demo-btn:hover{background:rgba(75,139,190,.22);border-color:rgba(75,139,190,.45)}
+        .project-card .project-demo-btn:active{transform:scale(.96)}
+        .project-card .project-demo-output{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#4ade80;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .3s ease,opacity .3s ease;opacity:0;padding:0 .9rem;margin-top:0;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+        .project-card .project-demo-output.open{max-height:300px;padding:.7rem .9rem;opacity:1;margin-top:.4rem}
+        .project-card .project-demo-output.error{color:#f87171}
+        @media(max-width:480px){
+            .project-card .project-header{flex-direction:column;align-items:flex-start}
+            .project-card .project-footer{flex-direction:column;align-items:stretch;gap:.5rem}
+            .project-card .project-footer .project-arrow{justify-content:center}
+            .project-card .project-demo-btn{justify-content:center;padding:.4rem .9rem}
+        }
+        @media(max-width:768px){.floating-toc{right:10px;bottom:130px;width:220px;max-height:50vh}}
+    .card.is-soon{opacity:.62;cursor:default}.card.is-soon:hover{transform:none}.soon-badge{display:inline-block;margin-top:.5rem;font-size:.75rem;opacity:.85}
+/* adsense-collapse-unfilled */
+.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
+.ad-slot:has(> .adsbygoogle[data-ad-status="unfilled"]){display:none!important}
+</style>
+<style>
+.crumbs{font-size:.7rem;color:var(--muted);margin-bottom:.8rem}.crumbs a{color:var(--blue-lt);text-decoration:none}
+.lead{margin-bottom:1rem}
+section p+p{margin-top:.8rem}
+section h2{color:var(--text);margin-bottom:.8rem}
+.callout{display:flex;gap:.7rem;align-items:flex-start;border-radius:var(--card-r);padding:.9rem 1rem;margin:1.1rem 0;border:1px solid var(--border);background:var(--card)}
+.callout p{margin:0;font-size:.78rem}.callout-tip{border-left:3px solid var(--green)}.callout-warn{border-left:3px solid var(--amber)}.callout-info{border-left:3px solid var(--blue)}
+.explain{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:.9rem 1rem;margin:.9rem 0}
+.explain h4{color:var(--gold);font-size:.75rem;margin-bottom:.5rem;letter-spacing:.05em;text-transform:uppercase}
+.explain ol{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.explain li{display:flex;gap:.7rem;font-size:.76rem;color:var(--muted);line-height:1.6;align-items:flex-start}
+.explain .ln{flex:0 0 auto;min-width:3.6rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--blue-lt);background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.1rem .4rem;text-align:center}
+.expected{background:#07131b;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:.7rem 1rem}
+.expected-label{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.expected pre{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#86efac;white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.6}
+.code-container .output-panel.show,.output-panel[style*="block"]{display:block}
+.output-panel img.plot{max-width:100%;background:#fff;border-radius:8px;margin-top:.6rem;display:block}
+.local-badge{font-size:.62rem;color:var(--amber);border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:20px;padding:.1rem .55rem}
+.code-snippet pre{white-space:pre;word-break:normal;overflow-x:auto}
+.mistake h4{color:var(--text)}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;margin-bottom:1rem}
+.quiz-text{color:var(--text);margin-bottom:.7rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{text-align:left;background:rgba(75,139,190,.08);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.7rem .9rem;font-family:'Syne',sans-serif;font-size:.78rem;cursor:pointer;min-height:44px}
+.quiz-opt:hover{border-color:var(--blue)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(16,185,129,.15)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-why{margin-top:.7rem;font-size:.76rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:.8rem}
+.quiz-score{font-weight:800;color:var(--gold);text-align:center;padding:1rem}
+.card-grid .card{text-decoration:none}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="progress-bar-wrap"><div class="progress-bar" id="pbar"></div></div>
+<nav class="nav-bar" aria-label="Main navigation"><div class="nav-inner">
+<a href="/" class="brand" aria-label="Poetic Bytes Home"><div class="brand-icon">🐍</div>POETIC BYTES</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li><li><a href="/#toc">Curriculum</a></li>
+<li><a href="#lesson-1">Lessons</a></li><li><a href="#quiz">Quiz</a></li><li><a href="#faq">FAQ</a></li>
+</ul>
+<button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+</div></nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+<div class="drawer-hd"><button class="drawer-close" id="drawerClose" aria-label="Close navigation"><i class="fas fa-times"></i></button></div>
+<div class="drawer-body"><ul>
+<li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+<li><a href="/#toc"><i class="fas fa-book"></i>Curriculum</a></li>
+<li><a href="#lesson-1"><i class="fas fa-code"></i>Lessons</a></li>
+<li><a href="#quiz"><i class="fas fa-brain"></i>Quiz</a></li>
+<li><a href="#faq"><i class="fas fa-question-circle"></i>FAQ</a></li>
+</ul></div></div>
+<div class="floating-toc" id="floatingToc" role="navigation" aria-label="Quick table of contents">
+<div class="toc-header"><span>📚 Jump to</span><button id="tocCloseBtn" aria-label="Close table of contents"><i class="fas fa-times"></i></button></div>
+<div class="toc-body" id="tocBody"><a href="#intro">📖 Introduction</a><a href="#why">🎯 Why learn this</a><a href="#lesson-1">1. Your first window and the event loop</a><a href="#lesson-2">2. Laying out widgets with pack and grid</a><a href="#lesson-3">3. Events, callbacks and bind</a><a href="#lesson-4">4. StringVar and sharing state with widgets</a><a href="#lesson-5">5. Entry and Listbox: reading input and showing lists</a><a href="#lesson-6">6. Separate the model from the view: a testable TodoModel</a><a href="#lesson-7">7. A complete to-do app</a><a href="#lesson-8">8. Simulating the whole app without a window</a><a href="#mistakes">⚠️ Common mistakes</a><a href="#quiz">🧠 Quiz</a><a href="#faq">❓ FAQ</a><a href="#next">➡️ Next lessons</a></div></div>
+<div class="floating-share" id="floatingShare" role="toolbar" aria-label="Share options">
+<button class="fs-btn fs-toc" id="tocToggleBtn" aria-label="Open table of contents" aria-expanded="false"><i class="fas fa-list-ul"></i><span class="tooltip">Table of Contents</span></button>
+<button class="fs-btn fs-copy" id="copyLinkBtn" aria-label="Copy link"><i class="fas fa-link"></i><span class="tooltip">Copy link</span></button>
+<a href="#" class="fs-btn" id="shareFb" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i><span class="tooltip">Facebook</span></a>
+<a href="#" class="fs-btn" id="shareTw" target="_blank" rel="noopener" aria-label="Share on X"><i class="fab fa-twitter"></i><span class="tooltip">X</span></a>
+<a href="#" class="fs-btn" id="shareLi" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in"></i><span class="tooltip">LinkedIn</span></a>
+<a href="#" class="fs-btn" id="shareWa" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i><span class="tooltip">WhatsApp</span></a>
+</div>
+<button class="back-top" id="backTop" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<main id="main-content" style="padding-top:56px;">
+<section class="hero" aria-label="Lesson header"><div class="page-col">
+<div class="crumbs"><a href="/">Home</a> › <a href="/#toc">Curriculum</a> › Desktop Apps with Tkinter</div>
+<div class="hero-tag"><span class="live-dot"></span> Updated for Python 3.12+ · November 2026</div>
+<h1>🖥️ Desktop Apps with Tkinter<br><span style="color:var(--blue-lt)">in Python</span></h1>
+<p class="lead">Learn Tkinter step by step: windows, widgets, pack and grid, events, StringVar, Entry and Listbox, plus a full to-do app and runnable model and event-loop demos.</p>
+<div class="card-meta" style="margin-bottom:1.2rem;"><span class="badge badge-int">Intermediate</span>
+<span class="lesson-count">8 lessons</span><span class="lesson-count">≈ 48 min read</span>
+<span class="lesson-count">by Glenn Pansensoy</span></div>
+<div class="toc-grid"><a href="#lesson-1">1. Your first window and the event loop</a><a href="#lesson-2">2. Laying out widgets with pack and grid</a><a href="#lesson-3">3. Events, callbacks and bind</a><a href="#lesson-4">4. StringVar and sharing state with widgets</a><a href="#lesson-5">5. Entry and Listbox: reading input and showing lists</a><a href="#lesson-6">6. Separate the model from the view: a testable TodoModel</a><a href="#lesson-7">7. A complete to-do app</a><a href="#lesson-8">8. Simulating the whole app without a window</a></div>
+</div></section>
+
+<section id="intro"><div class="page-col"><div class="section-label">Introduction</div>
+<h2>What this lesson is about</h2><p>Tkinter is the graphical toolkit that ships with Python. With it you can open a window, put buttons, text boxes and lists inside it, and react when someone clicks or types. It is used for small internal tools, teaching programs, file renamers, data-entry forms and quick front ends for scripts that would otherwise need a command line.</p><p>The most important thing to understand is that a GUI program works differently from the scripts you have written so far. A normal script runs from the top to the bottom and ends. A GUI program builds its widgets, then calls <code>mainloop()</code>, which waits for events such as clicks and key presses and calls your functions when they happen. You stop telling the computer what to do next and start telling it what to do <strong>when something happens</strong>. That idea is called event-driven programming, and it is the same idea behind web pages, mobile apps and games.</p><p>A window cannot be opened inside a web page, so the Tkinter code on this page is marked as run on your computer, and I syntax-checked it but I will not claim output I have not seen. To let you experiment right here, the examples you can press Run on teach the logic behind the interface with the standard library alone: a to-do model that notifies observers, a StringVar-style variable, a layout calculator and a tiny event loop. We finish by joining these ideas into a complete to-do application you can copy.</p>
+<h3 style="margin-top:1.2rem;color:var(--gold);">What you will learn</h3><ul class="checklist"><li><span class="check">✓</span><span>Create a root window and start the event loop with <code>mainloop()</code></span></li><li><span class="check">✓</span><span>Add Label, Button, Entry and Listbox widgets and configure them</span></li><li><span class="check">✓</span><span>Arrange widgets with <code>pack</code> and <code>grid</code> and know when to use which</span></li><li><span class="check">✓</span><span>Connect user actions to functions with <code>command=</code> and <code>bind()</code></span></li><li><span class="check">✓</span><span>Use <code>StringVar</code> so widgets and code share one piece of state</span></li><li><span class="check">✓</span><span>Read and change the contents of an Entry and a Listbox</span></li><li><span class="check">✓</span><span>Separate your data model from your interface so it can be tested</span></li><li><span class="check">✓</span><span>Assemble a complete to-do app with add, delete, complete and save</span></li></ul></div></section>
+
+<section id="why"><div class="page-col"><div class="section-label">Why it matters</div>
+<h2>Why programmers should learn this</h2><ul class="checklist"><li><span class="check">★</span><span>Tkinter needs no installation on most systems, so a script with a window can be shared with someone who has never opened a terminal.</span></li><li><span class="check">★</span><span>Small desktop tools such as batch renamers, report generators and data-entry forms are often easier to use with buttons than with command-line flags.</span></li><li><span class="check">★</span><span>Event-driven thinking carries over to web front ends, mobile apps, game loops and asynchronous servers, so this one lesson pays off in many places.</span></li><li><span class="check">★</span><span>Splitting a program into a model and a view is a core design habit, and a to-do app is a small, friendly place to practise it.</span></li><li><span class="check">★</span><span>A visible program is motivating: seeing your own window respond to a click is a great confidence boost for a beginner.</span></li></ul></div></section>
+
+<section id="lesson-1" aria-labelledby="lesson-1-h"><div class="page-col">
+<div class="section-label">Lesson 1 of 8</div>
+<h2 id="lesson-1-h">Your first window and the event loop</h2>
+<p>Every Tkinter program starts with a root window, created with <code>tk.Tk()</code>. You can then set its title and size, add widgets to it, and finally call <code>root.mainloop()</code>. That last call is not decoration: it starts the event loop, which keeps the window alive, repaints it and waits for the user. Code written after <code>mainloop()</code> does not run until the window is closed.</p>
+<p>A widget is any visible element: a <code>Label</code> shows text, a <code>Button</code> can be clicked, an <code>Entry</code> is a one-line text box and a <code>Listbox</code> shows a list of choices. You create a widget by passing its parent as the first argument, for example <code>ttk.Label(root, text=&#x27;Hello&#x27;)</code>. Creating the widget does not show it. It appears only after you place it with a geometry manager such as <code>pack()</code> or <code>grid()</code>, which is the subject of the next section.</p>
+<p>I import <code>tkinter as tk</code> for the classic widgets and <code>from tkinter import ttk</code> for the themed ones. The themed widgets look more native on every platform, so I use them whenever a ttk version exists. The example below is the smallest useful program: a label, a button that changes the label, and the event loop. Save it as a file and run it with Python on your own machine.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">first_window.py</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import tkinter as tk
+from tkinter import ttk
+
+def on_click():
+    label.config(text=&quot;You clicked the button!&quot;)
+
+root = tk.Tk()
+root.title(&quot;My first window&quot;)
+root.geometry(&quot;320x160&quot;)
+
+label = ttk.Label(root, text=&quot;Hello, Tkinter&quot;)
+label.pack(pady=20)
+
+button = ttk.Button(root, text=&quot;Click me&quot;, command=on_click)
+button.pack()
+
+root.mainloop()</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-2</span><span>Import the classic module as <code>tk</code> and the themed widgets as <code>ttk</code>.</span></li><li><span class="ln">4-5</span><span>A callback function. Tkinter will call it when the button is pressed. It changes the label text with <code>config</code>.</span></li><li><span class="ln">7-9</span><span>Create the root window, set a title and give it a size of 320 by 160 pixels.</span></li><li><span class="ln">11-12</span><span>Make a label inside the root window and place it with <code>pack</code>, adding vertical padding.</span></li><li><span class="ln">14-15</span><span>Make a button, pass the function name (without parentheses) as <code>command</code>, and pack it.</span></li><li><span class="ln">17</span><span>Start the event loop. The program waits here until the window closes.</span></li></ol></div>
+<div class="callout callout-warn"><span>⚠️</span><p>Write <code>command=on_click</code>, not <code>command=on_click()</code>. With the parentheses you call the function immediately and give Tkinter its return value (<code>None</code>) instead of the function.</p></div>
+</div></section>
+<section id="lesson-2" aria-labelledby="lesson-2-h"><div class="page-col">
+<div class="section-label">Lesson 2 of 8</div>
+<h2 id="lesson-2-h">Laying out widgets with pack and grid</h2>
+<p>A geometry manager decides where each widget goes and how big it is. The two you will use most are <code>pack</code> and <code>grid</code>. <code>pack</code> stacks widgets one after another against a side of the window: top to bottom by default, or left to right with <code>side=&#x27;left&#x27;</code>. It is perfect for toolbars and simple vertical layouts. <code>grid</code> places widgets in rows and columns like a spreadsheet, which is the natural fit for forms where labels line up above input boxes.</p>
+<p>There is one rule you must remember: <strong>never mix <code>pack</code> and <code>grid</code> inside the same parent container</strong>, because the two managers will fight over the space and your program may freeze. If you need both, put a <code>Frame</code> inside the window, and let each frame use its own manager. Frames are invisible boxes that group widgets, and thinking in nested frames is how larger layouts are built.</p>
+<p>Two options control resizing. <code>sticky</code> (grid) or <code>fill</code> (pack) says how a widget stretches inside its cell, and <code>weight</code> on <code>columnconfigure</code> and <code>rowconfigure</code> says which columns and rows grow when the window is enlarged. Without a weight, a column keeps its natural size, so a text box will not follow the window edge. The form below uses grid, and after it you can run a pure-Python model that works out how a grid is sized, so the idea of rows and columns taking the largest widget is clear.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">grid_form.py</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import tkinter as tk
+from tkinter import ttk
+
+root = tk.Tk()
+root.title(&quot;Sign-up form&quot;)
+
+form = ttk.Frame(root, padding=12)
+form.grid(row=0, column=0, sticky=&quot;nsew&quot;)
+root.columnconfigure(0, weight=1)
+root.rowconfigure(0, weight=1)
+
+ttk.Label(form, text=&quot;Name&quot;).grid(row=0, column=0, sticky=&quot;w&quot;, pady=4)
+name_entry = ttk.Entry(form, width=28)
+name_entry.grid(row=0, column=1, sticky=&quot;ew&quot;, padx=(8, 0))
+
+ttk.Label(form, text=&quot;Email&quot;).grid(row=1, column=0, sticky=&quot;w&quot;, pady=4)
+email_entry = ttk.Entry(form, width=28)
+email_entry.grid(row=1, column=1, sticky=&quot;ew&quot;, padx=(8, 0))
+
+ttk.Button(form, text=&quot;Submit&quot;).grid(row=2, column=1, sticky=&quot;e&quot;, pady=(10, 0))
+form.columnconfigure(1, weight=1)
+
+root.mainloop()</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4-5</span><span>Create the window and give it a title.</span></li><li><span class="ln">7-10</span><span>Put a padded frame in the window using grid, and give the window&#x27;s only row and column a weight so the frame grows with the window.</span></li><li><span class="ln">12-14</span><span>Row 0: a label in column 0 aligned to the west edge (<code>sticky=&#x27;w&#x27;</code>) and an entry in column 1 that stretches east-west with <code>sticky=&#x27;ew&#x27;</code>.</span></li><li><span class="ln">16-18</span><span>Row 1 repeats the pattern for an email field.</span></li><li><span class="ln">20-21</span><span>A submit button in column 1 aligned to the east, then a weight on column 1 so the entry boxes stretch when the window is resized.</span></li><li><span class="ln">23</span><span>Start the event loop.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Model: how grid sizes columns and rows</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre># A tiny model of how grid decides column widths and row heights.
+widgets = {
+    (0, 0): (&quot;Name label&quot;, 40, 18),
+    (0, 1): (&quot;Name entry&quot;, 200, 22),
+    (1, 0): (&quot;Email label&quot;, 46, 18),
+    (1, 1): (&quot;Email entry&quot;, 200, 22),
+    (2, 1): (&quot;Submit&quot;, 80, 26),
+}
+
+def grid_sizes(items):
+    cols, rows = {}, {}
+    for (r, c), (_, w, h) in items.items():
+        cols[c] = max(cols.get(c, 0), w)
+        rows[r] = max(rows.get(r, 0), h)
+    return cols, rows
+
+cols, rows = grid_sizes(widgets)
+print(&quot;column widths:&quot;, dict(sorted(cols.items())))
+print(&quot;row heights:  &quot;, dict(sorted(rows.items())))
+print(&quot;natural window size:&quot;, sum(cols.values()), &quot;x&quot;, sum(rows.values()))
+
+def distribute(extra, weights):
+    total = sum(weights.values())
+    return {k: round(extra * w / total) if total else 0 for k, w in weights.items()}
+
+print(&quot;extra 100px with weights {0:0, 1:1}:&quot;, distribute(100, {0: 0, 1: 1}))
+print(&quot;extra 90px with weights {0:1, 1:2}:&quot;, distribute(90, {0: 1, 1: 2}))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>column widths: {0: 46, 1: 200}
+row heights:   {0: 22, 1: 22, 2: 26}
+natural window size: 246 x 70
+extra 100px with weights {0:0, 1:1}: {0: 0, 1: 100}
+extra 90px with weights {0:1, 1:2}: {0: 30, 1: 60}</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-8</span><span>Describe widgets by their (row, column) cell and a pixel width and height. The numbers are invented for the demonstration.</span></li><li><span class="ln">10-15</span><span>A grid column is as wide as its widest widget and a row is as tall as its tallest, so we take the maximum per column and per row.</span></li><li><span class="ln">17-20</span><span>Print the sizes and the natural size of the window, which is the sum of all columns by the sum of all rows.</span></li><li><span class="ln">22-24</span><span>Extra space from a resized window is shared out in proportion to each column&#x27;s weight. A weight of 0 gets none.</span></li><li><span class="ln">26-27</span><span>With weights 0 and 1 the second column takes everything. With weights 1 and 2 it gets two thirds.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>When a layout looks wrong, give the frames a temporary background colour. It shows you instantly which container is taking the space.</p></div>
+</div></section>
+<section id="lesson-3" aria-labelledby="lesson-3-h"><div class="page-col">
+<div class="section-label">Lesson 3 of 8</div>
+<h2 id="lesson-3-h">Events, callbacks and bind</h2>
+<p>A <strong>callback</strong> is a function you give to Tkinter so that it can call you back later. The <code>command=</code> option of a button is the simplest kind. For everything else, such as key presses, mouse movement, focus changes or window resizing, you use <code>widget.bind(sequence, function)</code>. The sequence is a short string in angle brackets, like <code>&lt;Return&gt;</code>, <code>&lt;Button-1&gt;</code> (left click), <code>&lt;KeyPress&gt;</code> or <code>&lt;Configure&gt;</code>.</p>
+<p>A function bound with <code>bind</code> receives one argument, an <strong>event</strong> object that describes what happened. Useful attributes include <code>event.x</code> and <code>event.y</code> for the mouse position, <code>event.char</code> and <code>event.keysym</code> for the key pressed, and <code>event.widget</code> for the widget that received it. A <code>command</code> callback receives nothing, so a function that works for both a click and a key press is usually written as <code>def handler(event=None)</code>.</p>
+<p>Events travel through a <strong>binding hierarchy</strong>: first the widget, then its class, then the toplevel window, then all widgets, and you can stop the chain by returning the string <code>&#x27;break&#x27;</code>. You rarely need this on day one, but it explains why a shortcut bound on the root window works even when a child widget has the focus. The static block shows several bindings in a real window. The runnable block that follows builds a little event loop from a queue and a dictionary of handlers, so you can see what <code>mainloop()</code> is actually doing.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">events.py</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import tkinter as tk
+from tkinter import ttk
+
+root = tk.Tk()
+root.title(&quot;Events&quot;)
+status = tk.StringVar(value=&quot;Move the mouse or press a key&quot;)
+ttk.Label(root, textvariable=status, padding=20).pack()
+
+def on_click(event):
+    status.set(f&quot;Clicked at x={event.x}, y={event.y}&quot;)
+
+def on_key(event):
+    status.set(f&quot;Key pressed: {event.keysym!r}&quot;)
+
+def on_enter(event=None):
+    status.set(&quot;You pressed Enter&quot;)
+
+root.bind(&quot;&lt;Button-1&gt;&quot;, on_click)
+root.bind(&quot;&lt;KeyPress&gt;&quot;, on_key)
+root.bind(&quot;&lt;Return&gt;&quot;, on_enter)
+
+root.mainloop()</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-4</span><span>Import, create the window and set a title.</span></li><li><span class="ln">5-6</span><span>A <code>StringVar</code> holds the text shown in the label. The label watches it through <code>textvariable</code>.</span></li><li><span class="ln">8-9</span><span>A handler for left clicks. Because it is bound, it receives an event with the mouse position.</span></li><li><span class="ln">11-12</span><span>A handler for any key. <code>event.keysym</code> is the key&#x27;s name, such as <code>a</code> or <code>space</code>.</span></li><li><span class="ln">14-15</span><span>A handler for Enter. The default <code>event=None</code> means it also works as a button command.</span></li><li><span class="ln">17-19</span><span>Bind each sequence to its handler on the root window. When several bindings match, the most specific one runs, here <code>&lt;Return&gt;</code> rather than the generic key one, on the same widget.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Model: an event loop from a queue</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>from collections import deque
+
+class MiniLoop:
+    &quot;&quot;&quot;What mainloop() does, without a window.&quot;&quot;&quot;
+    def __init__(self):
+        self.queue = deque()
+        self.handlers = {}
+        self.log = []
+        self.running = True
+
+    def bind(self, name, func):
+        self.handlers.setdefault(name, []).append(func)
+
+    def post(self, name, **data):
+        self.queue.append((name, data))
+
+    def run(self):
+        while self.running and self.queue:
+            name, data = self.queue.popleft()
+            for func in self.handlers.get(name, []):
+                func(**data)
+            if not self.handlers.get(name):
+                self.log.append(f&quot;ignored {name}&quot;)
+
+loop = MiniLoop()
+clicks = []
+
+def handle_click(x, y):
+    clicks.append((x, y))
+    loop.log.append(f&quot;click at {x},{y}&quot;)
+
+def handle_key(key):
+    loop.log.append(f&quot;key {key}&quot;)
+    if key == &quot;Escape&quot;:
+        loop.running = False
+
+loop.bind(&quot;click&quot;, handle_click)
+loop.bind(&quot;key&quot;, handle_key)
+
+loop.post(&quot;click&quot;, x=10, y=20)
+loop.post(&quot;key&quot;, key=&quot;a&quot;)
+loop.post(&quot;resize&quot;, w=800, h=600)
+loop.post(&quot;key&quot;, key=&quot;Escape&quot;)
+loop.post(&quot;click&quot;, x=99, y=99)
+
+loop.run()
+print(&quot;\n&quot;.join(loop.log))
+print(&quot;clicks handled:&quot;, clicks)
+print(&quot;events left in queue:&quot;, len(loop.queue))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>click at 10,20
+key a
+ignored resize
+key Escape
+clicks handled: [(10, 20)]
+events left in queue: 1</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-9</span><span>A small class with a queue of waiting events, a table of handlers per event name, a log and a running flag.</span></li><li><span class="ln">11-12</span><span><code>bind</code> registers a function under an event name, just as <code>widget.bind</code> does.</span></li><li><span class="ln">14-15</span><span><code>post</code> is what the operating system does when something happens: it puts an event on the queue.</span></li><li><span class="ln">17-23</span><span><code>run</code> is the loop. It takes the oldest event, calls every handler registered for it, and notes events nobody listens for.</span></li><li><span class="ln">26-35</span><span>Two handlers. The key handler stops the loop when it sees Escape, like closing the window.</span></li><li><span class="ln">37-47</span><span>Register the handlers, post five events including one nobody handles, run the loop and print the results.</span></li></ol></div>
+<p>Look at the final line of output: the last click is still waiting in the queue because the loop stopped at Escape. A real window behaves the same way. Once you call <code>destroy()</code>, events that have not been handled are simply discarded.</p>
+</div></section>
+<section id="lesson-4" aria-labelledby="lesson-4-h"><div class="page-col">
+<div class="section-label">Lesson 4 of 8</div>
+<h2 id="lesson-4-h">StringVar and sharing state with widgets</h2>
+<p>Tkinter has special variable classes: <code>StringVar</code>, <code>IntVar</code>, <code>DoubleVar</code> and <code>BooleanVar</code>. You attach one to a widget with <code>textvariable=</code> (or <code>variable=</code> for checkbuttons and radiobuttons), and then the widget and your code share a single value. Call <code>var.set(&#x27;text&#x27;)</code> and the label updates by itself. Call <code>var.get()</code> and you read what the user typed. You do not need to touch the widget directly.</p>
+<p>That sharing is the same pattern as an <strong>observable value</strong> in other frameworks: whenever the value changes, anything interested is notified. You can add your own listener with <code>var.trace_add(&#x27;write&#x27;, callback)</code>. This is how you build a live search box that filters as you type, or a label that shows the character count.</p>
+<p>A plain Python variable cannot do this, because Tkinter has no way to know it changed. To see what a <code>StringVar</code> does behind the scenes, the block below builds a miniature one with a list of observers and uses it to mirror an entry box into a character counter, with no window needed.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">stringvar_trace.py</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import tkinter as tk
+from tkinter import ttk
+
+root = tk.Tk()
+root.title(&quot;Live counter&quot;)
+
+text = tk.StringVar()
+count = tk.StringVar(value=&quot;0 characters&quot;)
+
+def update(*args):
+    count.set(f&quot;{len(text.get())} characters&quot;)
+
+text.trace_add(&quot;write&quot;, update)
+
+ttk.Entry(root, textvariable=text, width=30).pack(padx=12, pady=(12, 4))
+ttk.Label(root, textvariable=count).pack(pady=(0, 12))
+
+root.mainloop()</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4-5</span><span>Create the window.</span></li><li><span class="ln">7-8</span><span>Two string variables: one for the entry, one for the label that reports the length.</span></li><li><span class="ln">10-11</span><span>A callback. Tkinter passes three internal arguments to trace callbacks, so I accept and ignore them with <code>*args</code>.</span></li><li><span class="ln">13</span><span><code>trace_add(&#x27;write&#x27;, ...)</code> runs the callback every time the text variable changes, in other words on every keystroke.</span></li><li><span class="ln">15-16</span><span>The entry writes into <code>text</code>, the label reads from <code>count</code>. We never touch the widgets again.</span></li><li><span class="ln">18</span><span>Run the loop.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Model: a StringVar with observers</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>class Var:
+    &quot;&quot;&quot;A miniature StringVar: a value plus observers.&quot;&quot;&quot;
+    def __init__(self, value=&quot;&quot;):
+        self._value = value
+        self._observers = []
+
+    def get(self):
+        return self._value
+
+    def set(self, value):
+        if value != self._value:
+            self._value = value
+            for callback in list(self._observers):
+                callback(self)
+
+    def trace(self, callback):
+        self._observers.append(callback)
+
+text = Var()
+count = Var(&quot;0 characters&quot;)
+history = []
+
+def update(var):
+    count.set(f&quot;{len(var.get())} characters&quot;)
+
+text.trace(update)
+count.trace(lambda v: history.append(v.get()))
+
+for typed in [&quot;h&quot;, &quot;he&quot;, &quot;hel&quot;, &quot;hel&quot;, &quot;hello&quot;, &quot;hell&quot;]:
+    text.set(typed)      # as if the user typed or deleted
+
+print(&quot;final text:&quot;, text.get())
+print(&quot;label shows:&quot;, count.get())
+print(&quot;label updates:&quot;, history)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>final text: hell
+label shows: 4 characters
+label updates: [&#x27;1 characters&#x27;, &#x27;2 characters&#x27;, &#x27;3 characters&#x27;, &#x27;5 characters&#x27;, &#x27;4 characters&#x27;]</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-5</span><span>A variable object stores its value and a list of observers (callbacks).</span></li><li><span class="ln">7-8</span><span><code>get</code> returns the stored value.</span></li><li><span class="ln">10-15</span><span><code>set</code> only notifies when the value really changes, then calls each observer with the variable.</span></li><li><span class="ln">17-18</span><span><code>trace</code> adds an observer, our version of <code>trace_add</code>.</span></li><li><span class="ln">20-26</span><span>Two variables, a list that records what the label showed, and the update rule that copies the length across.</span></li><li><span class="ln">28-29</span><span>Chain another observer on <code>count</code> that records each label text.</span></li><li><span class="ln">31-32</span><span>Simulate six edits. The repeated <code>hel</code> does not change the value, so no notification fires.</span></li><li><span class="ln">34-36</span><span>Print the results: the variable always ends consistent with the last edit.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>Keep a reference to your variable (assign it to a name). If the only reference to a <code>StringVar</code> disappears, it may be garbage collected and the widget will go blank.</p></div>
+</div></section>
+<div class="ad-slot page-col"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+<section id="lesson-5" aria-labelledby="lesson-5-h"><div class="page-col">
+<div class="section-label">Lesson 5 of 8</div>
+<h2 id="lesson-5-h">Entry and Listbox: reading input and showing lists</h2>
+<p>The <code>Entry</code> widget is a single-line text box. <code>entry.get()</code> returns what is typed, <code>entry.delete(0, tk.END)</code> clears it and <code>entry.insert(0, &#x27;text&#x27;)</code> puts text in. The <strong>Listbox</strong> shows a list of strings. <code>listbox.insert(tk.END, item)</code> appends one, <code>listbox.delete(index)</code> removes one, and <code>listbox.curselection()</code> returns a tuple of the selected indexes, which is empty when nothing is selected. Always check that tuple before you use it, or you will get an <code>IndexError</code> the first time someone presses Delete with nothing chosen.</p>
+<p>A Listbox only stores text. It has no idea what a task or a contact is, so the real data should live in your own list of Python objects and the Listbox is only a view of it. When the data changes you redraw the view: clear the Listbox and insert every item again. This is slightly wasteful, but it keeps the two from drifting out of step, which is the commonest bug in beginner GUIs.</p>
+<p>Also notice the pattern for validating input before you act on it: read, strip, check that it is not empty, and only then add. The example is a small name-list manager. Run it locally and notice how the Delete key, the Add button and the Return key all lead to the same two functions. Reusing small functions is much easier to debug than three copies of the same code.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">name_list.py</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import tkinter as tk
+from tkinter import ttk, messagebox
+
+names = []
+
+def refresh():
+    listbox.delete(0, tk.END)
+    for name in names:
+        listbox.insert(tk.END, name)
+
+def add(event=None):
+    name = entry.get().strip()
+    if not name:
+        messagebox.showinfo(&quot;Empty&quot;, &quot;Type a name first.&quot;)
+        return
+    names.append(name)
+    entry.delete(0, tk.END)
+    refresh()
+
+def remove(event=None):
+    selection = listbox.curselection()
+    if not selection:
+        return
+    del names[selection[0]]
+    refresh()
+
+root = tk.Tk()
+root.title(&quot;Name list&quot;)
+entry = ttk.Entry(root, width=26)
+entry.grid(row=0, column=0, padx=8, pady=8)
+ttk.Button(root, text=&quot;Add&quot;, command=add).grid(row=0, column=1, padx=(0, 8))
+listbox = tk.Listbox(root, height=8)
+listbox.grid(row=1, column=0, columnspan=2, sticky=&quot;nsew&quot;, padx=8)
+ttk.Button(root, text=&quot;Delete selected&quot;, command=remove).grid(row=2, column=0, columnspan=2, pady=8)
+
+entry.bind(&quot;&lt;Return&gt;&quot;, add)
+listbox.bind(&quot;&lt;Delete&gt;&quot;, remove)
+entry.focus()
+root.mainloop()</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-4</span><span>Imports, including <code>messagebox</code> for pop-up dialogs, and our real data list.</span></li><li><span class="ln">6-9</span><span><code>refresh</code> redraws the Listbox from the data: clear everything, then insert each name.</span></li><li><span class="ln">11-18</span><span><code>add</code> reads the entry, strips spaces, shows a message if empty, otherwise stores the name, clears the entry and redraws.</span></li><li><span class="ln">20-25</span><span><code>remove</code> guards against an empty selection, then deletes the matching item from the list and redraws.</span></li><li><span class="ln">27-36</span><span>Build the layout with grid: an entry and Add button on row 0, the Listbox on row 1 spanning two columns, the Delete button on row 2.</span></li><li><span class="ln">38-41</span><span>Bind Return in the entry to <code>add</code> and Delete in the list to <code>remove</code>, put the cursor in the entry, and start the loop.</span></li></ol></div>
+<div class="callout callout-info"><span>ℹ️</span><p><code>messagebox</code> and <code>filedialog</code> are also part of the standard library. They give you ready-made dialogs for warnings, yes/no questions and choosing files.</p></div>
+</div></section>
+<section id="lesson-6" aria-labelledby="lesson-6-h"><div class="page-col">
+<div class="section-label">Lesson 6 of 8</div>
+<h2 id="lesson-6-h">Separate the model from the view: a testable TodoModel</h2>
+<p>Before we build the to-do app, I want to show you the habit that separates tidy GUI code from tangled GUI code. Put the <strong>data and rules</strong> in one class that knows nothing about Tkinter, and put the widgets in another. The first is called the model and the second the view. The model can be tested in a few lines, in a browser or in a test suite, because it needs no window.</p>
+<p>To keep the view up to date without the model knowing about it, we use the <strong>observer pattern</strong>. The model keeps a list of callbacks. Whenever a task is added, removed or toggled, it calls each one. The view registers a callback that redraws the Listbox. If you later add a second view, such as a counter in the title bar, you register one more callback and change nothing else.</p>
+<p>The model below is exactly the one used in the finished app in the next section, and you can press Run to see it work. It also includes a <code>summary</code> method and JSON export, which the app uses for saving. Notice that every rule, such as ignoring blank titles and trimming spaces, is in one place.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">TodoModel with observers</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import json
+from dataclasses import dataclass, asdict
+
+@dataclass
+class Task:
+    title: str
+    done: bool = False
+
+class TodoModel:
+    def __init__(self):
+        self.tasks = []
+        self._observers = []
+
+    def subscribe(self, callback):
+        self._observers.append(callback)
+
+    def _notify(self):
+        for callback in self._observers:
+            callback(self)
+
+    def add(self, title):
+        title = title.strip()
+        if not title:
+            return False
+        self.tasks.append(Task(title))
+        self._notify()
+        return True
+
+    def remove(self, index):
+        if 0 &lt;= index &lt; len(self.tasks):
+            del self.tasks[index]
+            self._notify()
+            return True
+        return False
+
+    def toggle(self, index):
+        if 0 &lt;= index &lt; len(self.tasks):
+            self.tasks[index].done = not self.tasks[index].done
+            self._notify()
+            return True
+        return False
+
+    def summary(self):
+        done = sum(t.done for t in self.tasks)
+        return f&quot;{done} of {len(self.tasks)} done&quot;
+
+    def to_json(self):
+        return json.dumps([asdict(t) for t in self.tasks], indent=2)
+
+    def load_json(self, text):
+        self.tasks = [Task(**item) for item in json.loads(text)]
+        self._notify()
+
+model = TodoModel()
+seen = []
+model.subscribe(lambda m: seen.append(m.summary()))
+
+print(model.add(&quot;  Buy rice  &quot;))
+print(model.add(&quot;   &quot;))
+model.add(&quot;Write lesson&quot;)
+model.add(&quot;Call the bank&quot;)
+model.toggle(1)
+print(model.toggle(9))
+model.remove(0)
+
+for i, t in enumerate(model.tasks):
+    print(i, &quot;[x]&quot; if t.done else &quot;[ ]&quot;, t.title)
+print(&quot;observer saw:&quot;, seen)
+
+saved = model.to_json()
+copy = TodoModel()
+copy.load_json(saved)
+print(&quot;round trip equal:&quot;, copy.tasks == model.tasks)
+print(saved)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>True
+False
+False
+0 [x] Write lesson
+1 [ ] Call the bank
+observer saw: [&#x27;0 of 1 done&#x27;, &#x27;0 of 2 done&#x27;, &#x27;0 of 3 done&#x27;, &#x27;1 of 3 done&#x27;, &#x27;1 of 2 done&#x27;]
+round trip equal: True
+[
+  {
+    &quot;title&quot;: &quot;Write lesson&quot;,
+    &quot;done&quot;: true
+  },
+  {
+    &quot;title&quot;: &quot;Call the bank&quot;,
+    &quot;done&quot;: false
+  }
+]</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-6</span><span>A <code>Task</code> is a tiny dataclass holding a title and a done flag, which makes it easy to convert to and from JSON.</span></li><li><span class="ln">8-15</span><span>The model keeps the task list and a list of observers. <code>subscribe</code> adds a callback.</span></li><li><span class="ln">17-19</span><span><code>_notify</code> calls every observer with the model. The model never imports Tkinter.</span></li><li><span class="ln">21-34</span><span><code>add</code> trims spaces and refuses blank titles. <code>remove</code> and <code>toggle</code> check the index is valid. Each change that really happens triggers a notification and returns True.</span></li><li><span class="ln">36-52</span><span>A summary string, plus JSON export and import with <code>asdict</code>, ready for saving to disk.</span></li><li><span class="ln">54-56</span><span>Create a model and subscribe an observer that records the summary after each change.</span></li><li><span class="ln">58-66</span><span>Exercise it: a padded title is stored, a blank one is refused, an out-of-range toggle returns False, and one task is removed.</span></li><li><span class="ln">68-72</span><span>Print the remaining tasks and every summary the observer saw.</span></li><li><span class="ln">74-78</span><span>Save to JSON, load into a fresh model and check the two are equal. Then print the JSON text.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>Because the model is plain Python, the same class works unchanged under a command-line interface or a web page. That is the real payoff of separating it from the window.</p></div>
+</div></section>
+<section id="lesson-7" aria-labelledby="lesson-7-h"><div class="page-col">
+<div class="section-label">Lesson 7 of 8</div>
+<h2 id="lesson-7-h">A complete to-do app</h2>
+<p>Now we join everything. The app has an entry to type a task, an Add button, a Listbox that shows tasks with a check mark for completed ones, buttons to toggle and delete, a status label showing how many are done, and automatic saving to a JSON file in the current folder. It uses the same <code>TodoModel</code> as before, so I only show the pieces that change: the view class and the start-up code.</p>
+<p>The important line is the subscription in <code>__init__</code>: <code>self.model.subscribe(self.refresh)</code>. After that, the view never changes the Listbox directly when the user acts. It tells the model (<code>self.model.add(...)</code>), the model notifies, and <code>refresh</code> redraws. This one-way flow makes bugs easy to find, because there is exactly one place that draws the list. One more thing: saving also runs from an observer, so every change is stored, and closing the window by accident loses nothing.</p>
+<p>Run it with <code>python todo_app.py</code>. Try pressing Return in the entry, double-clicking a task to toggle it and selecting a task and pressing the Delete button. To extend it, you could add an Edit button, a filter for unfinished tasks, due dates or a dark theme with <code>ttk.Style</code>. Each of those is a small change in the view with the rules kept in the model, which is exactly why we separated them.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">todo_app.py</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import json
+import tkinter as tk
+from dataclasses import dataclass, asdict
+from pathlib import Path
+from tkinter import ttk, messagebox
+
+SAVE_FILE = Path(&quot;todo_tasks.json&quot;)
+
+
+@dataclass
+class Task:
+    title: str
+    done: bool = False
+
+
+class TodoModel:
+    def __init__(self):
+        self.tasks = []
+        self._observers = []
+
+    def subscribe(self, callback):
+        self._observers.append(callback)
+
+    def _notify(self):
+        for callback in self._observers:
+            callback(self)
+
+    def add(self, title):
+        title = title.strip()
+        if not title:
+            return False
+        self.tasks.append(Task(title))
+        self._notify()
+        return True
+
+    def remove(self, index):
+        if 0 &lt;= index &lt; len(self.tasks):
+            del self.tasks[index]
+            self._notify()
+
+    def toggle(self, index):
+        if 0 &lt;= index &lt; len(self.tasks):
+            self.tasks[index].done = not self.tasks[index].done
+            self._notify()
+
+    def summary(self):
+        done = sum(t.done for t in self.tasks)
+        return f&quot;{done} of {len(self.tasks)} done&quot;
+
+    def save(self, path):
+        data = [asdict(t) for t in self.tasks]
+        path.write_text(json.dumps(data, indent=2), encoding=&quot;utf-8&quot;)
+
+    def load(self, path):
+        if path.exists():
+            items = json.loads(path.read_text(encoding=&quot;utf-8&quot;))
+            self.tasks = [Task(**item) for item in items]
+
+
+class TodoApp:
+    def __init__(self, root, model):
+        self.root = root
+        self.model = model
+        root.title(&quot;To-do list&quot;)
+        root.geometry(&quot;360x420&quot;)
+        root.minsize(300, 320)
+
+        self.new_title = tk.StringVar()
+        self.status = tk.StringVar()
+
+        top = ttk.Frame(root, padding=10)
+        top.pack(fill=&quot;x&quot;)
+        self.entry = ttk.Entry(top, textvariable=self.new_title)
+        self.entry.pack(side=&quot;left&quot;, fill=&quot;x&quot;, expand=True)
+        ttk.Button(top, text=&quot;Add&quot;, command=self.add).pack(side=&quot;left&quot;, padx=(6, 0))
+
+        middle = ttk.Frame(root, padding=(10, 0))
+        middle.pack(fill=&quot;both&quot;, expand=True)
+        self.listbox = tk.Listbox(middle, activestyle=&quot;none&quot;)
+        scroll = ttk.Scrollbar(middle, command=self.listbox.yview)
+        self.listbox.config(yscrollcommand=scroll.set)
+        self.listbox.pack(side=&quot;left&quot;, fill=&quot;both&quot;, expand=True)
+        scroll.pack(side=&quot;right&quot;, fill=&quot;y&quot;)
+
+        bottom = ttk.Frame(root, padding=10)
+        bottom.pack(fill=&quot;x&quot;)
+        ttk.Button(bottom, text=&quot;Toggle done&quot;, command=self.toggle).pack(side=&quot;left&quot;)
+        ttk.Button(bottom, text=&quot;Delete&quot;, command=self.delete).pack(side=&quot;left&quot;, padx=6)
+        ttk.Label(bottom, textvariable=self.status).pack(side=&quot;right&quot;)
+
+        self.entry.bind(&quot;&lt;Return&gt;&quot;, self.add)
+        self.listbox.bind(&quot;&lt;Double-Button-1&gt;&quot;, self.toggle)
+        self.model.subscribe(self.refresh)
+        self.model.subscribe(lambda m: m.save(SAVE_FILE))
+        self.refresh(self.model)
+        self.entry.focus()
+
+    def selected(self):
+        picked = self.listbox.curselection()
+        return picked[0] if picked else None
+
+    def add(self, event=None):
+        if self.model.add(self.new_title.get()):
+            self.new_title.set(&quot;&quot;)
+        else:
+            messagebox.showinfo(&quot;Nothing to add&quot;, &quot;Please type a task first.&quot;)
+
+    def toggle(self, event=None):
+        index = self.selected()
+        if index is not None:
+            self.model.toggle(index)
+
+    def delete(self):
+        index = self.selected()
+        if index is not None:
+            self.model.remove(index)
+
+    def refresh(self, model):
+        self.listbox.delete(0, tk.END)
+        for task in model.tasks:
+            mark = &quot;[x]&quot; if task.done else &quot;[ ]&quot;
+            self.listbox.insert(tk.END, f&quot;{mark} {task.title}&quot;)
+        self.status.set(model.summary())
+
+
+def main():
+    root = tk.Tk()
+    model = TodoModel()
+    model.load(SAVE_FILE)
+    TodoApp(root, model)
+    root.mainloop()
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-7</span><span>Imports, plus the name of the JSON file used for saving.</span></li><li><span class="ln">10-14</span><span>The <code>Task</code> dataclass, same as before.</span></li><li><span class="ln">17-61</span><span>The <code>TodoModel</code>: add, remove, toggle and summary rules, observers, and <code>save</code> and <code>load</code> for JSON on disk. No Tkinter code inside.</span></li><li><span class="ln">64-70</span><span>The view class receives the window and a model, sets the title, size and a minimum size.</span></li><li><span class="ln">72-73</span><span>Two StringVars: one for the new task text and one for the status line.</span></li><li><span class="ln">75-80</span><span>Top row: an entry that stretches and an Add button, packed side by side inside a frame.</span></li><li><span class="ln">82-88</span><span>Middle: a Listbox with a scrollbar wired both ways (<code>yview</code> and <code>yscrollcommand</code>).</span></li><li><span class="ln">90-94</span><span>Bottom row: toggle and delete buttons on the left, the status label on the right.</span></li><li><span class="ln">96-102</span><span>Bind Return and double-click, then subscribe two observers: one redraws the list and one saves to disk. Draw once at the start and focus the entry.</span></li><li><span class="ln">104-106</span><span>Helper that returns the selected index or None.</span></li><li><span class="ln">108-112</span><span>Add clears the entry on success, or explains the problem with a dialog.</span></li><li><span class="ln">114-123</span><span>Toggle and delete act only if something is selected.</span></li><li><span class="ln">125-130</span><span><code>refresh</code> is the only place the Listbox is drawn. It also updates the status text.</span></li><li><span class="ln">133-138</span><span>Start-up: create the window and model, load saved tasks, build the app, and start the loop.</span></li><li><span class="ln">141-142</span><span>The usual guard so the file can also be imported without opening a window.</span></li></ol></div>
+<div class="callout callout-warn"><span>⚠️</span><p>The Tkinter code here was syntax-checked but not run in this web page. Try it on your computer and, if something differs on your system, check your Python version and that Tk is installed (some Linux distributions package it separately as python3-tk).</p></div>
+</div></section>
+<section id="lesson-8" aria-labelledby="lesson-8-h"><div class="page-col">
+<div class="section-label">Lesson 8 of 8</div>
+<h2 id="lesson-8-h">Simulating the whole app without a window</h2>
+<p>A good test of the separation is to drive the application logic without any window at all. Below I write a tiny fake view with the same job as <code>TodoApp</code>: it receives a notification and redraws a list of strings. I then feed it a script of user actions (typing, clicking Add, selecting an item, toggling it) and check the result. This is also how real projects test GUI behaviour: they do not click pixels, they call the same methods the widgets would call.</p>
+<p>The script also shows a classic bug. After adding or deleting, the selection in a real Listbox is cleared by the redraw, so a user action that depends on the earlier selection will not work. The fake view tracks the selection as a number and resets it on every refresh to model this, and the final assertion proves our logic copes. Pay attention to how few lines it takes.</p>
+<p>If you outgrow Tkinter, the same pattern carries to larger toolkits such as PyQt, Kivy and web front ends. The widgets change but the shape stays: a model with rules, a view that redraws on notification and handlers that translate input into model calls.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Driving the app logic with a fake view</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>from dataclasses import dataclass
+
+@dataclass
+class Task:
+    title: str
+    done: bool = False
+
+class Model:
+    def __init__(self):
+        self.tasks, self.observers = [], []
+    def subscribe(self, cb):
+        self.observers.append(cb)
+    def changed(self):
+        for cb in self.observers:
+            cb(self)
+    def add(self, title):
+        if title.strip():
+            self.tasks.append(Task(title.strip()))
+            self.changed()
+            return True
+        return False
+    def toggle(self, i):
+        self.tasks[i].done = not self.tasks[i].done
+        self.changed()
+    def remove(self, i):
+        del self.tasks[i]
+        self.changed()
+
+class FakeView:
+    &quot;&quot;&quot;Same job as TodoApp: redraw on notification, handle &#x27;clicks&#x27;.&quot;&quot;&quot;
+    def __init__(self, model):
+        self.model = model
+        self.lines = []
+        self.selected = None
+        self.typed = &quot;&quot;
+        self.redraws = 0
+        model.subscribe(self.refresh)
+
+    def refresh(self, model):
+        self.redraws += 1
+        self.selected = None          # a real Listbox loses its selection too
+        self.lines = [(&quot;[x] &quot; if t.done else &quot;[ ] &quot;) + t.title for t in model.tasks]
+
+    def type(self, text):
+        self.typed = text
+    def click_add(self):
+        if self.model.add(self.typed):
+            self.typed = &quot;&quot;
+    def select(self, i):
+        self.selected = i
+    def click_toggle(self):
+        if self.selected is not None:
+            self.model.toggle(self.selected)
+    def click_delete(self):
+        if self.selected is not None:
+            self.model.remove(self.selected)
+
+model = Model()
+view = FakeView(model)
+
+view.type(&quot;Water the plants&quot;); view.click_add()
+view.type(&quot;   &quot;);              view.click_add()      # refused, no redraw
+view.type(&quot;Pay the bill&quot;);     view.click_add()
+view.type(&quot;Plan lesson&quot;);      view.click_add()
+
+view.select(1); view.click_toggle()
+view.click_toggle()                                  # selection was cleared: no effect
+view.select(0); view.click_delete()
+
+print(&quot;\n&quot;.join(view.lines))
+print(&quot;redraws:&quot;, view.redraws)
+assert view.lines == [&quot;[x] Pay the bill&quot;, &quot;[ ] Plan lesson&quot;]
+print(&quot;assertion passed&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>[x] Pay the bill
+[ ] Plan lesson
+redraws: 5
+assertion passed</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-5</span><span>A task dataclass again.</span></li><li><span class="ln">7-25</span><span>A compact model with the same rules as <code>TodoModel</code>: observers, add (rejecting blanks), toggle, remove.</span></li><li><span class="ln">27-37</span><span>A fake view. It stores the lines a Listbox would show, the selected index, the typed text and a redraw counter, and subscribes to the model.</span></li><li><span class="ln">39-42</span><span><code>refresh</code> rebuilds the lines from the model and clears the selection, copying what a real redraw does.</span></li><li><span class="ln">44-58</span><span>Methods that mirror the user&#x27;s actions: type, click Add, select a row, toggle and delete.</span></li><li><span class="ln">60-61</span><span>Create the model and view.</span></li><li><span class="ln">63-71</span><span>Act as a user: add two tasks, try a blank one, add another, toggle the second, try toggling again with the selection lost, and delete the first.</span></li><li><span class="ln">73-77</span><span>Print the visible lines and the redraw count, then assert the exact final state.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>If a test like this passes but the real window misbehaves, the problem is in the view&#x27;s wiring, so you have narrowed the search to a small part of the code.</p></div>
+</div></section>
+
+<section id="mistakes"><div class="page-col"><div class="section-label">Avoid these</div>
+<h2>Common mistakes</h2><div class="card-grid"><div class="card mistake"><h4>❌ Calling the function in command=</h4><p>Writing <code>command=on_click()</code> runs the function once while building the window and gives Tkinter <code>None</code>. Pass the function itself, <code>command=on_click</code>, and use <code>lambda: on_click(5)</code> or <code>functools.partial</code> when you need arguments.</p></div><div class="card mistake"><h4>❌ Mixing pack and grid in one container</h4><p>Both managers try to arrange the same parent and can make the program hang without an error. Choose one manager per container and use nested <code>Frame</code> widgets when you need a mix.</p></div><div class="card mistake"><h4>❌ Doing slow work inside a callback</h4><p>While your callback runs, the event loop cannot repaint, so the window freezes. Keep callbacks short. For long jobs break the work into small pieces with <code>root.after(ms, step)</code>, or run it in a worker thread and hand the result back safely.</p></div><div class="card mistake"><h4>❌ Forgetting to keep references or check selections</h4><p>A <code>StringVar</code> or image that is garbage collected makes a widget blank, and <code>curselection()</code> returns an empty tuple when nothing is selected. Store variables on <code>self</code> and always test the selection before using <code>[0]</code>.</p></div><div class="card mistake"><h4>❌ Putting business rules in the widgets</h4><p>If validation, saving and counting live inside button handlers, you cannot test them and every new feature touches everything. Keep rules in a plain model class and let the view just display and forward user actions.</p></div></div></div></section>
+
+<section id="quiz"><div class="page-col"><div class="section-label">Check yourself</div>
+<h2>Quick quiz</h2><p>Tap an answer. I explain every one, right or wrong.</p>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q1.</strong> What does <code>root.mainloop()</code> do?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Draws the window once and returns immediately</button><button class="quiz-opt" type="button" data-i="1">Starts the event loop that waits for events and calls your callbacks</button><button class="quiz-opt" type="button" data-i="2">Creates the root window</button><button class="quiz-opt" type="button" data-i="3">Closes the window and frees memory</button></div><div class="quiz-why" hidden><code>mainloop()</code> is the event loop. It keeps the window alive and dispatches events to your functions until the window closes.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q2.</strong> Which is the correct way to attach a function to a button?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0"><code>Button(root, command=save())</code></button><button class="quiz-opt" type="button" data-i="1"><code>Button(root, command=&#x27;save&#x27;)</code></button><button class="quiz-opt" type="button" data-i="2"><code>Button(root, command=save)</code></button><button class="quiz-opt" type="button" data-i="3"><code>Button(root, onclick=save)</code></button></div><div class="quiz-why" hidden>You pass the function object, without parentheses. Parentheses would call it immediately.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q3.</strong> Which statement about geometry managers is true?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">You can freely mix <code>pack</code> and <code>grid</code> in one parent</button><button class="quiz-opt" type="button" data-i="1">Widgets appear on screen as soon as they are created</button><button class="quiz-opt" type="button" data-i="2">Use one manager per container and nest frames if you need both</button><button class="quiz-opt" type="button" data-i="3"><code>grid</code> cannot make columns resize</button></div><div class="quiz-why" hidden>Mixing managers in one container conflicts. Widgets only appear after being placed, and <code>weight</code> lets grid columns resize.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q4.</strong> What does <code>listbox.curselection()</code> return when nothing is selected?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0"><code>None</code></button><button class="quiz-opt" type="button" data-i="1"><code>-1</code></button><button class="quiz-opt" type="button" data-i="2">An empty tuple</button><button class="quiz-opt" type="button" data-i="3">It raises an exception</button></div><div class="quiz-why" hidden>It returns a tuple of selected indexes, which is empty when there is no selection, so check it before indexing.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q5.</strong> Why separate a model class from the Tkinter view?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Tkinter requires it</button><button class="quiz-opt" type="button" data-i="1">The rules can be tested without a window and reused by other views</button><button class="quiz-opt" type="button" data-i="2">It makes the window open faster</button><button class="quiz-opt" type="button" data-i="3">It removes the need for callbacks</button></div><div class="quiz-why" hidden>A plain model has no window dependency, so it is easy to test and reuse, and views simply observe it.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q6.</strong> A handler registered with <code>widget.bind(&#x27;&lt;Key&gt;&#x27;, handler)</code> receives what?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Nothing</button><button class="quiz-opt" type="button" data-i="1">The widget&#x27;s text</button><button class="quiz-opt" type="button" data-i="2">An event object describing what happened</button><button class="quiz-opt" type="button" data-i="3">The previous handler</button></div><div class="quiz-why" hidden>Bound handlers get an event with details such as <code>keysym</code>, <code>x</code>, <code>y</code> and <code>widget</code>. <code>command</code> callbacks get no arguments.</div></div>
+<div class="quiz-score" id="quizScore" hidden></div></div></section>
+
+<section id="faq"><div class="page-col"><div class="section-label">FAQ</div>
+<h2>Frequently asked questions</h2><div class="faq-list"><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Is Tkinter still worth learning?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Yes for small tools, learning and quick utilities. It is included with Python and easy to start. For a very polished or mobile-style interface, other toolkits exist, but the event-driven ideas you learn here transfer directly.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Why does my Tkinter program freeze?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Usually a callback is doing slow work, or an infinite loop runs before <code>mainloop()</code>. Keep handlers quick, split long jobs with <code>root.after</code>, and never call <code>time.sleep</code> in a callback.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Should I use tk or ttk widgets?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Prefer ttk widgets where they exist because they follow the system theme. Some classic widgets, such as <code>Listbox</code>, <code>Canvas</code> and <code>Text</code>, have no ttk equivalent and are still fine to use.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>How do I turn my script into a program I can share?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Package it with a tool such as PyInstaller, which bundles Python and your code into an executable. Check its current documentation for options, as they change between versions.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Why can&#x27;t I run these windows in my browser?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Tkinter needs the operating system&#x27;s windowing system, which a browser page does not have. That is why the Run buttons on this page use plain-Python models of the logic, and the window code is for your own computer.</p></div></div></div></div></section>
+
+<section id="summary"><div class="page-col"><div class="section-label">Recap</div>
+<h2>Key takeaways</h2><ul class="checklist"><li><span class="check">✓</span><span>A Tkinter program builds widgets, places them with a geometry manager and calls <code>mainloop()</code> to wait for events.</span></li><li><span class="check">✓</span><span>Use <code>pack</code> for simple stacks and <code>grid</code> for forms, one manager per container, with frames for nesting.</span></li><li><span class="check">✓</span><span>Callbacks are functions Tkinter calls for you: <code>command=func</code> for buttons and <code>bind()</code> for keys and mouse, which pass an event object.</span></li><li><span class="check">✓</span><span><code>StringVar</code> and friends share state between widgets and code, and <code>trace_add</code> reacts to changes.</span></li><li><span class="check">✓</span><span>Keep real data in your own objects and treat Entry and Listbox as views that you redraw.</span></li><li><span class="check">✓</span><span>A model with observers plus a thin view gives you an app that is easy to extend, save and test.</span></li></ul></div></section>
+
+<section id="next"><div class="page-col"><div class="section-label">Keep going</div>
+<h2>Next lessons</h2><div class="card-grid"><a class="card" href="python-classes.html"><div class="card-icon">📘</div><h4>Classes</h4><p>Continue learning on Poetic Bytes.</p></a><a class="card" href="python-json-csv.html"><div class="card-icon">📘</div><h4>Json Csv</h4><p>Continue learning on Poetic Bytes.</p></a><a class="card" href="python-pygame.html"><div class="card-icon">🎮</div><div class="card-meta"><h4>Game Development with Pygame</h4></div><p>Sprites, collisions, sound and a complete arcade game.</p></a><a class="card" href="python-project-ideas.html"><div class="card-icon">💡</div><div class="card-meta"><h4>50 Python Project Ideas</h4></div><p>Portfolio-ready project ideas from beginner to advanced, with feature checklists.</p></a></div>
+<p style="margin-top:1.2rem;"><a class="btn btn-outline" href="/#toc"><i class="fas fa-list"></i> Back to the full curriculum</a></p></div></section>
+</main>
+
+<footer class="page-footer" aria-label="Site footer">
+        <div class="page-col">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h5>Guided Tracks</h5>
+                    <ul>
+                        <li><a href="beginners.html">First-time dev</a></li>
+                        <li><a href="data-science.html">Data &amp; statistics</a></li>
+                        <li><a href="backend.html">Backend / Django</a></li>
+                        <li><a href="aiml.html">ML fundamentals</a></li>
+                        <li><a href="web-development.html">Web Development</a></li>
+                        <li><a href="automation.html">Automation</a></li>
+                        <li><a href="sample-programs.html">Sample Programs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>New Modules</h5>
+                    <ul>
+                        <li><a href="python-sets.html">Python Sets</a></li>
+                        <li><a href="python-modules.html">Modules &amp; Packages</a></li>
+                        <li><a href="python-exceptions.html">Exception Handling</a></li>
+                        <li><a href="python-iterators.html">Iterators &amp; Generators</a></li>
+                        <li><a href="python-async.html">Async &amp; Concurrency</a></li>
+                        <li><a href="python-decorators.html">Decorators In Depth</a></li>
+                        <li><a href="python-type-hints.html">Type Hints &amp; mypy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Toolkit</h5>
+                    <ul>
+                        <li><a href="/#debugging-heading">Debugging Guide</a></li>
+                        <li><a href="/#testing-heading">Unit Testing</a></li>
+                        <li><a href="programming-history.html">History of Python</a></li>
+                        <li><a href="cheat-sheet.html">Cheatsheets</a></li>
+                        <li><a href="snippet-library.html">Snippet library</a></li>
+                        <li><a href="code-runner.html">Code runner</a></li>
+                        <li><a href="design-patterns.html">Design Patterns</a></li>
+                        <li><a href="coding-concepts.html">Coding Concepts</a></li>
+                        <li><a href="algorithm-history.html">History of Algorithm</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Connect</h5>
+                    <ul>
+                        <li><a href="https://www.facebook.com/Glenn-Pansensoy" rel="noopener">Facebook</a></li>
+                        <li><a href="https://www.linkedin.com/in/glenn-pansensoy" rel="noopener">LinkedIn</a></li>
+                        <li><a href="https://twitter.com/PoeticGlenn" rel="noopener">Twitter</a></li>
+                        <li><a href="https://www.instagram.com/glennpansensoy" rel="noopener">Instagram</a></li>
+                        <li><a href="https://github.com/pansensoyglenn-dev" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Policies</h5>
+                    <ul>
+                        <li><a href="/#instructor">About</a></li>
+                        <li><a href="privacy.html">Data privacy</a></li>
+                        <li><a href="terms.html">Terms</a></li>
+                        <li><a href="cookie.html">Cookies</a></li>
+                        <li><a href="disclaimer.html">Disclaimers</a></li>
+                        <li><a href="accessibility.html">Accessibility</a></li>
+                        <li><a href="sitemap.html">Sitemap</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2026 Poetic Bytes · Written and maintained by <a href="https://www.linkedin.com/in/glenn-pansensoy">Glenn Junsay Pansensoy</a>.</p>
+                <p style="margin-top:.4rem;">Built with <i class="fab fa-python" style="color:#4B8BBE;"></i> | <a href="contact.html">Contact</a></p>
+            </div>
+        </div>
+    </footer>
+
+<script>
+(function(){'use strict';
+function qs(s,c){return (c||document).querySelector(s)}function qsa(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))}
+var pbar=qs('#pbar');window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;if(pbar)pbar.style.width=Math.min(p,100)+'%';var bt=qs('#backTop');if(bt)bt.classList.toggle('visible',window.scrollY>500)},{passive:true});
+var bt=qs('#backTop');if(bt)bt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+/* drawer */
+var mt=qs('#menuToggle'),dr=qs('#mobileDrawer'),ov=qs('#drawerOverlay'),dc=qs('#drawerClose');
+function od(){mt.classList.add('active');dr.classList.add('active');ov.classList.add('active')}
+function cd(){mt.classList.remove('active');dr.classList.remove('active');ov.classList.remove('active')}
+if(mt){mt.addEventListener('click',function(){dr.classList.contains('active')?cd():od()});ov.addEventListener('click',cd);dc.addEventListener('click',cd);qsa('a',dr).forEach(function(a){a.addEventListener('click',cd)});document.addEventListener('keydown',function(e){if(e.key==='Escape')cd()})}
+/* toc + share */
+var tt=qs('#tocToggleBtn'),tp=qs('#floatingToc'),tcl=qs('#tocCloseBtn');
+if(tt&&tp){tt.addEventListener('click',function(){var o=tp.classList.toggle('open');tt.setAttribute('aria-expanded',o?'true':'false')});tcl.addEventListener('click',function(){tp.classList.remove('open');tt.setAttribute('aria-expanded','false')});qsa('a',tp).forEach(function(a){a.addEventListener('click',function(){tp.classList.remove('open')})})}
+var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);
+function sh(id,href){var e=qs(id);if(e)e.href=href}
+sh('#shareFb','https://www.facebook.com/sharer/sharer.php?u='+u);sh('#shareTw','https://twitter.com/intent/tweet?url='+u+'&text='+t);sh('#shareLi','https://www.linkedin.com/sharing/share-offsite/?url='+u);sh('#shareWa','https://wa.me/?text='+t+'%20'+u);
+var cl=qs('#copyLinkBtn');if(cl)cl.addEventListener('click',function(){if(navigator.clipboard){navigator.clipboard.writeText(location.href)}});
+/* faq */
+qsa('.faq-q').forEach(function(q){function tog(){var a=q.nextElementSibling;var o=a.classList.contains('open');qsa('.faq-a.open').forEach(function(x){x.classList.remove('open');x.previousElementSibling.setAttribute('aria-expanded','false')});if(!o){a.classList.add('open');q.setAttribute('aria-expanded','true')}}
+q.addEventListener('click',tog);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}})});
+/* quiz */
+var total=qsa('.quiz-q').length,done=0,right=0;
+qsa('.quiz-q').forEach(function(q){var ans=parseInt(q.getAttribute('data-answer'),10);var opts=qsa('.quiz-opt',q);
+opts.forEach(function(o,i){o.addEventListener('click',function(){if(q.getAttribute('data-done'))return;q.setAttribute('data-done','1');done++;
+if(i===ans){o.classList.add('correct');right++}else{o.classList.add('wrong');opts[ans].classList.add('correct')}
+qs('.quiz-why',q).hidden=false;
+if(done===total){var s=qs('#quizScore');s.hidden=false;s.textContent='You scored '+right+' out of '+total+(right===total?' — perfect! 🎉':'. Re-read the explanations and try again.')}})})});
+/* copy buttons + python runner */
+function copyText(btn,text){var ok=function(){var o=btn.innerHTML;btn.innerHTML='<i class="fas fa-check"></i> Copied!';setTimeout(function(){btn.innerHTML=o},1800)};
+if(navigator.clipboard){navigator.clipboard.writeText(text).then(ok).catch(function(){fb(text,ok)})}else{fb(text,ok)}}
+function fb(text,ok){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(ta)}
+var pyP=null;
+function getPy(){if(!pyP){pyP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js';
+s.onload=function(){loadPyodide().then(res,rej)};s.onerror=function(){pyP=null;rej(new Error('Could not download the Python runtime. Check your connection and try again.'))};document.head.appendChild(s)})}return pyP}
+var PRE="import matplotlib\nmatplotlib.use('AGG')\nimport matplotlib.pyplot as __plt, io as __io, base64 as __b64\n__figs=[]\ndef __show(*a,**k):\n    for n in __plt.get_fignums():\n        b=__io.BytesIO()\n        __plt.figure(n).savefig(b,format='png',dpi=90,bbox_inches='tight')\n        __figs.append(__b64.b64encode(b.getvalue()).decode())\n    __plt.close('all')\n__plt.show=__show\n";
+async function runBlock(box){var code=qs('pre',box).textContent;var out=qs('.output-panel',box);var btn=qs('.run-btn',box);
+var pk=(box.getAttribute('data-packages')||'').split(',').filter(Boolean);var orig=btn.innerHTML;
+btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Running…';out.style.display='block';out.className='output-panel loading';out.textContent='Loading Python runtime… (first run can take 10–20 seconds)';
+try{var py=await getPy();
+if(pk.length){out.textContent='Loading packages: '+pk.join(', ')+'…';await py.loadPackage(pk)}
+var buf=[];py.setStdout({batched:function(s){buf.push(s)}});py.setStderr({batched:function(s){buf.push(s)}});
+var ns=py.globals.get('dict')();var plots=[];
+if(pk.indexOf('matplotlib')>-1){await py.runPythonAsync(PRE,{globals:ns})}
+await py.runPythonAsync(code,{globals:ns});
+if(pk.indexOf('matplotlib')>-1){var f=ns.get('__figs');if(f){plots=f.toJs();f.destroy()}}
+ns.destroy();out.className='output-panel';out.style.color='#4ade80';out.textContent=buf.join('\n')||(plots.length?'':'✓ Ran successfully (no output).');
+plots.forEach(function(b){var im=document.createElement('img');im.className='plot';im.alt='Plot output';im.src='data:image/png;base64,'+b;out.appendChild(im)});
+}catch(err){out.className='output-panel error';out.style.color='#f87171';var m=String(err.message||err).trim().split('\n');out.textContent='Error:\n'+m.slice(-10).join('\n')}
+finally{btn.disabled=false;btn.innerHTML=orig}}
+qsa('.code-container').forEach(function(box){var pre=qs('pre',box);var cb=qs('.copy-btn',box);var rb=qs('.run-btn',box);
+if(cb)cb.addEventListener('click',function(){copyText(cb,pre.textContent)});
+if(rb)rb.addEventListener('click',function(){runBlock(box)})});
+})();
+</script>
+</body>
+</html>
