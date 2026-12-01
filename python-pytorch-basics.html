@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Deep Learning with PyTorch in Python – Free Interactive Lesson | Poetic Bytes</title>
+<meta name="description" content="Learn PyTorch basics: build autograd and gradient descent from scratch, train XOR in NumPy, then use tensors, nn.Module, DataLoader, optimizers and save/load." />
+<meta name="keywords" content="pytorch tutorial, pytorch for beginners, autograd explained, nn.Module, pytorch training loop, gradient descent python, deep learning python, tensors, autograd, nn.Module, python, poetic bytes" />
+<meta name="author" content="Glenn Junsay Pansensoy" />
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-pytorch-basics.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-pytorch-basics.html" />
+<meta property="og:title" content="Deep Learning with PyTorch in Python | Poetic Bytes" />
+<meta property="og:description" content="Learn PyTorch basics: build autograd and gradient descent from scratch, train XOR in NumPy, then use tensors, nn.Module, DataLoader, optimizers and save/load." />
+<meta property="og:image" content="https://pansensoyglenn-dev.github.io/poetic-bytes/og-python-image.png" />
+<meta property="og:site_name" content="Poetic Bytes" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@PoeticGlenn" />
+<meta name="twitter:title" content="Deep Learning with PyTorch in Python | Poetic Bytes" />
+<meta name="twitter:description" content="Learn PyTorch basics: build autograd and gradient descent from scratch, train XOR in NumPy, then use tensors, nn.Module, DataLoader, optimizers and save/load." />
+<meta name="theme-color" content="#0B121C" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Deep Learning with PyTorch in Python – Poetic Bytes", "description": "Learn PyTorch basics: build autograd and gradient descent from scratch, train XOR in NumPy, then use tensors, nn.Module, DataLoader, optimizers and save/load.", "author": {"@type": "Person", "name": "Glenn Junsay Pansensoy", "url": "https://www.linkedin.com/in/glenn-pansensoy"}, "publisher": {"@type": "Organization", "name": "Poetic Bytes", "url": "https://poetic-bytes.vercel.app"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://poetic-bytes.vercel.app/python-pytorch-basics.html", "inLanguage": "en", "isAccessibleForFree": true, "educationalLevel": "Expert", "keywords": "pytorch tutorial, pytorch for beginners, autograd explained, nn.Module, pytorch training loop, gradient descent python, deep learning python, tensors, autograd, nn.Module, python, poetic bytes"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://poetic-bytes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Curriculum", "item": "https://poetic-bytes.vercel.app/#toc"}, {"@type": "ListItem", "position": 3, "name": "Deep Learning with PyTorch", "item": "https://poetic-bytes.vercel.app/python-pytorch-basics.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need a GPU to learn PyTorch?", "acceptedAnswer": {"@type": "Answer", "text": "No. All the concepts on this page work on a CPU, and small models train fine on a laptop. A GPU helps when models or datasets get large. Free hosted notebooks that offer a GPU are one way to try one; check their current terms yourself."}}, {"@type": "Question", "name": "PyTorch or TensorFlow?", "acceptedAnswer": {"@type": "Answer", "text": "Both are capable. PyTorch is very common in research and in open-source model code, which is why many people learn it first. The concepts of tensors, autograd and training loops transfer between frameworks, so learning one makes the other much easier."}}, {"@type": "Question", "name": "What is the difference between a tensor and a NumPy array?", "acceptedAnswer": {"@type": "Answer", "text": "They look and behave alike, but tensors can run on GPUs and can record operations for automatic differentiation. You can convert between them, and on the CPU the conversion shares memory."}}, {"@type": "Question", "name": "Why do I write forward() but call model(x)?", "acceptedAnswer": {"@type": "Answer", "text": "Calling the module object runs forward plus extra machinery such as hooks. Calling forward directly skips that machinery, so the convention is to always call the module itself."}}, {"@type": "Question", "name": "How do I know if my model is overfitting?", "acceptedAnswer": {"@type": "Answer", "text": "Track loss on a validation set that is never used for updates. If training loss keeps decreasing while validation loss stops improving or rises, the model is memorising the training data."}}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/css/all.min.css" />
+<style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        html{overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+        body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;overflow-x:hidden}
+        .skip-link{position:absolute;top:-100%;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:.6rem 1.2rem;border-radius:0 0 8px 8px;font-weight:700;z-index:9999;text-decoration:none;transition:top .2s}
+        .skip-link:focus{top:0}
+        :root{--bg:#0B121C;--panel:#0F1C2F;--card:#111e30;--border:#1F4060;--blue:#4B8BBE;--blue-deep:#306998;--blue-lt:#78B9E6;--gold:#FFD966;--text:#E2E8F0;--muted:#A8C0D8;--code-bg:#0A1A24;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--purple:#c084fc;--teal:#2DD4BF;--orange:#FB923C;--btn-h:44px;--btn-r:8px;--card-r:12px;--gap:1rem}
+        @media print{
+            .nav-bar,.floating-share,.back-top,.floating-toc,.ad-slot,.subscribe-box,.share-box,#commentForm,.code-container .code-header .code-actions,.code-container .output-panel{display:none!important}
+            body{background:#fff;color:#000;font-size:12pt}
+            .page-col{max-width:100%;padding:0 .5in}
+            .card,.project-card,.oop-block{break-inside:avoid;border-color:#ccc;background:#f9f9f9}
+            .code-snippet,.code-body{background:#f0f0f0;border:1px solid #ccc;color:#000}
+            .terminal{background:#eee;color:#000;border-top:1px solid #ccc}
+            .hero{background:none}
+            .metric-tile{border-color:#ccc;background:#f5f5f5}
+            .section-label::before,.section-label::after{background:#ccc}
+            a{color:#000;text-decoration:underline}
+            .page-footer{background:#f5f5f5;border-top:1px solid #ccc}
+            .copyright{border-top:1px solid #ccc}
+            .curriculum-desc::before{opacity:.1}
+            .code-container .code-header{background:#eaeaea;border-bottom:1px solid #ccc;color:#000}
+            .code-container .code-header span{color:#000!important}
+            .output-panel{background:#f5f5f5;border:1px solid #ccc;border-top:none;color:#000}
+            .output-panel.error{color:#c00}
+            .faq-item,.info-box{border-color:#ccc;background:#f5f5f5}
+            table{border-collapse:collapse;font-size:10pt}
+            th,td{border:1px solid #aaa;padding:.3rem .5rem}
+            thead tr{background:#e0e0e0}
+            .project-demo-output{border-color:#ccc;background:#f5f5f5;color:#000}
+            .badge{border:1px solid #999;background:#eee!important;color:#000!important}
+            .badge-beg{background:#e0f0e0!important;color:#000!important}
+            .badge-int{background:#f0f0d0!important;color:#000!important}
+            .badge-adv{background:#e0e0f0!important;color:#000!important}
+            .badge-oop{background:#d0e0f0!important;color:#000!important}
+            .badge-new{background:#f0e0d0!important;color:#000!important}
+        }
+        .page-col{width:100%;max-width:860px;margin:0 auto;padding:0 1.25rem}
+        section{padding:3rem 0;border-bottom:1px solid var(--border)}
+        section:last-child{border-bottom:none}
+        .progress-bar-wrap{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(31,64,96,.3);z-index:2000}
+        .progress-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-lt));width:0%;transition:width .2s}
+        .nav-bar{position:fixed;top:3px;left:0;right:0;background:rgba(11,18,28,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:1000}
+        .nav-inner{max-width:860px;margin:0 auto;padding:.6rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+        .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#fff;font-weight:800;font-size:.85rem;letter-spacing:.08em}
+        .brand-icon{width:2rem;height:2rem;border-radius:6px;background:linear-gradient(145deg,var(--blue),var(--blue-deep));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+        .nav-links{display:flex;gap:1.2rem;list-style:none}
+        .nav-links a{color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:color .2s;letter-spacing:.04em}
+        .nav-links a:hover{color:var(--gold)}
+        @media(max-width:680px){.nav-links{display:none}}
+        .menu-toggle{display:none;flex-direction:column;justify-content:center;align-items:center;background:rgba(75,139,190,.1);border:1px solid var(--border);border-radius:6px;width:40px;height:40px;cursor:pointer;gap:4px}
+        .menu-toggle span{width:18px;height:2px;background:#fff;border-radius:2px;transition:.25s}
+        .menu-toggle.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+        .menu-toggle.active span:nth-child(2){opacity:0}
+        .menu-toggle.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+        @media(max-width:680px){.menu-toggle{display:flex}}
+        .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1050;opacity:0;visibility:hidden;transition:.2s;backdrop-filter:blur(4px)}
+        .drawer-overlay.active{opacity:1;visibility:visible}
+        .mobile-drawer{position:fixed;top:0;right:-300px;width:280px;height:100vh;background:var(--panel);border-left:1px solid var(--border);z-index:1100;display:flex;flex-direction:column;transition:right .3s;box-shadow:-5px 0 30px rgba(0,0,0,.5)}
+        .mobile-drawer.active{right:0}
+        .drawer-hd{padding:.8rem;border-bottom:1px solid var(--border);display:flex;justify-content:flex-end}
+        .drawer-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .drawer-body{flex:1;overflow-y:auto;padding:.8rem}
+        .drawer-body li{list-style:none;margin-bottom:.5rem}
+        .drawer-body a,.drawer-body button{display:flex;align-items:center;gap:.6rem;width:100%;padding:.7rem .9rem;background:rgba(75,139,190,.12);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .2s}
+        .drawer-body a:active,.drawer-body button:active{background:rgba(75,139,190,.3)}
+        .drawer-body i{color:var(--gold);width:1.2rem}
+        h1,h2,h3,h4,h5{font-family:'Syne',sans-serif;line-height:1.25;font-weight:700}
+        h1{font-size:1.6rem}
+        h2{font-size:1.25rem;margin-bottom:.5rem}
+        h3{font-size:.95rem}
+        h4{font-size:.85rem}
+        p{font-size:.82rem;color:var(--muted);line-height:1.7}
+        code{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#a5d6ff}
+        .section-label{font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem}
+        .section-label::before,.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+        .section-intro{max-width:640px;margin:0 auto .5rem;text-align:center}
+        .section-intro h2{color:var(--text)}
+        .section-intro p{font-size:.8rem}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:var(--btn-h);padding:0 1.4rem;border-radius:var(--btn-r);font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:all .2s;border:none;text-decoration:none;white-space:nowrap}
+        .btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;box-shadow:0 4px 14px rgba(75,139,190,.35)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(75,139,190,.45)}
+        .btn-primary:active{transform:scale(.97)}
+        .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+        .btn-outline:hover{border-color:var(--blue);background:rgba(75,139,190,.08)}
+        @media(max-width:480px){.btn{width:100%}}
+        .hero{padding:5rem 0 3rem;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(75,139,190,.18) 0%,transparent 70%)}
+        .hero-tag{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:40px;padding:.3rem .9rem;font-size:.68rem;font-weight:600;letter-spacing:.04em;margin-bottom:1.2rem;background:var(--card)}
+        .live-dot{width:7px;height:7px;background:var(--blue-lt);border-radius:50%;animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .hero h1{font-size:clamp(1.6rem,4vw,2.4rem);color:var(--gold);margin-bottom:.8rem}
+        .hero p.lead{font-size:.88rem;color:var(--muted);max-width:560px;margin-bottom:1.6rem;line-height:1.75}
+        .hero-btns{display:flex;flex-direction:column;gap:.6rem;margin-bottom:2rem}
+        .metrics-row{display:flex;flex-direction:column;gap:var(--gap);margin-bottom:2rem}
+        .metric-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center}
+        .metric-tile .num{font-size:1.4rem;font-weight:800;color:var(--gold);line-height:1.1}
+        .metric-tile .lbl{font-size:.68rem;color:var(--muted);margin-top:.2rem}
+        .metric-tile .stars i{color:#ffb83b;font-size:.65rem}
+        .code-preview{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden;margin-top:1.5rem}
+        .code-chrome{background:#0a1a24;padding:.6rem .9rem;display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--border)}
+        .dots{display:flex;gap:.35rem}
+        .dots span{width:10px;height:10px;border-radius:50%}
+        .dot-r{background:#ff5f56}.dot-y{background:#ffbd2e}.dot-g{background:#27c93f}
+        .win-title{font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-left:.4rem}
+        .code-body{padding:1rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.7}
+        .code-body pre{margin:0;white-space:pre-wrap;word-break:break-word}
+        .terminal{background:#0a1a24;border-top:1px solid var(--border);padding:.7rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80}
+        .card-grid{display:flex;flex-direction:column;gap:var(--gap)}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.55rem;transition:border-color .2s,transform .2s,box-shadow .2s;text-decoration:none;color:inherit;cursor:pointer;min-height:140px}
+        .card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 24px rgba(75,139,190,.16)}
+        .card:active{transform:scale(.98)}
+        .card-icon{font-size:1.5rem;line-height:1}
+        .card h3,.card h4{font-size:.82rem;color:var(--text)}
+        .card p{font-size:.74rem;margin:0}
+        .card-arrow{margin-top:auto;font-size:.65rem;color:var(--blue);opacity:0;transition:opacity .2s,transform .2s}
+        .card:hover .card-arrow{opacity:1;transform:translateX(3px)}
+        .card-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+        .lesson-count{font-size:.6rem;color:var(--teal);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.2);border-radius:20px;padding:.1rem .45rem}
+        .new-badge{font-size:.58rem;background:rgba(251,146,60,.15);color:var(--orange);border:1px solid rgba(251,146,60,.25);border-radius:20px;padding:.1rem .45rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+        .badge{display:inline-block;padding:.12rem .55rem;border-radius:20px;font-size:.6rem;font-weight:700}
+        .badge-beg{background:rgba(16,185,129,.15);color:#10b981}
+        .badge-int{background:rgba(245,158,11,.15);color:#f59e0b}
+        .badge-adv{background:rgba(139,92,246,.15);color:#a78bfa}
+        .badge-exp{background:rgba(239,68,68,.15);color:#f87171}
+        .badge-oop{background:rgba(75,139,190,.15);color:var(--blue-lt)}
+        .badge-new{background:rgba(251,146,60,.15);color:var(--orange)}
+        .tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+        .tag{font-size:.6rem;background:rgba(75,139,190,.1);border:1px solid rgba(75,139,190,.2);border-radius:20px;padding:.1rem .45rem;color:var(--blue-lt)}
+        .card.oop-enc{border-color:#2a6496}.card.oop-enc:hover{border-color:var(--blue)}
+        .card.oop-inh{border-color:#1a6b3a}.card.oop-inh:hover{border-color:#22c55e}
+        .card.oop-abs{border-color:#6b5700}.card.oop-abs:hover{border-color:var(--gold)}
+        .card.oop-pol{border-color:#6b3096}.card.oop-pol:hover{border-color:#a855f7}
+        .stats-2{display:flex;flex-direction:column;gap:var(--gap)}
+        .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center;min-height:80px;display:flex;flex-direction:column;justify-content:center}
+        .stat-card .big{font-size:1.5rem;font-weight:800;color:var(--gold)}
+        .stat-card .sm{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+        .checklist{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .checklist li{display:flex;gap:.55rem;align-items:flex-start;font-size:.78rem;color:var(--muted);padding:.5rem;border-bottom:1px dashed var(--border)}
+        .checklist li:last-child{border-bottom:none}
+        .checklist li span.check{color:var(--blue);flex-shrink:0;margin-top:.1rem}
+        .roadmap{display:flex;flex-direction:column;gap:1rem}
+        .roadmap-step{display:flex;flex-direction:column;gap:.6rem}
+        .step-num{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem}
+        .step-body{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;flex:1}
+        .step-title{font-size:.82rem;font-weight:700;color:var(--gold);margin-bottom:.3rem}
+        .table-wrap{overflow-x:auto;margin-top:1rem}
+        table{width:100%;border-collapse:collapse;font-size:.76rem;min-width:480px}
+        thead tr{background:var(--card);border-bottom:2px solid var(--blue)}
+        th{padding:.75rem .8rem;text-align:left}
+        th:first-child{color:var(--gold)}
+        th:nth-child(2){color:var(--blue)}
+        td{padding:.65rem .8rem;border-bottom:1px solid var(--border);color:var(--muted)}
+        td:nth-child(2){color:var(--green);font-weight:600}
+        tbody tr:nth-child(even){background:rgba(75,139,190,.03)}
+        .faq-list{display:flex;flex-direction:column;gap:.6rem}
+        .faq-item{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden}
+        .faq-q{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.1rem;cursor:pointer;gap:.8rem;min-height:var(--btn-h);background:transparent;border:none;width:100%;font-family:inherit;text-align:left;color:var(--text);font-weight:600;font-size:.8rem}
+        .faq-q h3{font-size:.8rem;font-weight:600;color:var(--text);flex:1;margin:0}
+        .faq-toggle{font-size:.9rem;color:var(--blue);width:20px;text-align:center;flex-shrink:0;transition:transform .25s}
+        .faq-item.open .faq-toggle{transform:rotate(45deg)}
+        .faq-a{max-height:0;overflow:hidden;transition:max-height .28s ease,padding .28s}
+        .faq-a.open{max-height:300px;padding:0 1.1rem 1rem}
+        .faq-a p{font-size:.78rem}
+        .instructor-wrap{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+        .avatar{width:120px;height:120px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:3rem;flex-shrink:0}
+        .creds{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .creds li{display:flex;align-items:center;gap:.6rem;font-size:.76rem;color:var(--muted);padding:.45rem 0;border-bottom:1px dashed var(--border)}
+        .creds li i{color:var(--gold);width:1rem}
+        .social-row{display:flex;flex-direction:row;gap:.5rem;margin-top:.8rem;flex-wrap:wrap}
+        .social-btn{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:.85rem;transition:.2s}
+        .social-btn:hover{border-color:var(--blue);color:var(--blue-lt)}
+        blockquote{font-family:'Crimson Pro',serif;font-style:italic;font-size:.9rem;color:var(--text);line-height:1.6;margin-bottom:.6rem}
+        .testi-meta{display:flex;align-items:center;gap:.6rem}
+        .testi-ava{width:32px;height:32px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+        .testi-name{font-size:.75rem;font-weight:700;color:var(--text)}
+        .testi-role{font-size:.68rem;color:var(--muted)}
+        .achiev{display:inline-block;margin-top:.6rem;padding:.18rem .65rem;border-radius:20px;font-size:.62rem;background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt)}
+        .cat-label{display:flex;align-items:center;gap:.5rem;font-size:.68rem;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin:1.8rem 0 .8rem}
+        .oop-block{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.3rem;margin-bottom:1.2rem}
+        .oop-block h3{font-size:.88rem;color:var(--gold);margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+        .oop-block p{font-size:.78rem;margin-bottom:.8rem}
+        .code-snippet{background:var(--code-bg);border-radius:6px;border-left:3px solid var(--blue);padding:.9rem 1rem;overflow-x:auto;margin-bottom:.7rem;position:relative}
+        .code-snippet pre{font-family:'JetBrains Mono',monospace;font-size:.73rem;line-height:1.65;color:var(--text);margin:0;white-space:pre-wrap;word-break:break-word}
+        .code-snippet .kw{color:#ff7b72;font-weight:600}
+        .code-snippet .fn{color:#d2a8ff}
+        .code-snippet .st{color:#a5d6ff}
+        .code-snippet .cl{color:#FFD966;font-weight:600}
+        .code-snippet .cmt{color:#546e7a;font-style:italic}
+        .code-snippet .num{color:#f78c6c}
+        .code-snippet .op{color:#89ddff}
+        .insight{background:rgba(75,139,190,.08);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.6rem .9rem;font-size:.75rem;color:var(--blue-lt)}
+        .note-warn{font-size:.74rem;color:var(--amber);font-style:italic;margin-top:.4rem}
+        .note-new{font-size:.74rem;color:var(--teal);font-style:italic;margin-top:.4rem}
+        .subscribe-box{background:linear-gradient(135deg,#1a2a3a,#0f1c2f);border:1px solid var(--border);border-radius:var(--card-r);padding:2rem 1.5rem;text-align:center}
+        .subscribe-box h3{font-size:.95rem;color:var(--text);margin-bottom:.3rem}
+        .sub-form{display:flex;flex-direction:column;gap:.7rem;max-width:340px;margin:1.2rem auto 0}
+        .sub-form input{height:var(--btn-h);padding:0 .9rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;width:100%;transition:border-color .2s}
+        .sub-form input:focus{border-color:var(--blue);outline:none}
+        .sub-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s}
+        .sub-form button:hover{background:var(--blue-deep)}
+        .sub-message{margin-top:.8rem;font-size:.78rem;display:none}
+        .sub-message.success{color:var(--green);display:block}
+        .sub-message.error{color:var(--red);display:block}
+        .share-box{text-align:center}
+        .share-row{display:flex;flex-direction:row;flex-wrap:wrap;gap:.6rem;margin-top:1rem;justify-content:center}
+        .share-btn{height:var(--btn-h);display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--border);border-radius:var(--btn-r);font-size:.74rem;color:var(--muted);text-decoration:none;transition:.2s;font-weight:600;background:var(--card);cursor:pointer;padding:0 1rem}
+        .share-btn:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.1)}
+        .share-btn:active{transform:scale(.96)}
+        .share-btn.copy-btn{border-color:rgba(75,139,190,.3)}
+        .share-btn.copy-btn:hover{border-color:var(--blue);background:rgba(75,139,190,.15)}
+        .floating-share{position:fixed;right:20px;bottom:80px;display:flex;flex-direction:column;gap:10px;z-index:900}
+        .floating-share .fs-btn{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:1.1rem;transition:.2s;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);position:relative}
+        .floating-share .fs-btn:hover{border-color:var(--blue);color:var(--blue-lt);transform:scale(1.08)}
+        .floating-share .fs-btn.fs-copy:hover{border-color:var(--gold);color:var(--gold)}
+        .floating-share .fs-btn .tooltip{position:absolute;right:56px;background:var(--panel);color:var(--text);padding:4px 12px;border-radius:6px;font-size:.65rem;font-weight:600;border:1px solid var(--border);opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+        .floating-share .fs-btn:hover .tooltip{opacity:1}
+        .back-top{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:900;transition:.2s;opacity:0;visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+        .back-top.visible{opacity:1;visibility:visible}
+        .back-top:hover{border-color:var(--blue);color:var(--blue-lt);transform:translateY(-2px)}
+        .comment-form{display:flex;flex-direction:column;gap:.7rem}
+        .comment-form input,.comment-form textarea{background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;padding:.7rem .9rem;width:100%;transition:border-color .2s}
+        .comment-form input{height:var(--btn-h)}
+        .comment-form textarea{min-height:80px;resize:vertical}
+        .comment-form input:focus,.comment-form textarea:focus{border-color:var(--blue);outline:none}
+        .comment-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;transition:.2s}
+        .comment-form button:hover{background:var(--blue-deep)}
+        .empty-state{text-align:center;padding:2.5rem;background:var(--card);border-radius:var(--card-r);border:1px solid var(--border)}
+        .empty-state i{font-size:2rem;color:var(--muted);display:block;margin-bottom:.6rem}
+        .empty-state p{font-size:.78rem}
+        .info-box{background:rgba(75,139,190,.06);border:1px solid rgba(75,139,190,.22);border-radius:var(--card-r);padding:1.1rem 1.3rem}
+        .info-box h4{font-size:.8rem;color:var(--blue-lt);display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem}
+        .info-box p{font-size:.76rem}
+        .ad-slot{text-align:center;padding:.8rem 0;background:var(--bg)}
+        .snippet-note{font-size:.65rem;color:var(--muted);margin-top:.3rem;padding-left:.5rem;opacity:.7}
+        .snippet-note i{margin-right:.3rem}
+        .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem}
+        .toc-grid a{display:flex;align-items:center;justify-content:center;text-align:center;padding:.7rem .8rem;background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:border-color .2s,color .2s,background .2s,transform .15s;min-height:48px;width:100%;line-height:1.4;word-break:break-word}
+        .toc-grid a:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.08);transform:translateY(-2px)}
+        .toc-grid a:active{transform:scale(.98)}
+        @media(max-width:480px){.toc-grid a{font-size:.65rem;padding:.6rem .5rem;min-height:40px}}
+        .page-footer{padding:3rem 0 1.5rem;background:#1a2535;border-top:1px solid var(--border)}
+        .footer-grid{display:flex;flex-direction:column;gap:1.2rem;margin-bottom:1.5rem}
+        .footer-col h5{font-size:.72rem;font-weight:800;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.7rem}
+        .footer-col ul{list-style:none}
+        .footer-col li{margin-bottom:.4rem}
+        .footer-col a{color:rgba(255,255,255,.65);text-decoration:none;font-size:.74rem;transition:color .2s}
+        .footer-col a:hover{color:#fff}
+        .copyright{border-top:1px solid var(--border);padding-top:1.2rem;text-align:center;font-size:.72rem;color:var(--muted)}
+        .copyright a{color:rgba(255,255,255,.5);text-decoration:none}
+        ::-webkit-scrollbar{width:5px;height:5px}
+        ::-webkit-scrollbar-track{background:var(--border)}
+        ::-webkit-scrollbar-thumb{background:var(--blue);border-radius:3px}
+        @media(max-width:480px){
+            .page-col{padding:0 .8rem}
+            section{padding:2rem 0}
+            .hero{padding:3.5rem 0 2rem}
+            .hero h1{font-size:1.3rem}
+            .floating-share{right:10px;bottom:70px;gap:8px}
+            .floating-share .fs-btn{width:40px;height:40px;font-size:.9rem}
+            .floating-share .fs-btn .tooltip{display:none}
+            .back-top{width:36px;height:36px;right:10px;bottom:10px;font-size:.9rem}
+            .share-row{flex-direction:column;align-items:center}
+            .share-btn{width:100%;max-width:240px}
+            .toc-grid{grid-template-columns:1fr 1fr;gap:.4rem}
+        }
+        @media(max-width:768px){
+            .floating-share{right:14px;bottom:76px;gap:8px}
+            .floating-share .fs-btn{width:42px;height:42px;font-size:1rem}
+            .floating-share .fs-btn .tooltip{display:none}
+        }
+        .code-container{position:relative;margin:1rem 0}
+        .code-header{background:#0a1a24;padding:.5rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);border-radius:var(--card-r) var(--card-r) 0 0;font-size:.72rem;flex-wrap:wrap;gap:.5rem}
+        .code-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+        .code-btn{padding:.35rem .8rem;font-size:.7rem;font-weight:600;border-radius:6px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;font-family:'Syne',sans-serif;border:none}
+        .copy-btn{background:rgba(75,139,190,.15);color:var(--blue-lt);border:1px solid rgba(75,139,190,.3)}
+        .copy-btn:hover{background:rgba(75,139,190,.25)}
+        .run-btn{background:var(--green);color:#000;border:none;font-weight:700}
+        .run-btn:hover{background:#34d399;transform:translateY(-1px)}
+        .run-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .output-panel{background:#0a1a24;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80;max-height:300px;overflow-y:auto;display:none;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+        .output-panel.error{color:#f87171}
+        .output-panel.loading{color:var(--blue-lt)}
+        .output-panel.file-warning{color:var(--amber);border-left:3px solid var(--amber);padding-left:1rem}
+        .code-container .code-snippet{border-radius:0;border-left:none;margin-bottom:0;padding:1rem}
+        .code-container .code-body{padding:1rem;border-radius:0}
+        .code-preview .code-container{margin:0}
+        .code-preview .code-header{border-radius:0}
+        .code-preview .output-panel{border-radius:0}
+        .code-preview .code-container .code-body{padding:1rem}
+        @media(max-width:480px){
+            .code-header{flex-direction:column;align-items:stretch;gap:.4rem}
+            .code-actions{justify-content:flex-start}
+            .code-btn{font-size:.65rem;padding:.25rem .6rem}
+            .output-panel{font-size:.7rem;padding:.7rem}
+        }
+        .intro-list,.outro-list{list-style:none;padding:0;margin:.6rem 0}
+        .intro-list li,.outro-list li{padding:.3rem 0 .3rem 1.8rem;position:relative;font-size:.8rem;color:var(--muted);line-height:1.6}
+        .intro-list li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+        .outro-list li::before{content:"✅";position:absolute;left:0}
+        .intro-em{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.8rem 2rem;margin:1.5rem 0 2rem;position:relative;overflow:hidden}
+        .curriculum-desc::before{content:"📜";position:absolute;top:-10px;right:10px;font-size:4rem;opacity:.06;transform:rotate(8deg)}
+        .curriculum-desc h2{color:var(--gold);font-size:1.2rem;margin-bottom:.6rem}
+        .curriculum-desc p{font-size:.85rem;color:var(--text);line-height:1.85;margin-bottom:.6rem}
+        .curriculum-desc .highlight{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc .gold{color:var(--gold);font-weight:600}
+        .curriculum-desc .desc-meta{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border)}
+        .curriculum-desc .desc-meta span{font-size:.7rem;color:var(--muted);display:inline-flex;align-items:center;gap:.4rem}
+        .curriculum-desc .desc-meta i{color:var(--gold);font-size:.7rem}
+        @media(max-width:480px){
+            .curriculum-desc{padding:1.2rem 1rem}
+            .curriculum-desc h2{font-size:1rem}
+            .curriculum-desc p{font-size:.78rem}
+            .curriculum-desc .desc-meta{flex-direction:column;gap:.4rem}
+        }
+        .subject-desc{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;padding:.8rem 1rem;background:rgba(75,139,190,.06);border-left:3px solid var(--blue);border-radius:4px;line-height:1.6}
+        .subject-desc strong{color:var(--text)}
+        .floating-toc{position:fixed;right:80px;bottom:80px;width:280px;max-height:60vh;background:var(--panel);border:1px solid var(--border);border-radius:var(--card-r);box-shadow:0 8px 32px rgba(0,0,0,.7);z-index:950;overflow:hidden;display:none;flex-direction:column;transition:opacity .25s ease,transform .25s ease;opacity:0;transform:translateY(12px)}
+        .floating-toc.open{display:flex;opacity:1;transform:translateY(0)}
+        .floating-toc .toc-header{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:rgba(75,139,190,.08);border-bottom:1px solid var(--border);font-weight:700;font-size:.8rem;color:var(--text)}
+        .floating-toc .toc-header button{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.2rem .4rem}
+        .floating-toc .toc-header button:hover{color:var(--text)}
+        .floating-toc .toc-body{overflow-y:auto;padding:.5rem 0;flex:1}
+        .floating-toc .toc-body a{display:block;padding:.4rem 1rem;font-size:.7rem;color:var(--muted);text-decoration:none;border-left:2px solid transparent;transition:background .15s,border-color .15s,color .15s}
+        .floating-toc .toc-body a:hover{background:rgba(75,139,190,.08);border-color:var(--blue);color:var(--text)}
+        .floating-toc .toc-body a:active{background:rgba(75,139,190,.15)}
+        .floating-toc .toc-body a.toc-highlight{border-color:var(--gold);color:var(--gold);background:rgba(255,217,102,.05)}
+        .floating-share .fs-btn.fs-toc{border-color:rgba(75,139,190,.3)}
+        .floating-share .fs-btn.fs-toc:hover{border-color:var(--gold);color:var(--gold)}
+        .run-local-label{display:inline-block;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--amber);padding:.15rem .6rem;border-radius:20px;font-size:.6rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:.4rem}
+        .local-warning-box{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);border-radius:6px;padding:.6rem .9rem;font-size:.74rem;color:var(--amber);margin:.6rem 0 .2rem;display:flex;align-items:flex-start;gap:.5rem}
+        .local-warning-box i{font-size:1rem;margin-top:.1rem;flex-shrink:0}
+        .project-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.5rem;transition:border-color .25s,transform .2s,box-shadow .25s;text-decoration:none;color:inherit;cursor:pointer;position:relative;overflow:hidden}
+        .project-card::after{content:"";position:absolute;inset:0;border-radius:var(--card-r);background:linear-gradient(135deg,rgba(75,139,190,.04),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+        .project-card:hover::after{opacity:1}
+        .project-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 10px 30px rgba(75,139,190,.18)}
+        .project-card:active{transform:scale(.98)}
+        .project-card .project-header{display:flex;align-items:flex-start;gap:.8rem}
+        .project-card .project-icon{font-size:2rem;line-height:1;flex-shrink:0;margin-top:.1rem}
+        .project-card .project-title-group{flex:1}
+        .project-card .project-title-group h4{font-size:.88rem;color:var(--text);margin-bottom:.1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+        .project-card .project-title-group .badge{font-size:.55rem;padding:.1rem .5rem;vertical-align:middle}
+        .project-card .project-desc{font-size:.76rem;color:var(--muted);line-height:1.6;margin:.2rem 0 .3rem}
+        .project-card .project-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 .3rem}
+        .project-card .project-tags .tag{font-size:.58rem;padding:.08rem .5rem}
+        .project-card .project-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.4rem;gap:.8rem;flex-wrap:wrap}
+        .project-card .project-footer .project-arrow{font-size:.7rem;color:var(--blue);display:flex;align-items:center;gap:.4rem;font-weight:600;transition:transform .2s,color .2s}
+        .project-card:hover .project-footer .project-arrow{transform:translateX(4px);color:var(--blue-lt)}
+        .project-card .project-demo-btn{background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt);padding:.2rem .9rem;border-radius:20px;font-size:.65rem;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s;font-family:'Syne',sans-serif;display:inline-flex;align-items:center;gap:.3rem}
+        .project-card .project-demo-btn:hover{background:rgba(75,139,190,.22);border-color:rgba(75,139,190,.45)}
+        .project-card .project-demo-btn:active{transform:scale(.96)}
+        .project-card .project-demo-output{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#4ade80;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .3s ease,opacity .3s ease;opacity:0;padding:0 .9rem;margin-top:0;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+        .project-card .project-demo-output.open{max-height:300px;padding:.7rem .9rem;opacity:1;margin-top:.4rem}
+        .project-card .project-demo-output.error{color:#f87171}
+        @media(max-width:480px){
+            .project-card .project-header{flex-direction:column;align-items:flex-start}
+            .project-card .project-footer{flex-direction:column;align-items:stretch;gap:.5rem}
+            .project-card .project-footer .project-arrow{justify-content:center}
+            .project-card .project-demo-btn{justify-content:center;padding:.4rem .9rem}
+        }
+        @media(max-width:768px){.floating-toc{right:10px;bottom:130px;width:220px;max-height:50vh}}
+    .card.is-soon{opacity:.62;cursor:default}.card.is-soon:hover{transform:none}.soon-badge{display:inline-block;margin-top:.5rem;font-size:.75rem;opacity:.85}
+/* adsense-collapse-unfilled */
+.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
+.ad-slot:has(> .adsbygoogle[data-ad-status="unfilled"]){display:none!important}
+</style>
+<style>
+.crumbs{font-size:.7rem;color:var(--muted);margin-bottom:.8rem}.crumbs a{color:var(--blue-lt);text-decoration:none}
+.lead{margin-bottom:1rem}
+section p+p{margin-top:.8rem}
+section h2{color:var(--text);margin-bottom:.8rem}
+.callout{display:flex;gap:.7rem;align-items:flex-start;border-radius:var(--card-r);padding:.9rem 1rem;margin:1.1rem 0;border:1px solid var(--border);background:var(--card)}
+.callout p{margin:0;font-size:.78rem}.callout-tip{border-left:3px solid var(--green)}.callout-warn{border-left:3px solid var(--amber)}.callout-info{border-left:3px solid var(--blue)}
+.explain{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:.9rem 1rem;margin:.9rem 0}
+.explain h4{color:var(--gold);font-size:.75rem;margin-bottom:.5rem;letter-spacing:.05em;text-transform:uppercase}
+.explain ol{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.explain li{display:flex;gap:.7rem;font-size:.76rem;color:var(--muted);line-height:1.6;align-items:flex-start}
+.explain .ln{flex:0 0 auto;min-width:3.6rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--blue-lt);background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.1rem .4rem;text-align:center}
+.expected{background:#07131b;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:.7rem 1rem}
+.expected-label{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.expected pre{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#86efac;white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.6}
+.code-container .output-panel.show,.output-panel[style*="block"]{display:block}
+.output-panel img.plot{max-width:100%;background:#fff;border-radius:8px;margin-top:.6rem;display:block}
+.local-badge{font-size:.62rem;color:var(--amber);border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:20px;padding:.1rem .55rem}
+.code-snippet pre{white-space:pre;word-break:normal;overflow-x:auto}
+.mistake h4{color:var(--text)}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;margin-bottom:1rem}
+.quiz-text{color:var(--text);margin-bottom:.7rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{text-align:left;background:rgba(75,139,190,.08);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.7rem .9rem;font-family:'Syne',sans-serif;font-size:.78rem;cursor:pointer;min-height:44px}
+.quiz-opt:hover{border-color:var(--blue)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(16,185,129,.15)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-why{margin-top:.7rem;font-size:.76rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:.8rem}
+.quiz-score{font-weight:800;color:var(--gold);text-align:center;padding:1rem}
+.card-grid .card{text-decoration:none}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="progress-bar-wrap"><div class="progress-bar" id="pbar"></div></div>
+<nav class="nav-bar" aria-label="Main navigation"><div class="nav-inner">
+<a href="/" class="brand" aria-label="Poetic Bytes Home"><div class="brand-icon">🐍</div>POETIC BYTES</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li><li><a href="/#toc">Curriculum</a></li>
+<li><a href="#lesson-1">Lessons</a></li><li><a href="#quiz">Quiz</a></li><li><a href="#faq">FAQ</a></li>
+</ul>
+<button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+</div></nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+<div class="drawer-hd"><button class="drawer-close" id="drawerClose" aria-label="Close navigation"><i class="fas fa-times"></i></button></div>
+<div class="drawer-body"><ul>
+<li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+<li><a href="/#toc"><i class="fas fa-book"></i>Curriculum</a></li>
+<li><a href="#lesson-1"><i class="fas fa-code"></i>Lessons</a></li>
+<li><a href="#quiz"><i class="fas fa-brain"></i>Quiz</a></li>
+<li><a href="#faq"><i class="fas fa-question-circle"></i>FAQ</a></li>
+</ul></div></div>
+<div class="floating-toc" id="floatingToc" role="navigation" aria-label="Quick table of contents">
+<div class="toc-header"><span>📚 Jump to</span><button id="tocCloseBtn" aria-label="Close table of contents"><i class="fas fa-times"></i></button></div>
+<div class="toc-body" id="tocBody"><a href="#intro">📖 Introduction</a><a href="#why">🎯 Why learn this</a><a href="#lesson-1">1. What a tensor is and why PyTorch needs one</a><a href="#lesson-2">2. Reverse-mode autodiff from scratch: a tiny Value class</a><a href="#lesson-3">3. Gradient descent: following the slope downhill</a><a href="#lesson-4">4. A hidden layer: training a network on XOR with NumPy</a><a href="#lesson-5">5. The training loop pattern, mirrored in plain Python</a><a href="#lesson-6">6. Real PyTorch: tensors with autograd</a><a href="#lesson-7">7. nn.Module, Dataset, DataLoader and optimizers</a><a href="#lesson-8">8. Devices, saving, loading and next steps</a><a href="#mistakes">⚠️ Common mistakes</a><a href="#quiz">🧠 Quiz</a><a href="#faq">❓ FAQ</a><a href="#next">➡️ Next lessons</a></div></div>
+<div class="floating-share" id="floatingShare" role="toolbar" aria-label="Share options">
+<button class="fs-btn fs-toc" id="tocToggleBtn" aria-label="Open table of contents" aria-expanded="false"><i class="fas fa-list-ul"></i><span class="tooltip">Table of Contents</span></button>
+<button class="fs-btn fs-copy" id="copyLinkBtn" aria-label="Copy link"><i class="fas fa-link"></i><span class="tooltip">Copy link</span></button>
+<a href="#" class="fs-btn" id="shareFb" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i><span class="tooltip">Facebook</span></a>
+<a href="#" class="fs-btn" id="shareTw" target="_blank" rel="noopener" aria-label="Share on X"><i class="fab fa-twitter"></i><span class="tooltip">X</span></a>
+<a href="#" class="fs-btn" id="shareLi" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in"></i><span class="tooltip">LinkedIn</span></a>
+<a href="#" class="fs-btn" id="shareWa" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i><span class="tooltip">WhatsApp</span></a>
+</div>
+<button class="back-top" id="backTop" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<main id="main-content" style="padding-top:56px;">
+<section class="hero" aria-label="Lesson header"><div class="page-col">
+<div class="crumbs"><a href="/">Home</a> › <a href="/#toc">Curriculum</a> › Deep Learning with PyTorch</div>
+<div class="hero-tag"><span class="live-dot"></span> Updated for Python 3.12+ · November 2026</div>
+<h1>🔥 Deep Learning with PyTorch<br><span style="color:var(--blue-lt)">in Python</span></h1>
+<p class="lead">Learn PyTorch basics: build autograd and gradient descent from scratch, train XOR in NumPy, then use tensors, nn.Module, DataLoader, optimizers and save/load.</p>
+<div class="card-meta" style="margin-bottom:1.2rem;"><span class="badge badge-exp">Expert</span>
+<span class="lesson-count">8 lessons</span><span class="lesson-count">≈ 50 min read</span>
+<span class="lesson-count">by Glenn Pansensoy</span></div>
+<div class="toc-grid"><a href="#lesson-1">1. What a tensor is and why PyTorch needs one</a><a href="#lesson-2">2. Reverse-mode autodiff from scratch: a tiny Value class</a><a href="#lesson-3">3. Gradient descent: following the slope downhill</a><a href="#lesson-4">4. A hidden layer: training a network on XOR with NumPy</a><a href="#lesson-5">5. The training loop pattern, mirrored in plain Python</a><a href="#lesson-6">6. Real PyTorch: tensors with autograd</a><a href="#lesson-7">7. nn.Module, Dataset, DataLoader and optimizers</a><a href="#lesson-8">8. Devices, saving, loading and next steps</a></div>
+</div></section>
+
+<section id="intro"><div class="page-col"><div class="section-label">Introduction</div>
+<h2>What this lesson is about</h2><p>PyTorch is one of the most widely used libraries for deep learning. Research papers, hobby projects and production systems all use it to build neural networks that recognise images, translate text, predict numbers and generate content. Underneath the big models, though, PyTorch does only a few simple jobs: it stores numbers in tensors, it records the arithmetic you do with them, and it works out derivatives automatically so that a model can improve itself.</p><p>Because of that, I do not want you to learn PyTorch as a list of magic function names. My plan for this page is to build the important ideas yourself first, in plain Python and NumPy, where every number can be printed and checked. You will write a tiny reverse-mode automatic differentiation class, use it for gradient descent, train a two-layer network on the XOR problem by writing the backward pass by hand, and then see the same training loop structure that every PyTorch program follows.</p><p>The from-scratch blocks run in your browser with the Run button. PyTorch itself is a large package that cannot run in the browser, so the real PyTorch code on this page is marked as something to run on your own computer; I show it only after the idea behind each line has been built by hand, so you will recognise what <code>loss.backward()</code> and <code>optimizer.step()</code> are really doing. This is an expert-level topic, so you should be comfortable with functions, classes, lists and basic NumPy before you start.</p>
+<h3 style="margin-top:1.2rem;color:var(--gold);">What you will learn</h3><ul class="checklist"><li><span class="check">✓</span><span>What a tensor is and how it differs from a NumPy array or a Python list</span></li><li><span class="check">✓</span><span>How reverse-mode automatic differentiation works, by writing a small <code>Value</code> class</span></li><li><span class="check">✓</span><span>How gradient descent uses gradients to reduce a loss</span></li><li><span class="check">✓</span><span>Why a hidden layer lets a network learn XOR, and how backpropagation applies the chain rule</span></li><li><span class="check">✓</span><span>The standard training loop: forward, loss, zero gradients, backward, step</span></li><li><span class="check">✓</span><span>How to build models with <code>nn.Module</code>, <code>nn.Linear</code> and <code>nn.Sequential</code></span></li><li><span class="check">✓</span><span>How <code>Dataset</code>, <code>DataLoader</code>, optimizers and devices fit together</span></li><li><span class="check">✓</span><span>How to evaluate with <code>torch.no_grad()</code> and save or load a <code>state_dict</code></span></li></ul></div></section>
+
+<section id="why"><div class="page-col"><div class="section-label">Why it matters</div>
+<h2>Why programmers should learn this</h2><ul class="checklist"><li><span class="check">★</span><span>Deep learning is now part of many products, and PyTorch is a common way to read research code, fine-tune pretrained models and build custom ones.</span></li><li><span class="check">★</span><span>Understanding autograd turns error messages about gradients, <code>requires_grad</code> and in-place operations from mysterious into logical.</span></li><li><span class="check">★</span><span>The training loop pattern you learn here is the same for a toy line fit and for a large image model, so it transfers directly to new projects.</span></li><li><span class="check">★</span><span>Tensors and broadcasting extend the NumPy skills you already have, so the jump from classic machine learning to neural networks is smaller than it looks.</span></li><li><span class="check">★</span><span>Knowing what the framework does for you lets you debug training that does not converge, instead of only copying settings from tutorials.</span></li></ul></div></section>
+
+<section id="lesson-1" aria-labelledby="lesson-1-h"><div class="page-col">
+<div class="section-label">Lesson 1 of 8</div>
+<h2 id="lesson-1-h">What a tensor is and why PyTorch needs one</h2>
+<p>A <strong>tensor</strong> is a grid of numbers of one data type, with any number of dimensions: a single number is a 0-D tensor, a list of numbers is 1-D, a table is 2-D, a colour image is usually 3-D and a batch of images is 4-D. If that sounds exactly like a NumPy <code>ndarray</code>, that is because it nearly is, and the shape rules and broadcasting you may have learned in <a href="python-numpy.html">NumPy</a> carry over almost unchanged.</p>
+<p>PyTorch tensors add two things that matter for learning. First, a tensor can live on a GPU as well as on the CPU, which makes large matrix multiplication much faster. Second, a tensor can <strong>track the operations</strong> applied to it, so the library can later compute derivatives for you. Everything else in PyTorch, from layers to optimizers, is built on those two abilities.</p>
+<p>Before touching the real library, let me show the shape vocabulary with NumPy, which you can run right here. Shape is the single most common source of bugs in deep learning code, so I want you to be fluent with it. Notice how a batch of four samples with three features each is a <code>(4, 3)</code> array, and how a weight matrix of shape <code>(3, 2)</code> turns it into a <code>(4, 2)</code> result.</p>
+<div class="code-container" data-run="1" data-packages="numpy">
+<div class="code-header"><span style="color:var(--muted);">Shapes: the language of every tensor</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import numpy as np
+
+batch = np.arange(12, dtype=float).reshape(4, 3)   # 4 samples, 3 features
+weights = np.ones((3, 2)) * 0.5                    # maps 3 features to 2 outputs
+bias = np.array([1.0, -1.0])
+
+out = batch @ weights + bias                        # matrix multiply, then broadcast
+print(&quot;batch shape  :&quot;, batch.shape)
+print(&quot;weights shape:&quot;, weights.shape)
+print(&quot;output shape :&quot;, out.shape)
+print(out)
+
+image = np.zeros((3, 32, 32))                       # channels, height, width
+print(&quot;image dims   :&quot;, image.ndim, image.shape)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>batch shape  : (4, 3)
+weights shape: (3, 2)
+output shape : (4, 2)
+[[ 2.5  0.5]
+ [ 7.   5. ]
+ [11.5  9.5]
+ [16.  14. ]]
+image dims   : 3 (3, 32, 32)</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span>NumPy gives us the same shape rules that PyTorch tensors use.</span></li><li><span class="ln">3-5</span><span>A batch of 4 rows with 3 features, a weight matrix and a bias vector: the pieces of one linear layer.</span></li><li><span class="ln">7</span><span>The <code>@</code> operator multiplies matrices; the bias of shape <code>(2,)</code> is broadcast across all 4 rows.</span></li><li><span class="ln">8-11</span><span>Print the shapes so you can see <code>(4, 3) @ (3, 2)</code> gives <code>(4, 2)</code>.</span></li><li><span class="ln">13-14</span><span>A channels-first image tensor, the layout PyTorch expects for convolution layers.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">The same ideas with real PyTorch</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import torch
+
+a = torch.tensor([[1.0, 2.0, 3.0],
+                  [4.0, 5.0, 6.0]])
+print(a.shape, a.dtype, a.device)
+
+zeros = torch.zeros(2, 3)
+rand = torch.rand(2, 3)               # uniform numbers in [0, 1)
+steps = torch.arange(0, 10, 2)        # tensor([0, 2, 4, 6, 8])
+
+print(a + zeros)                      # element-wise, same shape
+print(a @ torch.ones(3, 1))           # matrix multiply -&gt; shape (2, 1)
+print(a.reshape(3, 2).shape)          # same data, new shape
+print(a.mean(dim=0))                  # reduce along dimension 0
+
+import numpy as np
+n = a.numpy()                         # shares memory on the CPU
+t = torch.from_numpy(np.eye(2))       # also shares memory</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span>Import PyTorch; the package name is <code>torch</code>.</span></li><li><span class="ln">3-5</span><span><code>torch.tensor</code> builds a tensor from nested lists. Every tensor has a <code>shape</code>, a <code>dtype</code> and a <code>device</code>.</span></li><li><span class="ln">7-9</span><span>Factory functions create tensors filled with zeros, random numbers or a range of values.</span></li><li><span class="ln">11-14</span><span>Arithmetic, <code>@</code> matrix multiplication, <code>reshape</code> and reductions work much as they do in NumPy, except reductions take <code>dim</code> instead of <code>axis</code> (both spellings are accepted).</span></li><li><span class="ln">16-18</span><span>Converting to and from NumPy on the CPU shares memory, so changing one changes the other.</span></li></ol></div>
+<p>A detail that catches beginners: the default float dtype in PyTorch is 32-bit (<code>float32</code>), while NumPy defaults to 64-bit (<code>float64</code>). Neural networks rarely need the extra precision, and 32-bit numbers halve memory use and run faster on GPUs. If you pass a NumPy <code>float64</code> array to a layer you will get a dtype mismatch error, so convert with <code>.float()</code> or <code>dtype=torch.float32</code>.</p>
+<div class="callout callout-info"><span>ℹ️</span><p>PyTorch is installed on your own machine with pip, using the command generated on the official PyTorch website for your operating system and GPU. Wheels differ by platform, so I do not hard-code one here.</p></div>
+</div></section>
+<section id="lesson-2" aria-labelledby="lesson-2-h"><div class="page-col">
+<div class="section-label">Lesson 2 of 8</div>
+<h2 id="lesson-2-h">Reverse-mode autodiff from scratch: a tiny Value class</h2>
+<p>Training a neural network means adjusting numbers so that a <strong>loss</strong> (a measure of how wrong the network is) gets smaller. To know which direction to nudge each number, you need the <strong>gradient</strong>: the derivative of the loss with respect to that number. A real network has millions of such numbers, so nobody computes derivatives by hand. PyTorch&#x27;s <code>autograd</code> does it by recording each operation and then replaying the record backwards.</p>
+<p>I find this the easiest thing to understand by building it. The class below wraps one number. Whenever you add or multiply two <code>Value</code> objects it creates a new <code>Value</code> that remembers its parents and carries a small function describing how a change in the output flows back to each parent. That function is the <strong>chain rule</strong> in code: the gradient arriving at a node is multiplied by the local derivative and passed on.</p>
+<p>Calling <code>backward()</code> on the final result first sorts all nodes so that every node comes after its parents (a topological order), seeds the output gradient with 1, and then walks the list in reverse. Notice that gradients are <strong>added</strong> with <code>+=</code>, not assigned. If a value is used in two places, as <code>a</code> is in <code>a*a + a</code>, both paths contribute to its gradient. That one detail is the most common bug when people write this from memory.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">A reverse-mode autodiff engine in 60 lines</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import math
+
+class Value:
+    def __init__(self, data, parents=()):
+        self.data = float(data)
+        self.grad = 0.0
+        self._parents = parents
+        self._backward = lambda: None
+
+    def __add__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
+        out = Value(self.data + other.data, (self, other))
+        def _backward():
+            self.grad += out.grad
+            other.grad += out.grad
+        out._backward = _backward
+        return out
+
+    def __mul__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
+        out = Value(self.data * other.data, (self, other))
+        def _backward():
+            self.grad += other.data * out.grad
+            other.grad += self.data * out.grad
+        out._backward = _backward
+        return out
+
+    def __pow__(self, k):
+        out = Value(self.data ** k, (self,))
+        def _backward():
+            self.grad += k * self.data ** (k - 1) * out.grad
+        out._backward = _backward
+        return out
+
+    def tanh(self):
+        t = math.tanh(self.data)
+        out = Value(t, (self,))
+        def _backward():
+            self.grad += (1 - t * t) * out.grad
+        out._backward = _backward
+        return out
+
+    def __neg__(self):
+        return self * -1
+
+    def __sub__(self, other):
+        return self + (-other if isinstance(other, Value) else Value(-other))
+
+    __radd__ = __add__
+    __rmul__ = __mul__
+
+    def backward(self):
+        order, seen = [], set()
+        def visit(v):
+            if id(v) not in seen:
+                seen.add(id(v))
+                for p in v._parents:
+                    visit(p)
+                order.append(v)
+        visit(self)
+        self.grad = 1.0
+        for v in reversed(order):
+            v._backward()
+
+    def __repr__(self):
+        return f&quot;Value(data={self.data:.4f}, grad={self.grad:.4f})&quot;
+
+
+x, w, b = Value(2.0), Value(-0.5), Value(0.3)
+y = (x * w + b).tanh()
+y.backward()
+print(y)
+print(&quot;dy/dx =&quot;, round(x.grad, 4))
+print(&quot;dy/dw =&quot;, round(w.grad, 4))
+print(&quot;dy/db =&quot;, round(b.grad, 4))
+
+a = Value(3.0)
+f = a * a + a              # a is used in two places
+f.backward()
+print(&quot;d(a*a + a)/da =&quot;, a.grad)   # 2a + 1 = 7</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>Value(data=-0.6044, grad=1.0000)
+dy/dx = -0.3174
+dy/dw = 1.2695
+dy/db = 0.6347
+d(a*a + a)/da = 7.0</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span><code>math.tanh</code> is the activation function we will wrap.</span></li><li><span class="ln">4-8</span><span>Each <code>Value</code> stores its number, its gradient (starting at zero), the nodes it came from, and a function that pushes gradient to those parents.</span></li><li><span class="ln">10-17</span><span>Addition: the local derivative is 1 for both inputs, so the incoming gradient is passed on unchanged and accumulated with <code>+=</code>.</span></li><li><span class="ln">19-26</span><span>Multiplication: each parent receives the *other* parent&#x27;s value times the incoming gradient. That is the product rule.</span></li><li><span class="ln">28-33</span><span>Power with a constant exponent: derivative <code>k * x**(k-1)</code>, used later for squared error.</span></li><li><span class="ln">35-41</span><span><code>tanh</code> has derivative <code>1 - tanh(x)**2</code>, which we compute from the stored output.</span></li><li><span class="ln">43-47</span><span>Subtraction and negation are built from multiplication and addition, so they need no new backward code.</span></li><li><span class="ln">49-50</span><span>Let <code>2 * v</code> and <code>2 + v</code> work too by reusing the same methods.</span></li><li><span class="ln">52-64</span><span><code>backward</code> builds a topological order with a depth-first walk, sets the final gradient to 1, then runs every node&#x27;s backward function in reverse order.</span></li><li><span class="ln">66-67</span><span>A readable printout.</span></li><li><span class="ln">70-76</span><span>Build <code>tanh(x*w + b)</code> and read gradients. Each should match the calculus: for example <code>dy/dx = w * (1 - y**2)</code>.</span></li><li><span class="ln">78-81</span><span>Reusing <code>a</code> in two places accumulates both contributions: <code>2a + 1 = 7</code> at <code>a = 3</code>.</span></li></ol></div>
+<p>This is the same design idea as PyTorch&#x27;s autograd: a graph of operations built during the forward pass, then a backward walk. Real PyTorch works on whole tensors instead of single floats, has hundreds of operations with hand-written derivatives, and frees the graph after each backward call by default, but the structure is the same. If this clicks, <code>loss.backward()</code> will never feel like magic again.</p>
+<div class="callout callout-tip"><span>💡</span><p>You can check any gradient numerically: compute <code>f(x + 0.0001)</code> minus <code>f(x)</code> and divide by <code>0.0001</code>. If it disagrees with your backward code, the backward code is wrong. This &#x27;gradient check&#x27; is the standard way to test hand-written derivatives.</p></div>
+</div></section>
+<section id="lesson-3" aria-labelledby="lesson-3-h"><div class="page-col">
+<div class="section-label">Lesson 3 of 8</div>
+<h2 id="lesson-3-h">Gradient descent: following the slope downhill</h2>
+<p>A gradient tells you how the loss changes if you nudge a parameter upward. To make the loss smaller, you move the parameter the opposite way. <strong>Gradient descent</strong> repeats that: compute the loss, compute gradients, subtract <code>learning_rate * gradient</code> from each parameter, and repeat. The learning rate is the step size, and it is the most important setting you will tune.</p>
+<p>Let us start with a one-parameter problem you can check in your head. The loss <code>(w - 3)**2</code> is smallest at <code>w = 3</code>, and its derivative is <code>2 * (w - 3)</code>. With a learning rate of 0.1, each step moves <code>w</code> closer to 3 by a fixed fraction of the remaining distance. Run the block and watch the numbers shrink toward the answer. Then change the learning rate to 1.1 and see what happens: the steps overshoot and the loss grows instead of shrinking.</p>
+<p>Then we will use our <code>Value</code> class for a real fit: find the line <code>y = w*x + b</code> that best matches four points. The loss is the mean of squared errors. Each iteration resets the gradients to zero (because <code>backward</code> accumulates), runs the forward pass, calls <code>backward</code>, and updates <code>w</code> and <code>b</code>. The pattern &#x27;zero, forward, backward, update&#x27; is exactly what you will write in PyTorch.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">One parameter, by hand</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>w = 0.0
+lr = 0.1
+for step in range(8):
+    loss = (w - 3) ** 2
+    grad = 2 * (w - 3)
+    w = w - lr * grad
+    print(f&quot;step {step}: w={w:.4f} loss={loss:.4f}&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>step 0: w=0.6000 loss=9.0000
+step 1: w=1.0800 loss=5.7600
+step 2: w=1.4640 loss=3.6864
+step 3: w=1.7712 loss=2.3593
+step 4: w=2.0170 loss=1.5099
+step 5: w=2.2136 loss=0.9664
+step 6: w=2.3709 loss=0.6185
+step 7: w=2.4967 loss=0.3958</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-2</span><span>Start far from the answer and choose a learning rate.</span></li><li><span class="ln">3-5</span><span>Each step computes the loss and its derivative by hand.</span></li><li><span class="ln">6</span><span>The update rule: move against the gradient, scaled by the learning rate.</span></li><li><span class="ln">7</span><span>Print progress. Try <code>lr = 1.1</code> to see divergence.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Fitting a line with our own autodiff</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import math
+
+class Value:
+    def __init__(self, data, parents=()):
+        self.data = float(data); self.grad = 0.0
+        self._parents = parents; self._backward = lambda: None
+    def __add__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
+        out = Value(self.data + other.data, (self, other))
+        def _backward():
+            self.grad += out.grad; other.grad += out.grad
+        out._backward = _backward
+        return out
+    def __mul__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
+        out = Value(self.data * other.data, (self, other))
+        def _backward():
+            self.grad += other.data * out.grad
+            other.grad += self.data * out.grad
+        out._backward = _backward
+        return out
+    def __pow__(self, k):
+        out = Value(self.data ** k, (self,))
+        def _backward():
+            self.grad += k * self.data ** (k - 1) * out.grad
+        out._backward = _backward
+        return out
+    def __neg__(self): return self * -1
+    def __sub__(self, other): return self + (-other if isinstance(other, Value) else Value(-other))
+    def backward(self):
+        order, seen = [], set()
+        def visit(v):
+            if id(v) not in seen:
+                seen.add(id(v))
+                for p in v._parents: visit(p)
+                order.append(v)
+        visit(self)
+        self.grad = 1.0
+        for v in reversed(order): v._backward()
+
+points = [(0, 1), (1, 3), (2, 5), (3, 7)]      # exactly y = 2x + 1
+w, b = Value(0.0), Value(0.0)
+
+for step in range(61):
+    w.grad = 0.0
+    b.grad = 0.0                                # backward() accumulates, so reset first
+    loss = Value(0.0)
+    for x, y in points:
+        loss = loss + ((w * x + b) - y) ** 2
+    loss = loss * (1 / len(points))             # mean squared error
+    loss.backward()
+    w.data -= 0.05 * w.grad
+    b.data -= 0.05 * b.grad
+    if step % 20 == 0:
+        print(f&quot;step {step:2d}  w={w.data:.3f}  b={b.data:.3f}  loss={loss.data:.5f}&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>step  0  w=0.850  b=0.400  loss=21.00000
+step 20  w=2.013  b=0.972  loss=0.00029
+step 40  w=2.007  b=0.985  loss=0.00009
+step 60  w=2.004  b=0.992  loss=0.00003</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-37</span><span>The same <code>Value</code> engine, condensed so this block runs on its own.</span></li><li><span class="ln">39</span><span>Four data points that lie exactly on the line <code>y = 2x + 1</code>, so we know the answer we hope to find.</span></li><li><span class="ln">40</span><span>The two parameters start at zero.</span></li><li><span class="ln">42-44</span><span>Each iteration starts by clearing old gradients.</span></li><li><span class="ln">45-48</span><span>Forward pass: add up the squared error of every point, then average.</span></li><li><span class="ln">49</span><span>Backward pass fills <code>w.grad</code> and <code>b.grad</code>.</span></li><li><span class="ln">50-51</span><span>Update: step against each gradient. We change <code>.data</code> directly so the update itself is not recorded in the graph.</span></li><li><span class="ln">52-53</span><span>Print every 20 steps; <code>w</code> approaches 2 and <code>b</code> approaches 1.</span></li></ol></div>
+<p>Notice that I changed <code>.data</code> in the update rather than building new <code>Value</code> objects. PyTorch has the same rule, which is why parameter updates happen inside <code>torch.no_grad()</code>: you do not want the optimiser&#x27;s own arithmetic to become part of the graph that gets differentiated.</p>
+<div class="callout callout-warn"><span>⚠️</span><p>If the loss goes up, becomes <code>nan</code> or <code>inf</code>, the first thing to try is a smaller learning rate. Divergence from too large a step is the most common reason a first training run fails.</p></div>
+</div></section>
+<section id="lesson-4" aria-labelledby="lesson-4-h"><div class="page-col">
+<div class="section-label">Lesson 4 of 8</div>
+<h2 id="lesson-4-h">A hidden layer: training a network on XOR with NumPy</h2>
+<p>XOR is the classic test for why neural networks need hidden layers. The output should be 1 when exactly one of the two inputs is 1: inputs <code>(0,1)</code> and <code>(1,0)</code> give 1, while <code>(0,0)</code> and <code>(1,1)</code> give 0. No single straight line can separate those two groups, so a model that is just a linear function followed by a squash can never get all four right. One hidden layer with a non-linear activation, here <code>tanh</code>, can.</p>
+<p>The network below has 2 inputs, 4 hidden units with <code>tanh</code>, and 1 output with a sigmoid. The forward pass is two matrix multiplications with non-linearities in between. The backward pass applies the chain rule layer by layer, which is exactly what autograd automates: the gradient at the output flows through the sigmoid, then into the output weights and the hidden activations, then through <code>tanh</code> into the first layer&#x27;s weights.</p>
+<p>Two practical points. The random starting weights come from a seeded generator so that the run is reproducible; a different seed can land on a different result, and some seeds get stuck on a plateau, which is a real phenomenon in small networks. Also, the printed outputs are rounded: a trained network gives numbers like 0.99, not exactly 1, and we turn them into class labels with a 0.5 threshold.</p>
+<div class="code-container" data-run="1" data-packages="numpy">
+<div class="code-header"><span style="color:var(--muted);">Two-layer network learns XOR</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import numpy as np
+
+rng = np.random.default_rng(42)
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)
+y = np.array([[0], [1], [1], [0]], dtype=float)
+
+W1 = rng.normal(0, 1, (2, 4)); b1 = np.zeros((1, 4))
+W2 = rng.normal(0, 1, (4, 1)); b2 = np.zeros((1, 1))
+sigmoid = lambda z: 1 / (1 + np.exp(-z))
+lr = 1.0
+
+for epoch in range(5001):
+    # forward pass
+    h = np.tanh(X @ W1 + b1)
+    p = sigmoid(h @ W2 + b2)
+    loss = np.mean((p - y) ** 2)
+    if epoch % 1000 == 0:
+        print(f&quot;epoch {epoch:4d}  loss={loss:.4f}&quot;)
+
+    # backward pass (chain rule, layer by layer)
+    dp = 2 * (p - y) / len(X) * p * (1 - p)     # gradient at the output pre-activation
+    dW2 = h.T @ dp
+    db2 = dp.sum(axis=0, keepdims=True)
+    dh = (dp @ W2.T) * (1 - h ** 2)             # through tanh
+    dW1 = X.T @ dh
+    db1 = dh.sum(axis=0, keepdims=True)
+
+    # update
+    W1 -= lr * dW1; b1 -= lr * db1
+    W2 -= lr * dW2; b2 -= lr * db2
+
+print(&quot;outputs :&quot;, np.round(p, 2).ravel())
+print(&quot;classes :&quot;, (p &gt; 0.5).astype(int).ravel())
+print(&quot;targets :&quot;, y.astype(int).ravel())</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>epoch    0  loss=0.2874
+epoch 1000  loss=0.0010
+epoch 2000  loss=0.0004
+epoch 3000  loss=0.0002
+epoch 4000  loss=0.0002
+epoch 5000  loss=0.0001
+outputs : [0.01 0.99 0.99 0.01]
+classes : [0 1 1 0]
+targets : [0 1 1 0]</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-5</span><span>A seeded random generator and the four XOR examples with their targets.</span></li><li><span class="ln">7-8</span><span>Layer 1 maps 2 inputs to 4 hidden units; layer 2 maps 4 hidden units to 1 output. Biases start at zero.</span></li><li><span class="ln">9-10</span><span>Sigmoid squashes the output into 0..1 so it reads as a probability. The learning rate is the step size.</span></li><li><span class="ln">12-17</span><span>Forward pass: linear, <code>tanh</code>, linear, sigmoid, then the mean squared error. We print the loss every 1000 epochs.</span></li><li><span class="ln">20</span><span>Start of backprop: derivative of the loss times the sigmoid&#x27;s slope <code>p * (1 - p)</code>.</span></li><li><span class="ln">21-22</span><span>Gradients for the output layer&#x27;s weights and bias.</span></li><li><span class="ln">23</span><span>Send the gradient back through <code>W2</code>, then multiply by the <code>tanh</code> slope <code>1 - h**2</code>.</span></li><li><span class="ln">24-25</span><span>Gradients for the first layer.</span></li><li><span class="ln">28-29</span><span>Gradient descent on all four parameter arrays.</span></li><li><span class="ln">31-33</span><span>Show rounded outputs, the thresholded class labels and the targets. They should match.</span></li></ol></div>
+<p>Compare this code to the autograd engine from earlier: every line in the backward pass is the same local rule, applied to matrices. Frameworks exist so that you never write those backward lines yourself, and so that the same code runs on a GPU. But once you have written them once, <code>nn.Linear</code> and <code>loss.backward()</code> stop being a black box.</p>
+<div class="callout callout-info"><span>ℹ️</span><p>I chose the seed and learning rate by trying them, which is honest practice for a demo but not something to hide. In real projects you track results across several seeds before trusing a number.</p></div>
+</div></section>
+<div class="ad-slot page-col"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+<section id="lesson-5" aria-labelledby="lesson-5-h"><div class="page-col">
+<div class="section-label">Lesson 5 of 8</div>
+<h2 id="lesson-5-h">The training loop pattern, mirrored in plain Python</h2>
+<p>Almost every PyTorch training script has the same skeleton. For each <strong>epoch</strong> (one pass over the dataset), for each <strong>batch</strong> (a small group of samples), you run the model forward, compute the loss, clear old gradients, call backward, and let the optimiser update the parameters. Batches matter because a real dataset is too large to process at once, and because the small randomness between batches actually helps training.</p>
+<p>The block below is a complete mini training run in plain Python so that each piece has a visible counterpart. A <code>batches</code> function plays the role of <code>DataLoader</code>: it shuffles indices with a seeded generator and yields groups. A two-parameter model plays the role of <code>nn.Linear(1, 1)</code>. The gradient lines stand in for <code>loss.backward()</code>, and the update lines stand in for <code>optimizer.step()</code>. We also compute a separate validation loss without any updates, which is what <code>model.eval()</code> together with <code>torch.no_grad()</code> does in PyTorch.</p>
+<p>Read the loop structure rather than the arithmetic. If you can name which line corresponds to which PyTorch call, you understand training. The order of the steps matters: if you forget to zero the gradients you silently train on the sum of old and new gradients, and if you update before computing the loss you update with stale information.</p>
+<div class="code-container" data-run="1" data-packages="">
+<div class="code-header"><span style="color:var(--muted);">Epoch, batch, forward, backward, step</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import random
+
+random.seed(0)
+xs = [i / 10 for i in range(40)]
+data = [(x, 2 * x + 1 + random.uniform(-0.1, 0.1)) for x in xs]    # noisy line
+train, val = data[:32], data[32:]
+
+def batches(rows, size, rng):                 # plays the part of DataLoader
+    idx = list(range(len(rows)))
+    rng.shuffle(idx)
+    for i in range(0, len(idx), size):
+        yield [rows[j] for j in idx[i:i + size]]
+
+w, b = 0.0, 0.0                               # plays the part of nn.Linear(1, 1)
+lr = 0.05
+rng = random.Random(1)
+
+for epoch in range(1, 41):
+    for batch in batches(train, 8, rng):
+        gw = gb = 0.0                         # zero_grad()
+        for x, y in batch:
+            err = (w * x + b) - y             # forward
+            gw += 2 * err * x / len(batch)    # backward (hand-written)
+            gb += 2 * err / len(batch)
+        w -= lr * gw                          # optimizer.step()
+        b -= lr * gb
+    if epoch % 10 == 0:
+        val_loss = sum(((w * x + b) - y) ** 2 for x, y in val) / len(val)   # no updates here
+        print(f&quot;epoch {epoch:2d}  w={w:.2f}  b={b:.2f}  val_loss={val_loss:.4f}&quot;)</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>epoch 10  w=2.00  b=1.03  val_loss=0.0035
+epoch 20  w=2.01  b=1.02  val_loss=0.0042
+epoch 30  w=2.01  b=1.01  val_loss=0.0038
+epoch 40  w=2.01  b=1.01  val_loss=0.0046</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-5</span><span>Create a noisy straight line, <code>y = 2x + 1</code> plus a little seeded noise, and split it into training and validation rows.</span></li><li><span class="ln">7-11</span><span>A generator that shuffles row indices and yields batches of a given size: the job <code>DataLoader(shuffle=True)</code> does.</span></li><li><span class="ln">13-15</span><span>Two parameters and a learning rate, standing in for a model and an optimiser.</span></li><li><span class="ln">17</span><span>The outer loop is the epoch loop.</span></li><li><span class="ln">18</span><span>The inner loop pulls one batch at a time.</span></li><li><span class="ln">19</span><span>Reset batch gradients, the equivalent of <code>optimizer.zero_grad()</code>.</span></li><li><span class="ln">20-23</span><span>Forward pass and the hand-written gradients of mean squared error with respect to <code>w</code> and <code>b</code>.</span></li><li><span class="ln">24-25</span><span>Parameter update, the equivalent of <code>optimizer.step()</code>.</span></li><li><span class="ln">26-28</span><span>Every ten epochs, evaluate on held-out data. Nothing is updated in this step.</span></li></ol></div>
+<p>Keep two kinds of loss in mind. The <strong>training loss</strong> tells you whether the model can fit the data it is allowed to learn from. The <strong>validation loss</strong> tells you whether it works on data it has not seen. If training loss keeps falling while validation loss rises, the model is memorising (overfitting), and you should stop earlier, add regularisation or get more data.</p>
+</div></section>
+<section id="lesson-6" aria-labelledby="lesson-6-h"><div class="page-col">
+<div class="section-label">Lesson 6 of 8</div>
+<h2 id="lesson-6-h">Real PyTorch: tensors with autograd</h2>
+<p>Now we can look at the real library with understanding. In PyTorch, you mark a tensor with <code>requires_grad=True</code> and every operation involving it is recorded in a graph. Calling <code>.backward()</code> on a scalar result fills the <code>.grad</code> attribute of every tracked leaf tensor, just as our <code>Value.backward()</code> did.</p>
+<p>There are a few rules that mirror what you built. Gradients accumulate across calls, so you must clear them, either with <code>tensor.grad.zero_()</code> for a manual tensor or <code>optimizer.zero_grad()</code> for model parameters. To perform arithmetic without recording it, such as when you update weights by hand or when you evaluate a model, wrap it in <code>torch.no_grad()</code>. And <code>.backward()</code> needs a scalar; for a non-scalar output you must pass a gradient argument, which beginners rarely need.</p>
+<p>The second example below is the line-fitting problem from earlier done with raw tensors and no <code>nn</code> module at all. It is worth reading carefully because it shows that a PyTorch model is just tensors plus a loop. Since it needs the real library, it is shown as code to run on your own computer.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">requires_grad and backward</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import torch
+
+x = torch.tensor(2.0)
+w = torch.tensor(-0.5, requires_grad=True)
+b = torch.tensor(0.3, requires_grad=True)
+
+y = torch.tanh(x * w + b)
+y.backward()                 # fills w.grad and b.grad
+print(w.grad, b.grad)        # same maths as our Value class
+
+w.grad.zero_()               # gradients accumulate, so clear before reuse</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span>Import torch.</span></li><li><span class="ln">3-5</span><span><code>x</code> is just data, while <code>w</code> and <code>b</code> are marked so PyTorch tracks operations on them.</span></li><li><span class="ln">7-8</span><span>Forward pass then backward pass, exactly like our <code>Value</code> example.</span></li><li><span class="ln">9</span><span>Gradients are stored on the tensors themselves.</span></li><li><span class="ln">11</span><span>Reset a gradient manually before the next backward call.</span></li></ol></div>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Linear regression with raw tensors</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import torch
+
+torch.manual_seed(0)
+x = torch.linspace(0, 3, 40).unsqueeze(1)          # shape (40, 1)
+y = 2 * x + 1 + 0.1 * torch.randn_like(x)
+
+w = torch.zeros(1, requires_grad=True)
+b = torch.zeros(1, requires_grad=True)
+lr = 0.05
+
+for step in range(200):
+    pred = x * w + b
+    loss = ((pred - y) ** 2).mean()
+    loss.backward()
+    with torch.no_grad():                           # update without recording it
+        w -= lr * w.grad
+        b -= lr * b.grad
+    w.grad.zero_()
+    b.grad.zero_()
+
+print(w.item(), b.item())                           # close to 2 and 1</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3</span><span>Seed PyTorch&#x27;s random generator for repeatable noise.</span></li><li><span class="ln">4-5</span><span>Forty inputs shaped as a column, and noisy targets around the line <code>2x + 1</code>.</span></li><li><span class="ln">7-9</span><span>Two trainable parameters and a learning rate.</span></li><li><span class="ln">11-13</span><span>Forward pass and mean squared error, then backward.</span></li><li><span class="ln">14-16</span><span>Update parameters inside <code>torch.no_grad()</code> so the update is not part of the graph.</span></li><li><span class="ln">17-18</span><span>Clear gradients for the next step.</span></li><li><span class="ln">20</span><span><code>.item()</code> converts a one-element tensor to a Python float.</span></li></ol></div>
+<p>In-place updates such as <code>w -= ...</code> on a tensor that requires gradients raise an error unless they happen inside <code>torch.no_grad()</code>. If you see &#x27;a leaf Variable that requires grad is being used in an in-place operation&#x27;, that is the message you are looking at.</p>
+</div></section>
+<section id="lesson-7" aria-labelledby="lesson-7-h"><div class="page-col">
+<div class="section-label">Lesson 7 of 8</div>
+<h2 id="lesson-7-h">nn.Module, Dataset, DataLoader and optimizers</h2>
+<p>Writing parameters by hand does not scale, so PyTorch packages the common pieces. An <strong><code>nn.Module</code></strong> is a class that owns parameters and defines a <code>forward</code> method. Layers such as <code>nn.Linear</code> are modules, and a module can contain other modules, so a model is a tree. Parameters assigned as layers in <code>__init__</code> are discovered automatically, which is how an optimiser finds them with <code>model.parameters()</code>.</p>
+<p>A <strong><code>Dataset</code></strong> knows how to return one sample, and a <strong><code>DataLoader</code></strong> wraps it to give shuffled mini-batches. For tensors already in memory, <code>TensorDataset</code> is enough. An <strong>optimizer</strong> such as <code>torch.optim.SGD</code> or <code>Adam</code> holds references to the parameters and implements <code>step()</code>. A <strong>loss function</strong> such as <code>nn.MSELoss</code> or <code>nn.CrossEntropyLoss</code> is also a module. With these four parts, the loop you wrote by hand shrinks to five lines.</p>
+<p>Here is the full structure for the XOR problem, using a two-layer model. Two details deserve attention. First, you call <code>model(inputs)</code>, not <code>model.forward(inputs)</code>, because calling the module runs hooks and bookkeeping around <code>forward</code>. Second, <code>nn.CrossEntropyLoss</code> expects raw scores (logits) and integer class labels, so you do not put a softmax at the end of the model.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">A complete nn.Module training loop</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import torch
+from torch import nn
+from torch.utils.data import TensorDataset, DataLoader
+
+torch.manual_seed(0)
+X = torch.tensor([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])
+y = torch.tensor([0, 1, 1, 0])                      # class labels as integers
+
+loader = DataLoader(TensorDataset(X, y), batch_size=2, shuffle=True)
+
+class XorNet(nn.Module):
+    def __init__(self, hidden=8):
+        super().__init__()
+        self.layers = nn.Sequential(
+            nn.Linear(2, hidden),
+            nn.Tanh(),
+            nn.Linear(hidden, 2),                   # two logits, one per class
+        )
+
+    def forward(self, x):
+        return self.layers(x)
+
+model = XorNet()
+loss_fn = nn.CrossEntropyLoss()
+optimizer = torch.optim.Adam(model.parameters(), lr=0.05)
+
+for epoch in range(300):
+    model.train()
+    for xb, yb in loader:
+        logits = model(xb)                          # forward
+        loss = loss_fn(logits, yb)                  # loss
+        optimizer.zero_grad()                       # clear old gradients
+        loss.backward()                             # backward
+        optimizer.step()                            # update
+
+model.eval()
+with torch.no_grad():
+    print(model(X).argmax(dim=1))                   # expected: tensor([0, 1, 1, 0])</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-3</span><span>Import the core package, the <code>nn</code> namespace and data utilities.</span></li><li><span class="ln">5-7</span><span>Seed, inputs and integer labels.</span></li><li><span class="ln">9</span><span>A <code>TensorDataset</code> pairs inputs with labels; <code>DataLoader</code> yields shuffled batches of 2.</span></li><li><span class="ln">11-21</span><span>A model is a class that inherits from <code>nn.Module</code>. <code>super().__init__()</code> is required. <code>nn.Sequential</code> chains layers in order.</span></li><li><span class="ln">23-25</span><span>Instantiate the model, choose a loss and give Adam the model&#x27;s parameters.</span></li><li><span class="ln">27-28</span><span>Loop over epochs; <code>model.train()</code> switches layers like dropout to training behaviour.</span></li><li><span class="ln">29-35</span><span>The standard five steps: forward, loss, zero gradients, backward, step.</span></li><li><span class="ln">37-39</span><span>Switch to evaluation mode, disable gradient tracking, and take the highest-scoring class for each input.</span></li></ol></div>
+<p>The order <code>zero_grad</code>, <code>backward</code>, <code>step</code> is the one to memorise. Some people call <code>zero_grad()</code> at the start of the iteration rather than after the forward pass; both work as long as it runs before <code>backward()</code> and after the previous <code>step()</code>.</p>
+<div class="callout callout-tip"><span>💡</span><p><code>model.train()</code> and <code>model.eval()</code> do not turn gradients on or off. They change the behaviour of layers such as Dropout and BatchNorm. Gradient tracking is controlled by <code>torch.no_grad()</code>. Use both when you evaluate.</p></div>
+</div></section>
+<section id="lesson-8" aria-labelledby="lesson-8-h"><div class="page-col">
+<div class="section-label">Lesson 8 of 8</div>
+<h2 id="lesson-8-h">Devices, saving, loading and next steps</h2>
+<p>Tensors and models live on a <strong>device</strong>. By default that is the CPU. If you have an NVIDIA GPU with a matching PyTorch build, or on some systems Apple&#x27;s GPU backend, you can move both the model and each batch to the accelerator with <code>.to(device)</code>. The rule that trips beginners is that the model and its inputs must be on the same device; mixing them raises a runtime error. A small helper that chooses the device once and a habit of moving each batch inside the loop keeps code portable between a laptop and a GPU machine.</p>
+<p>To keep a trained model, save its <strong><code>state_dict</code></strong>, a dictionary mapping parameter names to tensors, rather than pickling the whole object. To restore it, build the same model class, then call <code>load_state_dict</code>. Saving the dictionary is more robust because it does not depend on where your class is defined. When loading weights you did not create yourself, pass <code>weights_only=True</code> to <code>torch.load</code>, since the default pickle-based loading of arbitrary files can execute code. Recent PyTorch versions are moving toward making this the default, but passing it explicitly is clear and safe.</p>
+<p>Where to go from here depends on your goal. For images you will meet <code>nn.Conv2d</code> and the <code>torchvision</code> package for datasets and pretrained models. For text you will meet embeddings and transformer layers. For tabular data, classic methods in <a href="python-scikit-learn.html">scikit-learn</a> are often a stronger and simpler baseline, so try them first. Whatever the domain, the loop you built on this page stays the same.</p>
+<div class="code-container">
+<div class="code-header"><span style="color:var(--muted);">Device handling and checkpoints</span><span class="local-badge">run on your computer</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button></div></div>
+<div class="code-snippet"><pre>import torch
+from torch import nn
+
+device = torch.device(&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;)
+
+model = nn.Linear(4, 1).to(device)            # move parameters to the device
+batch = torch.randn(8, 4).to(device)          # inputs must be on the same device
+print(model(batch).shape)                     # torch.Size([8, 1])
+
+# save only the learned numbers
+torch.save(model.state_dict(), &quot;linear.pt&quot;)
+
+# later, or in another script: rebuild the same architecture, then load
+restored = nn.Linear(4, 1)
+restored.load_state_dict(torch.load(&quot;linear.pt&quot;, weights_only=True))
+restored.eval()</pre></div>
+<div class="output-panel"></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4</span><span>Choose a CUDA GPU when available, otherwise the CPU. Other accelerators have their own device names.</span></li><li><span class="ln">6-8</span><span>Move the model&#x27;s parameters and the data to the same device, then run a forward pass.</span></li><li><span class="ln">11</span><span>Save the <code>state_dict</code>, a plain mapping from names to tensors.</span></li><li><span class="ln">14-16</span><span>Create a new model with the same architecture, load the weights, and put it in evaluation mode.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="numpy">
+<div class="code-header"><span style="color:var(--muted);">What a checkpoint really is</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import numpy as np
+
+# The same idea as state_dict, with plain NumPy: parameters in a dict, saved and restored
+params = {&quot;w&quot;: np.array([[2.0]]), &quot;b&quot;: np.array([1.0])}
+np.savez(&quot;params.npz&quot;, **params)
+
+loaded = dict(np.load(&quot;params.npz&quot;))
+print(sorted(loaded))                # names of the saved parameters
+print(loaded[&quot;w&quot;].item(), loaded[&quot;b&quot;].item())</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>[&#x27;b&#x27;, &#x27;w&#x27;]
+2.0 1.0</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-5</span><span>Parameters as a dictionary of arrays; <code>savez</code> stores every array under its name.</span></li><li><span class="ln">7-9</span><span>Loading returns the same names and values, which is all a <code>state_dict</code> really is.</span></li></ol></div>
+<p>Checkpoints are also how you resume after a crash. Many projects save the optimizer&#x27;s <code>state_dict</code> and the epoch number alongside the model, so training can continue instead of restarting.</p>
+</div></section>
+
+<section id="mistakes"><div class="page-col"><div class="section-label">Avoid these</div>
+<h2>Common mistakes</h2><div class="card-grid"><div class="card mistake"><h4>❌ Forgetting to zero the gradients</h4><p>Gradients accumulate in <code>.grad</code> across <code>backward()</code> calls. If you never call <code>optimizer.zero_grad()</code>, each step uses the sum of all previous gradients, and the loss behaves strangely or explodes. Clear gradients once per optimisation step, before <code>backward()</code>.</p></div><div class="card mistake"><h4>❌ Mixing devices</h4><p>A model on the GPU with a batch on the CPU raises an error that mentions two different devices. Choose one <code>device</code> variable, move the model once and move every batch inside the loop.</p></div><div class="card mistake"><h4>❌ Evaluating with tracking on and in training mode</h4><p>If you validate without <code>model.eval()</code> and <code>torch.no_grad()</code>, dropout and batch-norm layers behave as they do in training and PyTorch wastes memory building graphs you never use. Wrap evaluation code in both.</p></div><div class="card mistake"><h4>❌ Passing probabilities to CrossEntropyLoss</h4><p><code>nn.CrossEntropyLoss</code> applies log-softmax internally and wants raw logits plus integer class indices. Adding your own softmax before it makes the loss wrong in a way that still runs without an error.</p></div><div class="card mistake"><h4>❌ Using a learning rate by habit</h4><p>A learning rate that works for one model can diverge on another. When the loss becomes <code>nan</code> or rises, try a smaller value first, and when it falls very slowly, try a larger one. Tune it before changing the architecture.</p></div></div></div></section>
+
+<section id="quiz"><div class="page-col"><div class="section-label">Check yourself</div>
+<h2>Quick quiz</h2><p>Tap an answer. I explain every one, right or wrong.</p>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q1.</strong> What is the main job of <code>loss.backward()</code>?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Updates the model parameters</button><button class="quiz-opt" type="button" data-i="1">Computes gradients of the loss for tracked tensors</button><button class="quiz-opt" type="button" data-i="2">Moves tensors to the GPU</button><button class="quiz-opt" type="button" data-i="3">Resets the optimizer</button></div><div class="quiz-why" hidden><code>backward()</code> runs reverse-mode autodiff and fills <code>.grad</code>. The optimizer&#x27;s <code>step()</code> is what changes parameters.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q2.</strong> In our <code>Value</code> class, why are gradients added with <code>+=</code> instead of assigned?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">It is faster</button><button class="quiz-opt" type="button" data-i="1">A value used in several places receives gradient from each use</button><button class="quiz-opt" type="button" data-i="2">Python requires it</button><button class="quiz-opt" type="button" data-i="3">To keep gradients positive</button></div><div class="quiz-why" hidden>If a node feeds into two operations, both paths contribute to its derivative by the chain rule, so contributions must accumulate.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q3.</strong> Why can a model with no hidden layer not learn XOR?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">XOR needs more data</button><button class="quiz-opt" type="button" data-i="1">The inputs are too small</button><button class="quiz-opt" type="button" data-i="2">A linear model cannot separate XOR&#x27;s classes with one line</button><button class="quiz-opt" type="button" data-i="3">The learning rate is fixed</button></div><div class="quiz-why" hidden>XOR is not linearly separable. A hidden layer with a non-linear activation lets the network bend the decision boundary.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q4.</strong> Which order is the usual training step?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">step, backward, zero_grad, forward</button><button class="quiz-opt" type="button" data-i="1">forward, loss, zero_grad, backward, step</button><button class="quiz-opt" type="button" data-i="2">backward, forward, step, loss</button><button class="quiz-opt" type="button" data-i="3">zero_grad, step, loss, backward</button></div><div class="quiz-why" hidden>Compute predictions and loss, clear old gradients, compute new ones, then update the parameters.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q5.</strong> What should you save to store a trained PyTorch model most robustly?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">The Python source file only</button><button class="quiz-opt" type="button" data-i="1">Its <code>state_dict</code></button><button class="quiz-opt" type="button" data-i="2">The <code>DataLoader</code></button><button class="quiz-opt" type="button" data-i="3">The loss value</button></div><div class="quiz-why" hidden>A <code>state_dict</code> holds the learned parameter tensors and can be loaded into a freshly built model of the same architecture.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q6.</strong> What does <code>torch.no_grad()</code> do?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">Stops the optimizer</button><button class="quiz-opt" type="button" data-i="1">Disables gradient tracking inside the block</button><button class="quiz-opt" type="button" data-i="2">Sets the model to evaluation mode</button><button class="quiz-opt" type="button" data-i="3">Deletes the graph of a past batch</button></div><div class="quiz-why" hidden>Operations inside the block are not recorded for differentiation. Evaluation mode is a separate setting, controlled by <code>model.eval()</code>.</div></div>
+<div class="quiz-score" id="quizScore" hidden></div></div></section>
+
+<section id="faq"><div class="page-col"><div class="section-label">FAQ</div>
+<h2>Frequently asked questions</h2><div class="faq-list"><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Do I need a GPU to learn PyTorch?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>No. All the concepts on this page work on a CPU, and small models train fine on a laptop. A GPU helps when models or datasets get large. Free hosted notebooks that offer a GPU are one way to try one; check their current terms yourself.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>PyTorch or TensorFlow?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Both are capable. PyTorch is very common in research and in open-source model code, which is why many people learn it first. The concepts of tensors, autograd and training loops transfer between frameworks, so learning one makes the other much easier.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>What is the difference between a tensor and a NumPy array?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>They look and behave alike, but tensors can run on GPUs and can record operations for automatic differentiation. You can convert between them, and on the CPU the conversion shares memory.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Why do I write forward() but call model(x)?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Calling the module object runs <code>forward</code> plus extra machinery such as hooks. Calling <code>forward</code> directly skips that machinery, so the convention is to always call the module itself.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>How do I know if my model is overfitting?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Track loss on a validation set that is never used for updates. If training loss keeps decreasing while validation loss stops improving or rises, the model is memorising the training data.</p></div></div></div></div></section>
+
+<section id="summary"><div class="page-col"><div class="section-label">Recap</div>
+<h2>Key takeaways</h2><ul class="checklist"><li><span class="check">✓</span><span>A tensor is a typed grid of numbers that can live on a GPU and can track operations for differentiation.</span></li><li><span class="check">✓</span><span>Autograd records a graph in the forward pass and applies the chain rule backwards; gradients accumulate, so clear them each step.</span></li><li><span class="check">✓</span><span>Gradient descent moves each parameter against its gradient, scaled by a learning rate that you must choose carefully.</span></li><li><span class="check">✓</span><span>A hidden layer with a non-linear activation lets a network learn patterns such as XOR that a linear model cannot.</span></li><li><span class="check">✓</span><span>Every training loop has the same shape: batches, forward, loss, zero gradients, backward, step, then validation without gradients.</span></li><li><span class="check">✓</span><span>Build models with <code>nn.Module</code>, feed them with <code>DataLoader</code>, optimise with <code>torch.optim</code>, and save the <code>state_dict</code>.</span></li></ul></div></section>
+
+<section id="next"><div class="page-col"><div class="section-label">Keep going</div>
+<h2>Next lessons</h2><div class="card-grid"><a class="card" href="python-numpy.html"><div class="card-icon">🔢</div><div class="card-meta"><h4>NumPy for Beginners</h4></div><p>Arrays, broadcasting, slicing, vectorisation and fast numerical code.</p></a><a class="card" href="python-scikit-learn.html"><div class="card-icon">🧠</div><div class="card-meta"><h4>Machine Learning with scikit-learn</h4></div><p>Train, evaluate and tune classification and regression models.</p></a><a class="card" href="python-opencv.html"><div class="card-icon">👁️</div><div class="card-meta"><h4>Computer Vision with OpenCV</h4></div><p>Read images, detect faces and edges, and process video streams.</p></a><a class="card" href="python-llm-apis.html"><div class="card-icon">💬</div><div class="card-meta"><h4>Building with LLM APIs</h4></div><p>Call Anthropic and OpenAI APIs, stream replies, add tools, and build chatbots.</p></a></div>
+<p style="margin-top:1.2rem;"><a class="btn btn-outline" href="/#toc"><i class="fas fa-list"></i> Back to the full curriculum</a></p></div></section>
+</main>
+
+<footer class="page-footer" aria-label="Site footer">
+        <div class="page-col">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h5>Guided Tracks</h5>
+                    <ul>
+                        <li><a href="beginners.html">First-time dev</a></li>
+                        <li><a href="data-science.html">Data &amp; statistics</a></li>
+                        <li><a href="backend.html">Backend / Django</a></li>
+                        <li><a href="aiml.html">ML fundamentals</a></li>
+                        <li><a href="web-development.html">Web Development</a></li>
+                        <li><a href="automation.html">Automation</a></li>
+                        <li><a href="sample-programs.html">Sample Programs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>New Modules</h5>
+                    <ul>
+                        <li><a href="python-sets.html">Python Sets</a></li>
+                        <li><a href="python-modules.html">Modules &amp; Packages</a></li>
+                        <li><a href="python-exceptions.html">Exception Handling</a></li>
+                        <li><a href="python-iterators.html">Iterators &amp; Generators</a></li>
+                        <li><a href="python-async.html">Async &amp; Concurrency</a></li>
+                        <li><a href="python-decorators.html">Decorators In Depth</a></li>
+                        <li><a href="python-type-hints.html">Type Hints &amp; mypy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Toolkit</h5>
+                    <ul>
+                        <li><a href="/#debugging-heading">Debugging Guide</a></li>
+                        <li><a href="/#testing-heading">Unit Testing</a></li>
+                        <li><a href="programming-history.html">History of Python</a></li>
+                        <li><a href="cheat-sheet.html">Cheatsheets</a></li>
+                        <li><a href="snippet-library.html">Snippet library</a></li>
+                        <li><a href="code-runner.html">Code runner</a></li>
+                        <li><a href="design-patterns.html">Design Patterns</a></li>
+                        <li><a href="coding-concepts.html">Coding Concepts</a></li>
+                        <li><a href="algorithm-history.html">History of Algorithm</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Connect</h5>
+                    <ul>
+                        <li><a href="https://www.facebook.com/Glenn-Pansensoy" rel="noopener">Facebook</a></li>
+                        <li><a href="https://www.linkedin.com/in/glenn-pansensoy" rel="noopener">LinkedIn</a></li>
+                        <li><a href="https://twitter.com/PoeticGlenn" rel="noopener">Twitter</a></li>
+                        <li><a href="https://www.instagram.com/glennpansensoy" rel="noopener">Instagram</a></li>
+                        <li><a href="https://github.com/pansensoyglenn-dev" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Policies</h5>
+                    <ul>
+                        <li><a href="/#instructor">About</a></li>
+                        <li><a href="privacy.html">Data privacy</a></li>
+                        <li><a href="terms.html">Terms</a></li>
+                        <li><a href="cookie.html">Cookies</a></li>
+                        <li><a href="disclaimer.html">Disclaimers</a></li>
+                        <li><a href="accessibility.html">Accessibility</a></li>
+                        <li><a href="sitemap.html">Sitemap</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2026 Poetic Bytes · Written and maintained by <a href="https://www.linkedin.com/in/glenn-pansensoy">Glenn Junsay Pansensoy</a>.</p>
+                <p style="margin-top:.4rem;">Built with <i class="fab fa-python" style="color:#4B8BBE;"></i> | <a href="contact.html">Contact</a></p>
+            </div>
+        </div>
+    </footer>
+
+<script>
+(function(){'use strict';
+function qs(s,c){return (c||document).querySelector(s)}function qsa(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))}
+var pbar=qs('#pbar');window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;if(pbar)pbar.style.width=Math.min(p,100)+'%';var bt=qs('#backTop');if(bt)bt.classList.toggle('visible',window.scrollY>500)},{passive:true});
+var bt=qs('#backTop');if(bt)bt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+/* drawer */
+var mt=qs('#menuToggle'),dr=qs('#mobileDrawer'),ov=qs('#drawerOverlay'),dc=qs('#drawerClose');
+function od(){mt.classList.add('active');dr.classList.add('active');ov.classList.add('active')}
+function cd(){mt.classList.remove('active');dr.classList.remove('active');ov.classList.remove('active')}
+if(mt){mt.addEventListener('click',function(){dr.classList.contains('active')?cd():od()});ov.addEventListener('click',cd);dc.addEventListener('click',cd);qsa('a',dr).forEach(function(a){a.addEventListener('click',cd)});document.addEventListener('keydown',function(e){if(e.key==='Escape')cd()})}
+/* toc + share */
+var tt=qs('#tocToggleBtn'),tp=qs('#floatingToc'),tcl=qs('#tocCloseBtn');
+if(tt&&tp){tt.addEventListener('click',function(){var o=tp.classList.toggle('open');tt.setAttribute('aria-expanded',o?'true':'false')});tcl.addEventListener('click',function(){tp.classList.remove('open');tt.setAttribute('aria-expanded','false')});qsa('a',tp).forEach(function(a){a.addEventListener('click',function(){tp.classList.remove('open')})})}
+var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);
+function sh(id,href){var e=qs(id);if(e)e.href=href}
+sh('#shareFb','https://www.facebook.com/sharer/sharer.php?u='+u);sh('#shareTw','https://twitter.com/intent/tweet?url='+u+'&text='+t);sh('#shareLi','https://www.linkedin.com/sharing/share-offsite/?url='+u);sh('#shareWa','https://wa.me/?text='+t+'%20'+u);
+var cl=qs('#copyLinkBtn');if(cl)cl.addEventListener('click',function(){if(navigator.clipboard){navigator.clipboard.writeText(location.href)}});
+/* faq */
+qsa('.faq-q').forEach(function(q){function tog(){var a=q.nextElementSibling;var o=a.classList.contains('open');qsa('.faq-a.open').forEach(function(x){x.classList.remove('open');x.previousElementSibling.setAttribute('aria-expanded','false')});if(!o){a.classList.add('open');q.setAttribute('aria-expanded','true')}}
+q.addEventListener('click',tog);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}})});
+/* quiz */
+var total=qsa('.quiz-q').length,done=0,right=0;
+qsa('.quiz-q').forEach(function(q){var ans=parseInt(q.getAttribute('data-answer'),10);var opts=qsa('.quiz-opt',q);
+opts.forEach(function(o,i){o.addEventListener('click',function(){if(q.getAttribute('data-done'))return;q.setAttribute('data-done','1');done++;
+if(i===ans){o.classList.add('correct');right++}else{o.classList.add('wrong');opts[ans].classList.add('correct')}
+qs('.quiz-why',q).hidden=false;
+if(done===total){var s=qs('#quizScore');s.hidden=false;s.textContent='You scored '+right+' out of '+total+(right===total?' — perfect! 🎉':'. Re-read the explanations and try again.')}})})});
+/* copy buttons + python runner */
+function copyText(btn,text){var ok=function(){var o=btn.innerHTML;btn.innerHTML='<i class="fas fa-check"></i> Copied!';setTimeout(function(){btn.innerHTML=o},1800)};
+if(navigator.clipboard){navigator.clipboard.writeText(text).then(ok).catch(function(){fb(text,ok)})}else{fb(text,ok)}}
+function fb(text,ok){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(ta)}
+var pyP=null;
+function getPy(){if(!pyP){pyP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js';
+s.onload=function(){loadPyodide().then(res,rej)};s.onerror=function(){pyP=null;rej(new Error('Could not download the Python runtime. Check your connection and try again.'))};document.head.appendChild(s)})}return pyP}
+var PRE="import matplotlib\nmatplotlib.use('AGG')\nimport matplotlib.pyplot as __plt, io as __io, base64 as __b64\n__figs=[]\ndef __show(*a,**k):\n    for n in __plt.get_fignums():\n        b=__io.BytesIO()\n        __plt.figure(n).savefig(b,format='png',dpi=90,bbox_inches='tight')\n        __figs.append(__b64.b64encode(b.getvalue()).decode())\n    __plt.close('all')\n__plt.show=__show\n";
+async function runBlock(box){var code=qs('pre',box).textContent;var out=qs('.output-panel',box);var btn=qs('.run-btn',box);
+var pk=(box.getAttribute('data-packages')||'').split(',').filter(Boolean);var orig=btn.innerHTML;
+btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Running…';out.style.display='block';out.className='output-panel loading';out.textContent='Loading Python runtime… (first run can take 10–20 seconds)';
+try{var py=await getPy();
+if(pk.length){out.textContent='Loading packages: '+pk.join(', ')+'…';await py.loadPackage(pk)}
+var buf=[];py.setStdout({batched:function(s){buf.push(s)}});py.setStderr({batched:function(s){buf.push(s)}});
+var ns=py.globals.get('dict')();var plots=[];
+if(pk.indexOf('matplotlib')>-1){await py.runPythonAsync(PRE,{globals:ns})}
+await py.runPythonAsync(code,{globals:ns});
+if(pk.indexOf('matplotlib')>-1){var f=ns.get('__figs');if(f){plots=f.toJs();f.destroy()}}
+ns.destroy();out.className='output-panel';out.style.color='#4ade80';out.textContent=buf.join('\n')||(plots.length?'':'✓ Ran successfully (no output).');
+plots.forEach(function(b){var im=document.createElement('img');im.className='plot';im.alt='Plot output';im.src='data:image/png;base64,'+b;out.appendChild(im)});
+}catch(err){out.className='output-panel error';out.style.color='#f87171';var m=String(err.message||err).trim().split('\n');out.textContent='Error:\n'+m.slice(-10).join('\n')}
+finally{btn.disabled=false;btn.innerHTML=orig}}
+qsa('.code-container').forEach(function(box){var pre=qs('pre',box);var cb=qs('.copy-btn',box);var rb=qs('.run-btn',box);
+if(cb)cb.addEventListener('click',function(){copyText(cb,pre.textContent)});
+if(rb)rb.addEventListener('click',function(){runBlock(box)})});
+})();
+</script>
+</body>
+</html>
