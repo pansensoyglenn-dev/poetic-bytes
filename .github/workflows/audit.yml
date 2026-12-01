@@ -1,0 +1,47 @@
+name: AdSense audit
+
+on:
+  workflow_dispatch:        # run it by hand from the Actions tab
+  schedule:
+    - cron: "0 0 * * 1"     # every Monday, 00:00 UTC (8:00 AM in the Philippines)
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Crawl the live site
+        run: python .github/scripts/adsense_audit.py https://poetic-bytes.vercel.app --max-pages 200
+
+      - name: Show the report on the run page
+        if: always()
+        run: |
+          if [ -f adsense_audit_report.md ]; then
+            cat adsense_audit_report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Keep the report as a download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: adsense-audit-report
+          path: adsense_audit_report.md
+          if-no-files-found: ignore
+
+      - name: Fail the run if there are HIGH problems
+        run: |
+          if grep -q "^### \[HIGH\]" adsense_audit_report.md; then
+            echo "HIGH-priority AdSense problems found. Open the report above."
+            exit 1
+          fi
