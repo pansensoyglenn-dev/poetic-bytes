@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Pandas Data Analysis in Python – Free Interactive Lesson | Poetic Bytes</title>
+<meta name="description" content="Learn pandas from scratch: Series, DataFrames, CSV text, loc and iloc, filtering, missing data, groupby, merge, pivot_table, string and date tools, with runnable code." />
+<meta name="keywords" content="pandas tutorial, pandas dataframe, pandas groupby, pandas merge, python data analysis, pandas for beginners, pivot_table, DataFrame, groupby, merge, python, poetic bytes" />
+<meta name="author" content="Glenn Junsay Pansensoy" />
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-pandas.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-pandas.html" />
+<meta property="og:title" content="Pandas Data Analysis in Python | Poetic Bytes" />
+<meta property="og:description" content="Learn pandas from scratch: Series, DataFrames, CSV text, loc and iloc, filtering, missing data, groupby, merge, pivot_table, string and date tools, with runnable code." />
+<meta property="og:image" content="https://pansensoyglenn-dev.github.io/poetic-bytes/og-python-image.png" />
+<meta property="og:site_name" content="Poetic Bytes" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@PoeticGlenn" />
+<meta name="twitter:title" content="Pandas Data Analysis in Python | Poetic Bytes" />
+<meta name="twitter:description" content="Learn pandas from scratch: Series, DataFrames, CSV text, loc and iloc, filtering, missing data, groupby, merge, pivot_table, string and date tools, with runnable code." />
+<meta name="theme-color" content="#0B121C" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Pandas Data Analysis in Python – Poetic Bytes", "description": "Learn pandas from scratch: Series, DataFrames, CSV text, loc and iloc, filtering, missing data, groupby, merge, pivot_table, string and date tools, with runnable code.", "author": {"@type": "Person", "name": "Glenn Junsay Pansensoy", "url": "https://www.linkedin.com/in/glenn-pansensoy"}, "publisher": {"@type": "Organization", "name": "Poetic Bytes", "url": "https://poetic-bytes.vercel.app"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://poetic-bytes.vercel.app/python-pandas.html", "inLanguage": "en", "isAccessibleForFree": true, "educationalLevel": "Intermediate", "keywords": "pandas tutorial, pandas dataframe, pandas groupby, pandas merge, python data analysis, pandas for beginners, pivot_table, DataFrame, groupby, merge, python, poetic bytes"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://poetic-bytes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Curriculum", "item": "https://poetic-bytes.vercel.app/#toc"}, {"@type": "ListItem", "position": 3, "name": "Pandas Data Analysis", "item": "https://poetic-bytes.vercel.app/python-pandas.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When should I use pandas instead of plain Python lists and dictionaries?", "acceptedAnswer": {"@type": "Answer", "text": "Use pandas when your data is naturally a table and you need filtering, grouping, joining or summarising. For a handful of values, plain Python is simpler. Pandas earns its weight once the question starts with 'for each' or 'per'."}}, {"@type": "Question", "name": "What is the difference between a Series and a DataFrame?", "acceptedAnswer": {"@type": "Answer", "text": "A Series is a single labelled column. A DataFrame is a table made of several Series that share an index. Selecting one column with df['name'] gives you a Series; selecting with a list, df[['name']], gives a one-column DataFrame."}}, {"@type": "Question", "name": "Why do I see SettingWithCopyWarning?", "acceptedAnswer": {"@type": "Answer", "text": "Pandas warns when you assign into something that might be a copy of another table. Fix it by using a single loc assignment, or by calling .copy() when you really want an independent table."}}, {"@type": "Question", "name": "Is pandas good for very large data?", "acceptedAnswer": {"@type": "Answer", "text": "Pandas holds data in memory, so the limit is your RAM. For files that are too big you can read in chunks, select only the columns you need, use smaller dtypes, or move to a database or a tool designed for larger-than-memory data. For most everyday files it is perfectly comfortable."}}, {"@type": "Question", "name": "How do I save my results?", "acceptedAnswer": {"@type": "Answer", "text": "Use df.to_csv('file.csv', index=False) for a CSV that opens anywhere. Other writers such as to_json and to_excel exist, though Excel output needs an extra package. The [CSV and JSON lesson](python-json-csv.html) covers the standard-library route."}}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/css/all.min.css" />
+<style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        html{overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+        body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;overflow-x:hidden}
+        .skip-link{position:absolute;top:-100%;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:.6rem 1.2rem;border-radius:0 0 8px 8px;font-weight:700;z-index:9999;text-decoration:none;transition:top .2s}
+        .skip-link:focus{top:0}
+        :root{--bg:#0B121C;--panel:#0F1C2F;--card:#111e30;--border:#1F4060;--blue:#4B8BBE;--blue-deep:#306998;--blue-lt:#78B9E6;--gold:#FFD966;--text:#E2E8F0;--muted:#A8C0D8;--code-bg:#0A1A24;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--purple:#c084fc;--teal:#2DD4BF;--orange:#FB923C;--btn-h:44px;--btn-r:8px;--card-r:12px;--gap:1rem}
+        @media print{
+            .nav-bar,.floating-share,.back-top,.floating-toc,.ad-slot,.subscribe-box,.share-box,#commentForm,.code-container .code-header .code-actions,.code-container .output-panel{display:none!important}
+            body{background:#fff;color:#000;font-size:12pt}
+            .page-col{max-width:100%;padding:0 .5in}
+            .card,.project-card,.oop-block{break-inside:avoid;border-color:#ccc;background:#f9f9f9}
+            .code-snippet,.code-body{background:#f0f0f0;border:1px solid #ccc;color:#000}
+            .terminal{background:#eee;color:#000;border-top:1px solid #ccc}
+            .hero{background:none}
+            .metric-tile{border-color:#ccc;background:#f5f5f5}
+            .section-label::before,.section-label::after{background:#ccc}
+            a{color:#000;text-decoration:underline}
+            .page-footer{background:#f5f5f5;border-top:1px solid #ccc}
+            .copyright{border-top:1px solid #ccc}
+            .curriculum-desc::before{opacity:.1}
+            .code-container .code-header{background:#eaeaea;border-bottom:1px solid #ccc;color:#000}
+            .code-container .code-header span{color:#000!important}
+            .output-panel{background:#f5f5f5;border:1px solid #ccc;border-top:none;color:#000}
+            .output-panel.error{color:#c00}
+            .faq-item,.info-box{border-color:#ccc;background:#f5f5f5}
+            table{border-collapse:collapse;font-size:10pt}
+            th,td{border:1px solid #aaa;padding:.3rem .5rem}
+            thead tr{background:#e0e0e0}
+            .project-demo-output{border-color:#ccc;background:#f5f5f5;color:#000}
+            .badge{border:1px solid #999;background:#eee!important;color:#000!important}
+            .badge-beg{background:#e0f0e0!important;color:#000!important}
+            .badge-int{background:#f0f0d0!important;color:#000!important}
+            .badge-adv{background:#e0e0f0!important;color:#000!important}
+            .badge-oop{background:#d0e0f0!important;color:#000!important}
+            .badge-new{background:#f0e0d0!important;color:#000!important}
+        }
+        .page-col{width:100%;max-width:860px;margin:0 auto;padding:0 1.25rem}
+        section{padding:3rem 0;border-bottom:1px solid var(--border)}
+        section:last-child{border-bottom:none}
+        .progress-bar-wrap{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(31,64,96,.3);z-index:2000}
+        .progress-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-lt));width:0%;transition:width .2s}
+        .nav-bar{position:fixed;top:3px;left:0;right:0;background:rgba(11,18,28,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:1000}
+        .nav-inner{max-width:860px;margin:0 auto;padding:.6rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+        .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#fff;font-weight:800;font-size:.85rem;letter-spacing:.08em}
+        .brand-icon{width:2rem;height:2rem;border-radius:6px;background:linear-gradient(145deg,var(--blue),var(--blue-deep));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+        .nav-links{display:flex;gap:1.2rem;list-style:none}
+        .nav-links a{color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:color .2s;letter-spacing:.04em}
+        .nav-links a:hover{color:var(--gold)}
+        @media(max-width:680px){.nav-links{display:none}}
+        .menu-toggle{display:none;flex-direction:column;justify-content:center;align-items:center;background:rgba(75,139,190,.1);border:1px solid var(--border);border-radius:6px;width:40px;height:40px;cursor:pointer;gap:4px}
+        .menu-toggle span{width:18px;height:2px;background:#fff;border-radius:2px;transition:.25s}
+        .menu-toggle.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+        .menu-toggle.active span:nth-child(2){opacity:0}
+        .menu-toggle.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+        @media(max-width:680px){.menu-toggle{display:flex}}
+        .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1050;opacity:0;visibility:hidden;transition:.2s;backdrop-filter:blur(4px)}
+        .drawer-overlay.active{opacity:1;visibility:visible}
+        .mobile-drawer{position:fixed;top:0;right:-300px;width:280px;height:100vh;background:var(--panel);border-left:1px solid var(--border);z-index:1100;display:flex;flex-direction:column;transition:right .3s;box-shadow:-5px 0 30px rgba(0,0,0,.5)}
+        .mobile-drawer.active{right:0}
+        .drawer-hd{padding:.8rem;border-bottom:1px solid var(--border);display:flex;justify-content:flex-end}
+        .drawer-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .drawer-body{flex:1;overflow-y:auto;padding:.8rem}
+        .drawer-body li{list-style:none;margin-bottom:.5rem}
+        .drawer-body a,.drawer-body button{display:flex;align-items:center;gap:.6rem;width:100%;padding:.7rem .9rem;background:rgba(75,139,190,.12);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .2s}
+        .drawer-body a:active,.drawer-body button:active{background:rgba(75,139,190,.3)}
+        .drawer-body i{color:var(--gold);width:1.2rem}
+        h1,h2,h3,h4,h5{font-family:'Syne',sans-serif;line-height:1.25;font-weight:700}
+        h1{font-size:1.6rem}
+        h2{font-size:1.25rem;margin-bottom:.5rem}
+        h3{font-size:.95rem}
+        h4{font-size:.85rem}
+        p{font-size:.82rem;color:var(--muted);line-height:1.7}
+        code{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#a5d6ff}
+        .section-label{font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem}
+        .section-label::before,.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+        .section-intro{max-width:640px;margin:0 auto .5rem;text-align:center}
+        .section-intro h2{color:var(--text)}
+        .section-intro p{font-size:.8rem}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:var(--btn-h);padding:0 1.4rem;border-radius:var(--btn-r);font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:all .2s;border:none;text-decoration:none;white-space:nowrap}
+        .btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;box-shadow:0 4px 14px rgba(75,139,190,.35)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(75,139,190,.45)}
+        .btn-primary:active{transform:scale(.97)}
+        .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+        .btn-outline:hover{border-color:var(--blue);background:rgba(75,139,190,.08)}
+        @media(max-width:480px){.btn{width:100%}}
+        .hero{padding:5rem 0 3rem;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(75,139,190,.18) 0%,transparent 70%)}
+        .hero-tag{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:40px;padding:.3rem .9rem;font-size:.68rem;font-weight:600;letter-spacing:.04em;margin-bottom:1.2rem;background:var(--card)}
+        .live-dot{width:7px;height:7px;background:var(--blue-lt);border-radius:50%;animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .hero h1{font-size:clamp(1.6rem,4vw,2.4rem);color:var(--gold);margin-bottom:.8rem}
+        .hero p.lead{font-size:.88rem;color:var(--muted);max-width:560px;margin-bottom:1.6rem;line-height:1.75}
+        .hero-btns{display:flex;flex-direction:column;gap:.6rem;margin-bottom:2rem}
+        .metrics-row{display:flex;flex-direction:column;gap:var(--gap);margin-bottom:2rem}
+        .metric-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center}
+        .metric-tile .num{font-size:1.4rem;font-weight:800;color:var(--gold);line-height:1.1}
+        .metric-tile .lbl{font-size:.68rem;color:var(--muted);margin-top:.2rem}
+        .metric-tile .stars i{color:#ffb83b;font-size:.65rem}
+        .code-preview{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden;margin-top:1.5rem}
+        .code-chrome{background:#0a1a24;padding:.6rem .9rem;display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--border)}
+        .dots{display:flex;gap:.35rem}
+        .dots span{width:10px;height:10px;border-radius:50%}
+        .dot-r{background:#ff5f56}.dot-y{background:#ffbd2e}.dot-g{background:#27c93f}
+        .win-title{font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-left:.4rem}
+        .code-body{padding:1rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.7}
+        .code-body pre{margin:0;white-space:pre-wrap;word-break:break-word}
+        .terminal{background:#0a1a24;border-top:1px solid var(--border);padding:.7rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80}
+        .card-grid{display:flex;flex-direction:column;gap:var(--gap)}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.55rem;transition:border-color .2s,transform .2s,box-shadow .2s;text-decoration:none;color:inherit;cursor:pointer;min-height:140px}
+        .card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 24px rgba(75,139,190,.16)}
+        .card:active{transform:scale(.98)}
+        .card-icon{font-size:1.5rem;line-height:1}
+        .card h3,.card h4{font-size:.82rem;color:var(--text)}
+        .card p{font-size:.74rem;margin:0}
+        .card-arrow{margin-top:auto;font-size:.65rem;color:var(--blue);opacity:0;transition:opacity .2s,transform .2s}
+        .card:hover .card-arrow{opacity:1;transform:translateX(3px)}
+        .card-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+        .lesson-count{font-size:.6rem;color:var(--teal);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.2);border-radius:20px;padding:.1rem .45rem}
+        .new-badge{font-size:.58rem;background:rgba(251,146,60,.15);color:var(--orange);border:1px solid rgba(251,146,60,.25);border-radius:20px;padding:.1rem .45rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+        .badge{display:inline-block;padding:.12rem .55rem;border-radius:20px;font-size:.6rem;font-weight:700}
+        .badge-beg{background:rgba(16,185,129,.15);color:#10b981}
+        .badge-int{background:rgba(245,158,11,.15);color:#f59e0b}
+        .badge-adv{background:rgba(139,92,246,.15);color:#a78bfa}
+        .badge-exp{background:rgba(239,68,68,.15);color:#f87171}
+        .badge-oop{background:rgba(75,139,190,.15);color:var(--blue-lt)}
+        .badge-new{background:rgba(251,146,60,.15);color:var(--orange)}
+        .tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+        .tag{font-size:.6rem;background:rgba(75,139,190,.1);border:1px solid rgba(75,139,190,.2);border-radius:20px;padding:.1rem .45rem;color:var(--blue-lt)}
+        .card.oop-enc{border-color:#2a6496}.card.oop-enc:hover{border-color:var(--blue)}
+        .card.oop-inh{border-color:#1a6b3a}.card.oop-inh:hover{border-color:#22c55e}
+        .card.oop-abs{border-color:#6b5700}.card.oop-abs:hover{border-color:var(--gold)}
+        .card.oop-pol{border-color:#6b3096}.card.oop-pol:hover{border-color:#a855f7}
+        .stats-2{display:flex;flex-direction:column;gap:var(--gap)}
+        .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;text-align:center;min-height:80px;display:flex;flex-direction:column;justify-content:center}
+        .stat-card .big{font-size:1.5rem;font-weight:800;color:var(--gold)}
+        .stat-card .sm{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+        .checklist{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .checklist li{display:flex;gap:.55rem;align-items:flex-start;font-size:.78rem;color:var(--muted);padding:.5rem;border-bottom:1px dashed var(--border)}
+        .checklist li:last-child{border-bottom:none}
+        .checklist li span.check{color:var(--blue);flex-shrink:0;margin-top:.1rem}
+        .roadmap{display:flex;flex-direction:column;gap:1rem}
+        .roadmap-step{display:flex;flex-direction:column;gap:.6rem}
+        .step-num{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem}
+        .step-body{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;flex:1}
+        .step-title{font-size:.82rem;font-weight:700;color:var(--gold);margin-bottom:.3rem}
+        .table-wrap{overflow-x:auto;margin-top:1rem}
+        table{width:100%;border-collapse:collapse;font-size:.76rem;min-width:480px}
+        thead tr{background:var(--card);border-bottom:2px solid var(--blue)}
+        th{padding:.75rem .8rem;text-align:left}
+        th:first-child{color:var(--gold)}
+        th:nth-child(2){color:var(--blue)}
+        td{padding:.65rem .8rem;border-bottom:1px solid var(--border);color:var(--muted)}
+        td:nth-child(2){color:var(--green);font-weight:600}
+        tbody tr:nth-child(even){background:rgba(75,139,190,.03)}
+        .faq-list{display:flex;flex-direction:column;gap:.6rem}
+        .faq-item{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);overflow:hidden}
+        .faq-q{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.1rem;cursor:pointer;gap:.8rem;min-height:var(--btn-h);background:transparent;border:none;width:100%;font-family:inherit;text-align:left;color:var(--text);font-weight:600;font-size:.8rem}
+        .faq-q h3{font-size:.8rem;font-weight:600;color:var(--text);flex:1;margin:0}
+        .faq-toggle{font-size:.9rem;color:var(--blue);width:20px;text-align:center;flex-shrink:0;transition:transform .25s}
+        .faq-item.open .faq-toggle{transform:rotate(45deg)}
+        .faq-a{max-height:0;overflow:hidden;transition:max-height .28s ease,padding .28s}
+        .faq-a.open{max-height:300px;padding:0 1.1rem 1rem}
+        .faq-a p{font-size:.78rem}
+        .instructor-wrap{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+        .avatar{width:120px;height:120px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:3rem;flex-shrink:0}
+        .creds{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+        .creds li{display:flex;align-items:center;gap:.6rem;font-size:.76rem;color:var(--muted);padding:.45rem 0;border-bottom:1px dashed var(--border)}
+        .creds li i{color:var(--gold);width:1rem}
+        .social-row{display:flex;flex-direction:row;gap:.5rem;margin-top:.8rem;flex-wrap:wrap}
+        .social-btn{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:.85rem;transition:.2s}
+        .social-btn:hover{border-color:var(--blue);color:var(--blue-lt)}
+        blockquote{font-family:'Crimson Pro',serif;font-style:italic;font-size:.9rem;color:var(--text);line-height:1.6;margin-bottom:.6rem}
+        .testi-meta{display:flex;align-items:center;gap:.6rem}
+        .testi-ava{width:32px;height:32px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+        .testi-name{font-size:.75rem;font-weight:700;color:var(--text)}
+        .testi-role{font-size:.68rem;color:var(--muted)}
+        .achiev{display:inline-block;margin-top:.6rem;padding:.18rem .65rem;border-radius:20px;font-size:.62rem;background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt)}
+        .cat-label{display:flex;align-items:center;gap:.5rem;font-size:.68rem;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin:1.8rem 0 .8rem}
+        .oop-block{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.3rem;margin-bottom:1.2rem}
+        .oop-block h3{font-size:.88rem;color:var(--gold);margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+        .oop-block p{font-size:.78rem;margin-bottom:.8rem}
+        .code-snippet{background:var(--code-bg);border-radius:6px;border-left:3px solid var(--blue);padding:.9rem 1rem;overflow-x:auto;margin-bottom:.7rem;position:relative}
+        .code-snippet pre{font-family:'JetBrains Mono',monospace;font-size:.73rem;line-height:1.65;color:var(--text);margin:0;white-space:pre-wrap;word-break:break-word}
+        .code-snippet .kw{color:#ff7b72;font-weight:600}
+        .code-snippet .fn{color:#d2a8ff}
+        .code-snippet .st{color:#a5d6ff}
+        .code-snippet .cl{color:#FFD966;font-weight:600}
+        .code-snippet .cmt{color:#546e7a;font-style:italic}
+        .code-snippet .num{color:#f78c6c}
+        .code-snippet .op{color:#89ddff}
+        .insight{background:rgba(75,139,190,.08);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.6rem .9rem;font-size:.75rem;color:var(--blue-lt)}
+        .note-warn{font-size:.74rem;color:var(--amber);font-style:italic;margin-top:.4rem}
+        .note-new{font-size:.74rem;color:var(--teal);font-style:italic;margin-top:.4rem}
+        .subscribe-box{background:linear-gradient(135deg,#1a2a3a,#0f1c2f);border:1px solid var(--border);border-radius:var(--card-r);padding:2rem 1.5rem;text-align:center}
+        .subscribe-box h3{font-size:.95rem;color:var(--text);margin-bottom:.3rem}
+        .sub-form{display:flex;flex-direction:column;gap:.7rem;max-width:340px;margin:1.2rem auto 0}
+        .sub-form input{height:var(--btn-h);padding:0 .9rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;width:100%;transition:border-color .2s}
+        .sub-form input:focus{border-color:var(--blue);outline:none}
+        .sub-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s}
+        .sub-form button:hover{background:var(--blue-deep)}
+        .sub-message{margin-top:.8rem;font-size:.78rem;display:none}
+        .sub-message.success{color:var(--green);display:block}
+        .sub-message.error{color:var(--red);display:block}
+        .share-box{text-align:center}
+        .share-row{display:flex;flex-direction:row;flex-wrap:wrap;gap:.6rem;margin-top:1rem;justify-content:center}
+        .share-btn{height:var(--btn-h);display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--border);border-radius:var(--btn-r);font-size:.74rem;color:var(--muted);text-decoration:none;transition:.2s;font-weight:600;background:var(--card);cursor:pointer;padding:0 1rem}
+        .share-btn:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.1)}
+        .share-btn:active{transform:scale(.96)}
+        .share-btn.copy-btn{border-color:rgba(75,139,190,.3)}
+        .share-btn.copy-btn:hover{border-color:var(--blue);background:rgba(75,139,190,.15)}
+        .floating-share{position:fixed;right:20px;bottom:80px;display:flex;flex-direction:column;gap:10px;z-index:900}
+        .floating-share .fs-btn{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:1.1rem;transition:.2s;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);position:relative}
+        .floating-share .fs-btn:hover{border-color:var(--blue);color:var(--blue-lt);transform:scale(1.08)}
+        .floating-share .fs-btn.fs-copy:hover{border-color:var(--gold);color:var(--gold)}
+        .floating-share .fs-btn .tooltip{position:absolute;right:56px;background:var(--panel);color:var(--text);padding:4px 12px;border-radius:6px;font-size:.65rem;font-weight:600;border:1px solid var(--border);opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+        .floating-share .fs-btn:hover .tooltip{opacity:1}
+        .back-top{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:900;transition:.2s;opacity:0;visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+        .back-top.visible{opacity:1;visibility:visible}
+        .back-top:hover{border-color:var(--blue);color:var(--blue-lt);transform:translateY(-2px)}
+        .comment-form{display:flex;flex-direction:column;gap:.7rem}
+        .comment-form input,.comment-form textarea{background:var(--panel);border:1px solid var(--border);border-radius:var(--btn-r);color:#fff;font-size:.8rem;padding:.7rem .9rem;width:100%;transition:border-color .2s}
+        .comment-form input{height:var(--btn-h)}
+        .comment-form textarea{min-height:80px;resize:vertical}
+        .comment-form input:focus,.comment-form textarea:focus{border-color:var(--blue);outline:none}
+        .comment-form button{height:var(--btn-h);background:var(--blue);border:none;border-radius:var(--btn-r);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;transition:.2s}
+        .comment-form button:hover{background:var(--blue-deep)}
+        .empty-state{text-align:center;padding:2.5rem;background:var(--card);border-radius:var(--card-r);border:1px solid var(--border)}
+        .empty-state i{font-size:2rem;color:var(--muted);display:block;margin-bottom:.6rem}
+        .empty-state p{font-size:.78rem}
+        .info-box{background:rgba(75,139,190,.06);border:1px solid rgba(75,139,190,.22);border-radius:var(--card-r);padding:1.1rem 1.3rem}
+        .info-box h4{font-size:.8rem;color:var(--blue-lt);display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem}
+        .info-box p{font-size:.76rem}
+        .ad-slot{text-align:center;padding:.8rem 0;background:var(--bg)}
+        .snippet-note{font-size:.65rem;color:var(--muted);margin-top:.3rem;padding-left:.5rem;opacity:.7}
+        .snippet-note i{margin-right:.3rem}
+        .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem}
+        .toc-grid a{display:flex;align-items:center;justify-content:center;text-align:center;padding:.7rem .8rem;background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;transition:border-color .2s,color .2s,background .2s,transform .15s;min-height:48px;width:100%;line-height:1.4;word-break:break-word}
+        .toc-grid a:hover{border-color:var(--blue);color:var(--text);background:rgba(75,139,190,.08);transform:translateY(-2px)}
+        .toc-grid a:active{transform:scale(.98)}
+        @media(max-width:480px){.toc-grid a{font-size:.65rem;padding:.6rem .5rem;min-height:40px}}
+        .page-footer{padding:3rem 0 1.5rem;background:#1a2535;border-top:1px solid var(--border)}
+        .footer-grid{display:flex;flex-direction:column;gap:1.2rem;margin-bottom:1.5rem}
+        .footer-col h5{font-size:.72rem;font-weight:800;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.7rem}
+        .footer-col ul{list-style:none}
+        .footer-col li{margin-bottom:.4rem}
+        .footer-col a{color:rgba(255,255,255,.65);text-decoration:none;font-size:.74rem;transition:color .2s}
+        .footer-col a:hover{color:#fff}
+        .copyright{border-top:1px solid var(--border);padding-top:1.2rem;text-align:center;font-size:.72rem;color:var(--muted)}
+        .copyright a{color:rgba(255,255,255,.5);text-decoration:none}
+        ::-webkit-scrollbar{width:5px;height:5px}
+        ::-webkit-scrollbar-track{background:var(--border)}
+        ::-webkit-scrollbar-thumb{background:var(--blue);border-radius:3px}
+        @media(max-width:480px){
+            .page-col{padding:0 .8rem}
+            section{padding:2rem 0}
+            .hero{padding:3.5rem 0 2rem}
+            .hero h1{font-size:1.3rem}
+            .floating-share{right:10px;bottom:70px;gap:8px}
+            .floating-share .fs-btn{width:40px;height:40px;font-size:.9rem}
+            .floating-share .fs-btn .tooltip{display:none}
+            .back-top{width:36px;height:36px;right:10px;bottom:10px;font-size:.9rem}
+            .share-row{flex-direction:column;align-items:center}
+            .share-btn{width:100%;max-width:240px}
+            .toc-grid{grid-template-columns:1fr 1fr;gap:.4rem}
+        }
+        @media(max-width:768px){
+            .floating-share{right:14px;bottom:76px;gap:8px}
+            .floating-share .fs-btn{width:42px;height:42px;font-size:1rem}
+            .floating-share .fs-btn .tooltip{display:none}
+        }
+        .code-container{position:relative;margin:1rem 0}
+        .code-header{background:#0a1a24;padding:.5rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);border-radius:var(--card-r) var(--card-r) 0 0;font-size:.72rem;flex-wrap:wrap;gap:.5rem}
+        .code-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+        .code-btn{padding:.35rem .8rem;font-size:.7rem;font-weight:600;border-radius:6px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;font-family:'Syne',sans-serif;border:none}
+        .copy-btn{background:rgba(75,139,190,.15);color:var(--blue-lt);border:1px solid rgba(75,139,190,.3)}
+        .copy-btn:hover{background:rgba(75,139,190,.25)}
+        .run-btn{background:var(--green);color:#000;border:none;font-weight:700}
+        .run-btn:hover{background:#34d399;transform:translateY(-1px)}
+        .run-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .output-panel{background:#0a1a24;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4ade80;max-height:300px;overflow-y:auto;display:none;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+        .output-panel.error{color:#f87171}
+        .output-panel.loading{color:var(--blue-lt)}
+        .output-panel.file-warning{color:var(--amber);border-left:3px solid var(--amber);padding-left:1rem}
+        .code-container .code-snippet{border-radius:0;border-left:none;margin-bottom:0;padding:1rem}
+        .code-container .code-body{padding:1rem;border-radius:0}
+        .code-preview .code-container{margin:0}
+        .code-preview .code-header{border-radius:0}
+        .code-preview .output-panel{border-radius:0}
+        .code-preview .code-container .code-body{padding:1rem}
+        @media(max-width:480px){
+            .code-header{flex-direction:column;align-items:stretch;gap:.4rem}
+            .code-actions{justify-content:flex-start}
+            .code-btn{font-size:.65rem;padding:.25rem .6rem}
+            .output-panel{font-size:.7rem;padding:.7rem}
+        }
+        .intro-list,.outro-list{list-style:none;padding:0;margin:.6rem 0}
+        .intro-list li,.outro-list li{padding:.3rem 0 .3rem 1.8rem;position:relative;font-size:.8rem;color:var(--muted);line-height:1.6}
+        .intro-list li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+        .outro-list li::before{content:"✅";position:absolute;left:0}
+        .intro-em{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.8rem 2rem;margin:1.5rem 0 2rem;position:relative;overflow:hidden}
+        .curriculum-desc::before{content:"📜";position:absolute;top:-10px;right:10px;font-size:4rem;opacity:.06;transform:rotate(8deg)}
+        .curriculum-desc h2{color:var(--gold);font-size:1.2rem;margin-bottom:.6rem}
+        .curriculum-desc p{font-size:.85rem;color:var(--text);line-height:1.85;margin-bottom:.6rem}
+        .curriculum-desc .highlight{color:var(--blue-lt);font-weight:600}
+        .curriculum-desc .gold{color:var(--gold);font-weight:600}
+        .curriculum-desc .desc-meta{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border)}
+        .curriculum-desc .desc-meta span{font-size:.7rem;color:var(--muted);display:inline-flex;align-items:center;gap:.4rem}
+        .curriculum-desc .desc-meta i{color:var(--gold);font-size:.7rem}
+        @media(max-width:480px){
+            .curriculum-desc{padding:1.2rem 1rem}
+            .curriculum-desc h2{font-size:1rem}
+            .curriculum-desc p{font-size:.78rem}
+            .curriculum-desc .desc-meta{flex-direction:column;gap:.4rem}
+        }
+        .subject-desc{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;padding:.8rem 1rem;background:rgba(75,139,190,.06);border-left:3px solid var(--blue);border-radius:4px;line-height:1.6}
+        .subject-desc strong{color:var(--text)}
+        .floating-toc{position:fixed;right:80px;bottom:80px;width:280px;max-height:60vh;background:var(--panel);border:1px solid var(--border);border-radius:var(--card-r);box-shadow:0 8px 32px rgba(0,0,0,.7);z-index:950;overflow:hidden;display:none;flex-direction:column;transition:opacity .25s ease,transform .25s ease;opacity:0;transform:translateY(12px)}
+        .floating-toc.open{display:flex;opacity:1;transform:translateY(0)}
+        .floating-toc .toc-header{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:rgba(75,139,190,.08);border-bottom:1px solid var(--border);font-weight:700;font-size:.8rem;color:var(--text)}
+        .floating-toc .toc-header button{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.2rem .4rem}
+        .floating-toc .toc-header button:hover{color:var(--text)}
+        .floating-toc .toc-body{overflow-y:auto;padding:.5rem 0;flex:1}
+        .floating-toc .toc-body a{display:block;padding:.4rem 1rem;font-size:.7rem;color:var(--muted);text-decoration:none;border-left:2px solid transparent;transition:background .15s,border-color .15s,color .15s}
+        .floating-toc .toc-body a:hover{background:rgba(75,139,190,.08);border-color:var(--blue);color:var(--text)}
+        .floating-toc .toc-body a:active{background:rgba(75,139,190,.15)}
+        .floating-toc .toc-body a.toc-highlight{border-color:var(--gold);color:var(--gold);background:rgba(255,217,102,.05)}
+        .floating-share .fs-btn.fs-toc{border-color:rgba(75,139,190,.3)}
+        .floating-share .fs-btn.fs-toc:hover{border-color:var(--gold);color:var(--gold)}
+        .run-local-label{display:inline-block;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--amber);padding:.15rem .6rem;border-radius:20px;font-size:.6rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:.4rem}
+        .local-warning-box{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);border-radius:6px;padding:.6rem .9rem;font-size:.74rem;color:var(--amber);margin:.6rem 0 .2rem;display:flex;align-items:flex-start;gap:.5rem}
+        .local-warning-box i{font-size:1rem;margin-top:.1rem;flex-shrink:0}
+        .project-card{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1.25rem;display:flex;flex-direction:column;gap:.5rem;transition:border-color .25s,transform .2s,box-shadow .25s;text-decoration:none;color:inherit;cursor:pointer;position:relative;overflow:hidden}
+        .project-card::after{content:"";position:absolute;inset:0;border-radius:var(--card-r);background:linear-gradient(135deg,rgba(75,139,190,.04),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+        .project-card:hover::after{opacity:1}
+        .project-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 10px 30px rgba(75,139,190,.18)}
+        .project-card:active{transform:scale(.98)}
+        .project-card .project-header{display:flex;align-items:flex-start;gap:.8rem}
+        .project-card .project-icon{font-size:2rem;line-height:1;flex-shrink:0;margin-top:.1rem}
+        .project-card .project-title-group{flex:1}
+        .project-card .project-title-group h4{font-size:.88rem;color:var(--text);margin-bottom:.1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+        .project-card .project-title-group .badge{font-size:.55rem;padding:.1rem .5rem;vertical-align:middle}
+        .project-card .project-desc{font-size:.76rem;color:var(--muted);line-height:1.6;margin:.2rem 0 .3rem}
+        .project-card .project-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 .3rem}
+        .project-card .project-tags .tag{font-size:.58rem;padding:.08rem .5rem}
+        .project-card .project-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.4rem;gap:.8rem;flex-wrap:wrap}
+        .project-card .project-footer .project-arrow{font-size:.7rem;color:var(--blue);display:flex;align-items:center;gap:.4rem;font-weight:600;transition:transform .2s,color .2s}
+        .project-card:hover .project-footer .project-arrow{transform:translateX(4px);color:var(--blue-lt)}
+        .project-card .project-demo-btn{background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);color:var(--blue-lt);padding:.2rem .9rem;border-radius:20px;font-size:.65rem;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s;font-family:'Syne',sans-serif;display:inline-flex;align-items:center;gap:.3rem}
+        .project-card .project-demo-btn:hover{background:rgba(75,139,190,.22);border-color:rgba(75,139,190,.45)}
+        .project-card .project-demo-btn:active{transform:scale(.96)}
+        .project-card .project-demo-output{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#4ade80;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .3s ease,opacity .3s ease;opacity:0;padding:0 .9rem;margin-top:0;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+        .project-card .project-demo-output.open{max-height:300px;padding:.7rem .9rem;opacity:1;margin-top:.4rem}
+        .project-card .project-demo-output.error{color:#f87171}
+        @media(max-width:480px){
+            .project-card .project-header{flex-direction:column;align-items:flex-start}
+            .project-card .project-footer{flex-direction:column;align-items:stretch;gap:.5rem}
+            .project-card .project-footer .project-arrow{justify-content:center}
+            .project-card .project-demo-btn{justify-content:center;padding:.4rem .9rem}
+        }
+        @media(max-width:768px){.floating-toc{right:10px;bottom:130px;width:220px;max-height:50vh}}
+    .card.is-soon{opacity:.62;cursor:default}.card.is-soon:hover{transform:none}.soon-badge{display:inline-block;margin-top:.5rem;font-size:.75rem;opacity:.85}
+/* adsense-collapse-unfilled */
+.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
+.ad-slot:has(> .adsbygoogle[data-ad-status="unfilled"]){display:none!important}
+</style>
+<style>
+.crumbs{font-size:.7rem;color:var(--muted);margin-bottom:.8rem}.crumbs a{color:var(--blue-lt);text-decoration:none}
+.lead{margin-bottom:1rem}
+section p+p{margin-top:.8rem}
+section h2{color:var(--text);margin-bottom:.8rem}
+.callout{display:flex;gap:.7rem;align-items:flex-start;border-radius:var(--card-r);padding:.9rem 1rem;margin:1.1rem 0;border:1px solid var(--border);background:var(--card)}
+.callout p{margin:0;font-size:.78rem}.callout-tip{border-left:3px solid var(--green)}.callout-warn{border-left:3px solid var(--amber)}.callout-info{border-left:3px solid var(--blue)}
+.explain{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:.9rem 1rem;margin:.9rem 0}
+.explain h4{color:var(--gold);font-size:.75rem;margin-bottom:.5rem;letter-spacing:.05em;text-transform:uppercase}
+.explain ol{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.explain li{display:flex;gap:.7rem;font-size:.76rem;color:var(--muted);line-height:1.6;align-items:flex-start}
+.explain .ln{flex:0 0 auto;min-width:3.6rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--blue-lt);background:rgba(75,139,190,.12);border:1px solid rgba(75,139,190,.25);border-radius:6px;padding:.1rem .4rem;text-align:center}
+.expected{background:#07131b;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--card-r) var(--card-r);padding:.7rem 1rem}
+.expected-label{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.expected pre{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#86efac;white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.6}
+.code-container .output-panel.show,.output-panel[style*="block"]{display:block}
+.output-panel img.plot{max-width:100%;background:#fff;border-radius:8px;margin-top:.6rem;display:block}
+.local-badge{font-size:.62rem;color:var(--amber);border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:20px;padding:.1rem .55rem}
+.code-snippet pre{white-space:pre;word-break:normal;overflow-x:auto}
+.mistake h4{color:var(--text)}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:1rem;margin-bottom:1rem}
+.quiz-text{color:var(--text);margin-bottom:.7rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{text-align:left;background:rgba(75,139,190,.08);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.7rem .9rem;font-family:'Syne',sans-serif;font-size:.78rem;cursor:pointer;min-height:44px}
+.quiz-opt:hover{border-color:var(--blue)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(16,185,129,.15)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-why{margin-top:.7rem;font-size:.76rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:.8rem}
+.quiz-score{font-weight:800;color:var(--gold);text-align:center;padding:1rem}
+.card-grid .card{text-decoration:none}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="progress-bar-wrap"><div class="progress-bar" id="pbar"></div></div>
+<nav class="nav-bar" aria-label="Main navigation"><div class="nav-inner">
+<a href="/" class="brand" aria-label="Poetic Bytes Home"><div class="brand-icon">🐍</div>POETIC BYTES</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li><li><a href="/#toc">Curriculum</a></li>
+<li><a href="#lesson-1">Lessons</a></li><li><a href="#quiz">Quiz</a></li><li><a href="#faq">FAQ</a></li>
+</ul>
+<button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+</div></nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+<div class="drawer-hd"><button class="drawer-close" id="drawerClose" aria-label="Close navigation"><i class="fas fa-times"></i></button></div>
+<div class="drawer-body"><ul>
+<li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+<li><a href="/#toc"><i class="fas fa-book"></i>Curriculum</a></li>
+<li><a href="#lesson-1"><i class="fas fa-code"></i>Lessons</a></li>
+<li><a href="#quiz"><i class="fas fa-brain"></i>Quiz</a></li>
+<li><a href="#faq"><i class="fas fa-question-circle"></i>FAQ</a></li>
+</ul></div></div>
+<div class="floating-toc" id="floatingToc" role="navigation" aria-label="Quick table of contents">
+<div class="toc-header"><span>📚 Jump to</span><button id="tocCloseBtn" aria-label="Close table of contents"><i class="fas fa-times"></i></button></div>
+<div class="toc-body" id="tocBody"><a href="#intro">📖 Introduction</a><a href="#why">🎯 Why learn this</a><a href="#lesson-1">1. Series: one labelled column</a><a href="#lesson-2">2. DataFrames from dictionaries and CSV text</a><a href="#lesson-3">3. Selecting data with loc, iloc and masks</a><a href="#lesson-4">4. Filtering and sorting</a><a href="#lesson-5">5. Missing data</a><a href="#lesson-6">6. groupby and agg: split, apply, combine</a><a href="#lesson-7">7. Combining tables: merge and pivot_table</a><a href="#lesson-8">8. Text and dates: the .str and .dt accessors</a><a href="#lesson-9">9. A mini analysis walkthrough</a><a href="#mistakes">⚠️ Common mistakes</a><a href="#quiz">🧠 Quiz</a><a href="#faq">❓ FAQ</a><a href="#next">➡️ Next lessons</a></div></div>
+<div class="floating-share" id="floatingShare" role="toolbar" aria-label="Share options">
+<button class="fs-btn fs-toc" id="tocToggleBtn" aria-label="Open table of contents" aria-expanded="false"><i class="fas fa-list-ul"></i><span class="tooltip">Table of Contents</span></button>
+<button class="fs-btn fs-copy" id="copyLinkBtn" aria-label="Copy link"><i class="fas fa-link"></i><span class="tooltip">Copy link</span></button>
+<a href="#" class="fs-btn" id="shareFb" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i><span class="tooltip">Facebook</span></a>
+<a href="#" class="fs-btn" id="shareTw" target="_blank" rel="noopener" aria-label="Share on X"><i class="fab fa-twitter"></i><span class="tooltip">X</span></a>
+<a href="#" class="fs-btn" id="shareLi" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in"></i><span class="tooltip">LinkedIn</span></a>
+<a href="#" class="fs-btn" id="shareWa" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i><span class="tooltip">WhatsApp</span></a>
+</div>
+<button class="back-top" id="backTop" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<main id="main-content" style="padding-top:56px;">
+<section class="hero" aria-label="Lesson header"><div class="page-col">
+<div class="crumbs"><a href="/">Home</a> › <a href="/#toc">Curriculum</a> › Pandas Data Analysis</div>
+<div class="hero-tag"><span class="live-dot"></span> Updated for Python 3.12+ · November 2026</div>
+<h1>🐼 Pandas Data Analysis<br><span style="color:var(--blue-lt)">in Python</span></h1>
+<p class="lead">Learn pandas from scratch: Series, DataFrames, CSV text, loc and iloc, filtering, missing data, groupby, merge, pivot_table, string and date tools, with runnable code.</p>
+<div class="card-meta" style="margin-bottom:1.2rem;"><span class="badge badge-int">Intermediate</span>
+<span class="lesson-count">9 lessons</span><span class="lesson-count">≈ 44 min read</span>
+<span class="lesson-count">by Glenn Pansensoy</span></div>
+<div class="toc-grid"><a href="#lesson-1">1. Series: one labelled column</a><a href="#lesson-2">2. DataFrames from dictionaries and CSV text</a><a href="#lesson-3">3. Selecting data with loc, iloc and masks</a><a href="#lesson-4">4. Filtering and sorting</a><a href="#lesson-5">5. Missing data</a><a href="#lesson-6">6. groupby and agg: split, apply, combine</a><a href="#lesson-7">7. Combining tables: merge and pivot_table</a><a href="#lesson-8">8. Text and dates: the .str and .dt accessors</a><a href="#lesson-9">9. A mini analysis walkthrough</a></div>
+</div></section>
+
+<section id="intro"><div class="page-col"><div class="section-label">Introduction</div>
+<h2>What this lesson is about</h2><p>Pandas is the library most Python programmers reach for when data arrives as a table: a spreadsheet export, a CSV from a colleague, the result of a database query. It gives you the <strong>DataFrame</strong>, a table with labelled rows and columns, and a large toolkit for cleaning it, reshaping it and summarising it. Questions such as &#x27;what was the average order value per city last month?&#x27; become two or three readable lines instead of a page of loops.</p><p>Under the hood a DataFrame is a collection of columns, each one a <strong>Series</strong> with its own type, built on top of NumPy arrays. That is why pandas feels fast, and also why it rewards a particular way of thinking: you operate on whole columns at once, you select rows with True/False masks, and you describe a summary (group by this, aggregate that) rather than writing the loop yourself. If you have read the <a href="python-numpy.html">NumPy lesson</a>, a lot of this will feel familiar.</p><p>I have ordered the page the way I would teach it in person. We start with Series and DataFrames, build tables from dictionaries and from CSV text, then select data with <code>loc</code> and <code>iloc</code>, filter and sort, handle missing values, group and aggregate, combine tables with <code>merge</code> and <code>pivot_table</code>, use the string and datetime tools, and finish with a small end-to-end analysis. Every example runs in your browser, and I print results with <code>to_string()</code> or plain numbers so you see exactly what I see.</p>
+<h3 style="margin-top:1.2rem;color:var(--gold);">What you will learn</h3><ul class="checklist"><li><span class="check">✓</span><span>Create Series and DataFrames from lists, dictionaries and CSV text</span></li><li><span class="check">✓</span><span>Select rows and columns with <code>loc</code>, <code>iloc</code> and boolean masks</span></li><li><span class="check">✓</span><span>Filter and sort data using conditions, <code>isin</code>, <code>between</code> and <code>sort_values</code></span></li><li><span class="check">✓</span><span>Find, fill and drop missing values without hiding problems</span></li><li><span class="check">✓</span><span>Summarise data with <code>groupby</code> and <code>agg</code>, including named aggregations</span></li><li><span class="check">✓</span><span>Combine tables with <code>merge</code> and reshape them with <code>pivot_table</code></span></li><li><span class="check">✓</span><span>Use the <code>.str</code> and <code>.dt</code> accessors for text and dates</span></li><li><span class="check">✓</span><span>Put the pieces together in a small, readable analysis</span></li></ul></div></section>
+
+<section id="why"><div class="page-col"><div class="section-label">Why it matters</div>
+<h2>Why programmers should learn this</h2><ul class="checklist"><li><span class="check">★</span><span>Real-world data is almost always tabular, and pandas is the common language for it across analytics, finance, science and operations work, so reading other people&#x27;s data code becomes much easier.</span></li><li><span class="check">★</span><span>A grouped summary that takes a page of loops and dictionaries takes one line in pandas, which means fewer bugs and analysis that a colleague can actually read and check.</span></li><li><span class="check">★</span><span>Cleaning is where most data time goes. Pandas gives you named, testable steps for fixing types, missing values and messy text instead of manual spreadsheet edits you cannot repeat.</span></li><li><span class="check">★</span><span>Merging tables is the same idea as a SQL join, so learning <code>merge</code> also strengthens your database thinking and lets you combine data that lives in different files.</span></li><li><span class="check">★</span><span>Pandas feeds the rest of the data stack: scikit-learn models, Matplotlib charts and many reporting tools accept DataFrames directly, so this is the gateway skill for data science.</span></li></ul></div></section>
+
+<section id="lesson-1" aria-labelledby="lesson-1-h"><div class="page-col">
+<div class="section-label">Lesson 1 of 9</div>
+<h2 id="lesson-1-h">Series: one labelled column</h2>
+<p>A <strong>Series</strong> is a one-dimensional array of values with an <strong>index</strong>, a label for each value. Think of it as a column in a spreadsheet where the row numbers are real, usable labels rather than just positions. If you do not supply an index, pandas numbers the rows 0, 1, 2 and so on, but you can use anything: dates, product codes, names.</p>
+<p>Arithmetic on a Series is vectorised: <code>prices * 1.1</code> multiplies every value, and <code>prices + other</code> adds two Series by matching their labels, not their positions. That label alignment is one of pandas&#x27; most useful and most surprising features. Labels present in only one Series produce <code>NaN</code>, which stands for &#x27;not a number&#x27;, pandas&#x27; marker for a missing value.</p>
+<p>Series also come with summary methods such as <code>sum</code>, <code>mean</code>, <code>max</code>, <code>idxmax</code> (the label of the maximum) and <code>describe</code>. I print scalars and use <code>round</code> here so the output is the same on every pandas version.</p>
+<div class="code-container" data-run="1" data-packages="pandas">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import pandas as pd
+
+prices = pd.Series([2.5, 4.0, 3.2], index=[&quot;tea&quot;, &quot;coffee&quot;, &quot;juice&quot;])
+print(prices.to_string())
+print(prices[&quot;coffee&quot;], prices.iloc[0])
+print((prices * 1.1).round(2).to_string())
+print(prices.sum(), round(prices.mean(), 3), prices.idxmax())
+
+a = pd.Series([1, 2, 3], index=[&quot;x&quot;, &quot;y&quot;, &quot;z&quot;])
+b = pd.Series([10, 20, 30], index=[&quot;y&quot;, &quot;z&quot;, &quot;w&quot;])
+print((a + b).to_string())</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>tea       2.5
+coffee    4.0
+juice     3.2
+4.0 2.5
+tea       2.75
+coffee    4.40
+juice     3.52
+9.7 3.233 coffee
+w     NaN
+x     NaN
+y    12.0
+z    23.0</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1</span><span>Import pandas under its usual name <code>pd</code>.</span></li><li><span class="ln">3-4</span><span>Create a Series with custom labels and print it. <code>to_string()</code> gives a stable plain-text layout.</span></li><li><span class="ln">5</span><span>Look up one value by label (<code>prices[&#x27;coffee&#x27;]</code>) and one by position (<code>iloc[0]</code>).</span></li><li><span class="ln">6</span><span>Multiply every price by 1.1 and round to two decimals; the labels are kept.</span></li><li><span class="ln">7</span><span>Scalar summaries: total, mean rounded to 3 places, and the label with the highest price.</span></li><li><span class="ln">9-11</span><span>Add two Series. Pandas matches labels: <code>y</code> and <code>z</code> are added, while <code>x</code> and <code>w</code> exist in only one Series and become <code>NaN</code>.</span></li></ol></div>
+<div class="callout callout-info"><span>ℹ️</span><p>Because of <code>NaN</code>, a Series that should hold integers can turn into floats after label alignment. That is expected: plain integers cannot represent a missing value.</p></div>
+</div></section>
+<section id="lesson-2" aria-labelledby="lesson-2-h"><div class="page-col">
+<div class="section-label">Lesson 2 of 9</div>
+<h2 id="lesson-2-h">DataFrames from dictionaries and CSV text</h2>
+<p>A <strong>DataFrame</strong> is a table: an ordered collection of Series that share one index. The most direct way to make one is from a dictionary where each key is a column name and each value is a list of that column&#x27;s values. Every list must have the same length.</p>
+<p>In practice your data usually starts in a file. <code>pd.read_csv</code> accepts a file path, but it also accepts any file-like object, so <code>io.StringIO</code> lets you treat a string as if it were a file. I use that trick throughout this page because it keeps every example self-contained and runnable in the browser; in your own projects you would simply pass the path of your CSV.</p>
+<p>After loading, always look before you leap. <code>df.shape</code> gives rows and columns, <code>df.columns</code> lists the names, <code>df.dtypes</code> shows each column&#x27;s type, and <code>df.head()</code> shows the first rows. Checking dtypes early catches the most common problem in real data: numbers that were read as text because one cell contained a stray symbol.</p>
+<div class="code-container" data-run="1" data-packages="pandas">
+<div class="code-header"><span style="color:var(--muted);">From a dictionary</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import pandas as pd
+
+df = pd.DataFrame({
+    &quot;name&quot;: [&quot;Ana&quot;, &quot;Ben&quot;, &quot;Cara&quot;, &quot;Dev&quot;],
+    &quot;age&quot;: [28, 35, 41, 23],
+    &quot;city&quot;: [&quot;Cebu&quot;, &quot;Davao&quot;, &quot;Cebu&quot;, &quot;Manila&quot;],
+})
+print(df.to_string())
+print(df.shape, list(df.columns))
+print(df[&quot;age&quot;].dtype)
+df[&quot;age_next_year&quot;] = df[&quot;age&quot;] + 1
+print(df[[&quot;name&quot;, &quot;age_next_year&quot;]].to_string(index=False))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>   name  age    city
+0   Ana   28    Cebu
+1   Ben   35   Davao
+2  Cara   41    Cebu
+3   Dev   23  Manila
+(4, 3) [&#x27;name&#x27;, &#x27;age&#x27;, &#x27;city&#x27;]
+int64
+name  age_next_year
+ Ana             29
+ Ben             36
+Cara             42
+ Dev             24</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-7</span><span>Each dictionary key becomes a column; the lists become the column values.</span></li><li><span class="ln">8</span><span>Print the table without relying on the default display.</span></li><li><span class="ln">9-10</span><span><code>shape</code> is <code>(rows, columns)</code>; <code>df[&#x27;age&#x27;].dtype</code> shows the column holds 64-bit integers.</span></li><li><span class="ln">11</span><span>Assigning to a new column name creates it, computed for every row at once.</span></li><li><span class="ln">12</span><span>Select two columns using a list inside the brackets and hide the index.</span></li></ol></div>
+<div class="code-container" data-run="1" data-packages="pandas">
+<div class="code-header"><span style="color:var(--muted);">From CSV text</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import io
+import pandas as pd
+
+csv_text = &quot;&quot;&quot;order_id,customer,amount,paid
+1001,Ana,250.50,yes
+1002,Ben,99.99,no
+1003,Ana,410.00,yes
+1004,Cara,15.25,yes
+&quot;&quot;&quot;
+orders = pd.read_csv(io.StringIO(csv_text))
+print(orders.to_string())
+print(orders.dtypes.astype(str).to_string())
+print(round(orders[&quot;amount&quot;].sum(), 2))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>   order_id customer  amount paid
+0      1001      Ana  250.50  yes
+1      1002      Ben   99.99   no
+2      1003      Ana  410.00  yes
+3      1004     Cara   15.25  yes
+order_id      int64
+customer        str
+amount      float64
+paid            str
+775.74</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">1-2</span><span><code>io</code> provides <code>StringIO</code>, a fake file made from a string.</span></li><li><span class="ln">4-9</span><span>A small CSV held in a triple-quoted string: a header line, then one row per order.</span></li><li><span class="ln">10</span><span><code>read_csv</code> parses it, guessing a type for each column (integers, floats, text).</span></li><li><span class="ln">11</span><span>Print the whole table.</span></li><li><span class="ln">12</span><span>Show each column&#x27;s dtype; <code>astype(str)</code> keeps the text identical across pandas versions.</span></li><li><span class="ln">13</span><span>Total of the amount column, rounded to 2 decimals.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p><code>read_csv</code> has options you will use constantly: <code>sep=&#x27;;&#x27;</code> for other delimiters, <code>usecols</code> to load only some columns, <code>dtype</code> to force types and <code>parse_dates</code> to read date columns properly.</p></div>
+</div></section>
+<section id="lesson-3" aria-labelledby="lesson-3-h"><div class="page-col">
+<div class="section-label">Lesson 3 of 9</div>
+<h2 id="lesson-3-h">Selecting data with loc, iloc and masks</h2>
+<p>Pandas gives you two precise ways to pick data. <strong><code>loc</code></strong> selects by *label*: row labels and column names. <strong><code>iloc</code></strong> selects by *integer position*, like list indexing. Remembering which is which saves a lot of confusion: <code>loc</code> is about names, <code>iloc</code> is about places.</p>
+<p>One difference trips people up: slices with <code>loc</code> include the end label (<code>loc[&#x27;b&#x27;:&#x27;d&#x27;]</code> returns b, c and d), while slices with <code>iloc</code> exclude the end position, exactly like normal Python slices. That is because labels have no natural &#x27;one past the end&#x27;, so pandas includes the last one.</p>
+<p>Both accept a row selector and a column selector separated by a comma, and <code>loc</code> also accepts a boolean mask for rows. Prefer <code>df.loc[mask, &#x27;col&#x27;]</code> over chained forms like <code>df[mask][&#x27;col&#x27;] = ...</code> when you assign, because the single <code>loc</code> call is unambiguous about modifying the original table.</p>
+<div class="code-container" data-run="1" data-packages="pandas">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import pandas as pd
+
+df = pd.DataFrame(
+    {&quot;score&quot;: [88, 92, 75, 60], &quot;team&quot;: [&quot;red&quot;, &quot;blue&quot;, &quot;red&quot;, &quot;blue&quot;]},
+    index=[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&quot;],
+)
+print(df.loc[&quot;b&quot;, &quot;score&quot;])
+print(df.loc[&quot;b&quot;:&quot;c&quot;, [&quot;score&quot;]].to_string())
+print(df.iloc[0:2, 0].to_string())
+print(df.iloc[-1].to_dict())
+
+df.loc[df[&quot;score&quot;] &lt; 70, &quot;score&quot;] = 70
+print(df[&quot;score&quot;].tolist())</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>92
+   score
+b     92
+c     75
+a    88
+b    92
+{&#x27;score&#x27;: 60, &#x27;team&#x27;: &#x27;blue&#x27;}
+[88, 92, 75, 70]</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-6</span><span>Build a table with custom row labels <code>a</code> to <code>d</code>.</span></li><li><span class="ln">7</span><span><code>loc</code> with a row label and a column name returns one value.</span></li><li><span class="ln">8</span><span>A label slice from <code>b</code> to <code>c</code> includes both ends; the column list keeps the result a DataFrame.</span></li><li><span class="ln">9</span><span><code>iloc[0:2, 0]</code> takes positions 0 and 1 (end excluded) of the first column.</span></li><li><span class="ln">10</span><span><code>iloc[-1]</code> is the last row, turned into a dictionary for tidy printing.</span></li><li><span class="ln">12-13</span><span>Use a boolean mask inside <code>loc</code> to set every score below 70 to 70, then print the column as a list.</span></li></ol></div>
+<div class="callout callout-warn"><span>⚠️</span><p>Avoid <code>df[df[&#x27;x&#x27;] &gt; 1][&#x27;y&#x27;] = 0</code>. That chained assignment may modify a temporary copy and leave your table unchanged. Use <code>df.loc[df[&#x27;x&#x27;] &gt; 1, &#x27;y&#x27;] = 0</code>.</p></div>
+</div></section>
+<section id="lesson-4" aria-labelledby="lesson-4-h"><div class="page-col">
+<div class="section-label">Lesson 4 of 9</div>
+<h2 id="lesson-4-h">Filtering and sorting</h2>
+<p>Filtering means keeping the rows where a condition is true. A comparison such as <code>df[&#x27;age&#x27;] &gt; 30</code> returns a Series of True/False values, and passing that mask inside square brackets keeps only the True rows. Combine conditions with <code>&amp;</code> (and), <code>|</code> (or) and <code>~</code> (not), and wrap each condition in parentheses because those operators bind more tightly than comparisons.</p>
+<p>Pandas also has readable helpers: <code>isin([...])</code> tests membership in a list, <code>between(a, b)</code> tests a range (inclusive by default) and <code>str.contains</code> tests text, which I cover later. Together they cover most everyday filters.</p>
+<p>Sorting uses <code>sort_values(by, ascending=...)</code>. Pass a list to sort by several columns, and a matching list for <code>ascending</code> to mix directions. Sorting returns a new table, and the original index labels travel with each row; call <code>reset_index(drop=True)</code> when you want fresh 0, 1, 2 numbering. For the top few rows, <code>nlargest</code> and <code>nsmallest</code> are shorter than sort plus <code>head</code>.</p>
+<div class="code-container" data-run="1" data-packages="pandas">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import pandas as pd
+
+people = pd.DataFrame({
+    &quot;name&quot;: [&quot;Ana&quot;, &quot;Ben&quot;, &quot;Cara&quot;, &quot;Dev&quot;, &quot;Eli&quot;],
+    &quot;age&quot;: [28, 35, 41, 23, 35],
+    &quot;city&quot;: [&quot;Cebu&quot;, &quot;Davao&quot;, &quot;Cebu&quot;, &quot;Manila&quot;, &quot;Davao&quot;],
+})
+older = people[people[&quot;age&quot;] &gt; 30]
+print(older[&quot;name&quot;].tolist())
+
+both = people[(people[&quot;city&quot;] == &quot;Cebu&quot;) &amp; (people[&quot;age&quot;] &lt; 40)]
+print(both[&quot;name&quot;].tolist())
+print(people[people[&quot;city&quot;].isin([&quot;Davao&quot;, &quot;Manila&quot;])][&quot;name&quot;].tolist())
+print(people[people[&quot;age&quot;].between(25, 35)][&quot;name&quot;].tolist())
+
+ranked = people.sort_values([&quot;age&quot;, &quot;name&quot;], ascending=[False, True])
+print(ranked.reset_index(drop=True).to_string())
+print(people.nlargest(2, &quot;age&quot;)[&quot;name&quot;].tolist())</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>[&#x27;Ben&#x27;, &#x27;Cara&#x27;, &#x27;Eli&#x27;]
+[&#x27;Ana&#x27;]
+[&#x27;Ben&#x27;, &#x27;Dev&#x27;, &#x27;Eli&#x27;]
+[&#x27;Ana&#x27;, &#x27;Ben&#x27;, &#x27;Eli&#x27;]
+   name  age    city
+0  Cara   41    Cebu
+1   Ben   35   Davao
+2   Eli   35   Davao
+3   Ana   28    Cebu
+4   Dev   23  Manila
+[&#x27;Cara&#x27;, &#x27;Ben&#x27;]</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-7</span><span>A small table of five people.</span></li><li><span class="ln">8-9</span><span>A single condition: people older than 30.</span></li><li><span class="ln">11-12</span><span>Two conditions combined with <code>&amp;</code>; the parentheses are required.</span></li><li><span class="ln">13</span><span><code>isin</code> keeps rows whose city is in the given list.</span></li><li><span class="ln">14</span><span><code>between(25, 35)</code> includes both 25 and 35.</span></li><li><span class="ln">16-17</span><span>Sort by age descending, then by name ascending for ties, and renumber the index.</span></li><li><span class="ln">18</span><span><code>nlargest(2, &#x27;age&#x27;)</code> returns the two oldest rows.</span></li></ol></div>
+</div></section>
+<div class="ad-slot page-col"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+<section id="lesson-5" aria-labelledby="lesson-5-h"><div class="page-col">
+<div class="section-label">Lesson 5 of 9</div>
+<h2 id="lesson-5-h">Missing data</h2>
+<p>Real data has gaps. Pandas represents a missing number as <code>NaN</code> and has tools to find, fill and remove it. <code>isna()</code> returns a True/False mask, and <code>df.isna().sum()</code> is the fastest way to count missing values per column, which I run on almost every new dataset.</p>
+<p>There are two broad responses. <strong>Dropping</strong> with <code>dropna()</code> removes rows (or columns) that contain gaps, which is simple but throws information away. <strong>Filling</strong> with <code>fillna(value)</code> replaces them, for example with zero, with the column mean or median, or with a label such as &#x27;unknown&#x27;. Neither is always right: it depends on what a missing value means. A missing sales figure might genuinely be zero, while a missing age is unknown and a zero would badly distort an average.</p>
+<p>Remember that most aggregations skip <code>NaN</code> by default, so <code>mean()</code> quietly averages only the values that are present. That is convenient but can hide the problem, so count the gaps before you trust a summary. I assign the filled result back to the column rather than using <code>inplace=True</code>, which is discouraged because it behaves inconsistently.</p>
+<div class="code-container" data-run="1" data-packages="pandas">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import io
+import pandas as pd
+
+text = &quot;&quot;&quot;name,age,score
+Ana,28,90
+Ben,,75
+Cara,41,
+Dev,23,60
+&quot;&quot;&quot;
+df = pd.read_csv(io.StringIO(text))
+print(df.isna().sum().to_string())
+print(df[&quot;age&quot;].mean(), df[&quot;score&quot;].mean())
+
+clean = df.dropna()
+print(len(clean), clean[&quot;name&quot;].tolist())
+
+filled = df.copy()
+filled[&quot;age&quot;] = filled[&quot;age&quot;].fillna(filled[&quot;age&quot;].median())
+filled[&quot;score&quot;] = filled[&quot;score&quot;].fillna(0)
+print(filled.to_string())</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>name     0
+age      1
+score    1
+30.666666666666668 75.0
+2 [&#x27;Ana&#x27;, &#x27;Dev&#x27;]
+   name   age  score
+0   Ana  28.0   90.0
+1   Ben  28.0   75.0
+2  Cara  41.0    0.0
+3   Dev  23.0   60.0</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4-8</span><span>CSV text with two blanks: Ben has no age, Cara has no score. Blanks are read as <code>NaN</code>.</span></li><li><span class="ln">10-11</span><span>Count missing values per column, then take means; <code>mean</code> ignores the gaps.</span></li><li><span class="ln">13-14</span><span><code>dropna()</code> removes every row with any missing value, leaving two rows.</span></li><li><span class="ln">16-19</span><span>Work on a copy. Fill age with the column median and score with 0, assigning back to the columns.</span></li><li><span class="ln">20</span><span>Print the repaired table.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>Decide what a blank means before you fill it, and record that decision in a comment. A silent <code>fillna(0)</code> is one of the most common ways to produce plausible-looking wrong numbers.</p></div>
+</div></section>
+<section id="lesson-6" aria-labelledby="lesson-6-h"><div class="page-col">
+<div class="section-label">Lesson 6 of 9</div>
+<h2 id="lesson-6-h">groupby and agg: split, apply, combine</h2>
+<p><code>groupby</code> is the heart of pandas analysis. It splits the table into groups that share a key (for example one group per city), applies a calculation to each group and combines the results into a new table. The pattern is often called <strong>split-apply-combine</strong>, and once you see it you will notice it everywhere: totals per month, averages per category, counts per user.</p>
+<p>The simplest form picks a column and a function: <code>df.groupby(&#x27;city&#x27;)[&#x27;sales&#x27;].sum()</code>. For several summaries at once use <code>agg</code>. <strong>Named aggregation</strong>, written <code>agg(total=(&#x27;sales&#x27;, &#x27;sum&#x27;), orders=(&#x27;sales&#x27;, &#x27;count&#x27;))</code>, is my favourite style because you choose the output column names and the result reads like a sentence. Group by two columns by passing a list.</p>
+<p>By default the group keys become the index of the result. Call <code>reset_index()</code> to turn them back into ordinary columns, which is usually what you want before merging or charting. Groups are sorted by key unless you pass <code>sort=False</code>.</p>
+<div class="code-container" data-run="1" data-packages="pandas">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import pandas as pd
+
+sales = pd.DataFrame({
+    &quot;city&quot;: [&quot;Cebu&quot;, &quot;Cebu&quot;, &quot;Davao&quot;, &quot;Davao&quot;, &quot;Davao&quot;, &quot;Manila&quot;],
+    &quot;product&quot;: [&quot;tea&quot;, &quot;jam&quot;, &quot;tea&quot;, &quot;tea&quot;, &quot;jam&quot;, &quot;tea&quot;],
+    &quot;amount&quot;: [100, 150, 80, 120, 60, 200],
+})
+print(sales.groupby(&quot;city&quot;)[&quot;amount&quot;].sum().to_string())
+
+summary = sales.groupby(&quot;city&quot;).agg(
+    total=(&quot;amount&quot;, &quot;sum&quot;),
+    orders=(&quot;amount&quot;, &quot;count&quot;),
+    biggest=(&quot;amount&quot;, &quot;max&quot;),
+).reset_index()
+print(summary.to_string(index=False))
+
+pair = sales.groupby([&quot;city&quot;, &quot;product&quot;])[&quot;amount&quot;].mean()
+print(pair.round(1).to_string())</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>city
+Cebu      250
+Davao     260
+Manila    200
+  city  total  orders  biggest
+  Cebu    250       2      150
+ Davao    260       3      120
+Manila    200       1      200
+city    product
+Cebu    jam        150.0
+        tea        100.0
+Davao   jam         60.0
+        tea        100.0
+Manila  tea        200.0</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-7</span><span>Six sales rows across three cities and two products.</span></li><li><span class="ln">8</span><span>Group by city and add up the amounts; the result is a Series indexed by city.</span></li><li><span class="ln">10-14</span><span>Named aggregation computes three summaries per city with names we choose.</span></li><li><span class="ln">14</span><span><code>reset_index()</code> turns the city index back into a normal column.</span></li><li><span class="ln">17-18</span><span>Group by two keys: the result has a two-level index (city, product) with the mean amount for each pair.</span></li></ol></div>
+<div class="callout callout-info"><span>ℹ️</span><p><code>count</code> counts non-missing values, while <code>size</code> counts rows including missing ones. They differ when a column has gaps.</p></div>
+</div></section>
+<section id="lesson-7" aria-labelledby="lesson-7-h"><div class="page-col">
+<div class="section-label">Lesson 7 of 9</div>
+<h2 id="lesson-7-h">Combining tables: merge and pivot_table</h2>
+<p>Data is rarely in one table. Orders live in one place and customer details in another, linked by a shared key such as <code>customer_id</code>. <code>pd.merge(left, right, on=&#x27;key&#x27;)</code> joins them, matching rows by that key exactly like a SQL join (see the <a href="python-sqlite-databases.html">SQLite lesson</a> for the database version).</p>
+<p>The <code>how</code> argument chooses what happens to unmatched rows. <code>inner</code> (the default) keeps only keys present in both tables. <code>left</code> keeps every row of the left table and fills the right side with <code>NaN</code> when there is no match, which is the join I use most often because it never silently drops my main data. <code>outer</code> keeps everything from both sides.</p>
+<p><code>pivot_table</code> reshapes a long table into a compact grid: one variable becomes the rows, another becomes the columns, and an aggregation fills the cells. It is the pandas version of a spreadsheet pivot table, and it is the quickest way to see a two-way summary. <code>fill_value=0</code> replaces empty cells, and <code>aggfunc</code> picks the calculation.</p>
+<div class="code-container" data-run="1" data-packages="pandas">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import pandas as pd
+
+orders = pd.DataFrame({
+    &quot;order&quot;: [1, 2, 3, 4],
+    &quot;cust&quot;: [&quot;a&quot;, &quot;b&quot;, &quot;a&quot;, &quot;z&quot;],
+    &quot;amount&quot;: [50, 20, 30, 10],
+})
+custs = pd.DataFrame({&quot;cust&quot;: [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;], &quot;name&quot;: [&quot;Ana&quot;, &quot;Ben&quot;, &quot;Cara&quot;]})
+
+inner = orders.merge(custs, on=&quot;cust&quot;)
+print(inner.to_string(index=False))
+left = orders.merge(custs, on=&quot;cust&quot;, how=&quot;left&quot;)
+print(left[&quot;name&quot;].isna().sum(), len(left))
+
+sales = pd.DataFrame({
+    &quot;city&quot;: [&quot;Cebu&quot;, &quot;Cebu&quot;, &quot;Davao&quot;, &quot;Davao&quot;, &quot;Davao&quot;],
+    &quot;product&quot;: [&quot;tea&quot;, &quot;jam&quot;, &quot;tea&quot;, &quot;tea&quot;, &quot;jam&quot;],
+    &quot;amount&quot;: [100, 150, 80, 120, 60],
+})
+grid = sales.pivot_table(index=&quot;city&quot;, columns=&quot;product&quot;,
+                         values=&quot;amount&quot;, aggfunc=&quot;sum&quot;, fill_value=0)
+print(grid.to_string())</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre> order cust  amount name
+     1    a      50  Ana
+     2    b      20  Ben
+     3    a      30  Ana
+1 4
+product  jam  tea
+city             
+Cebu     150  100
+Davao     60  200</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-7</span><span>Four orders; customer <code>z</code> does not exist in the customer table.</span></li><li><span class="ln">8</span><span>A small customer table; customer <code>c</code> has no orders.</span></li><li><span class="ln">10-11</span><span>The inner merge keeps only orders whose customer exists in both tables, so order 4 disappears.</span></li><li><span class="ln">12-13</span><span>A left merge keeps all four orders; the unmatched one gets <code>NaN</code> for name, which we count.</span></li><li><span class="ln">15-19</span><span>Sales per city and product.</span></li><li><span class="ln">20-22</span><span><code>pivot_table</code> builds a grid with cities as rows and products as columns, summing amounts and filling empty cells with 0.</span></li></ol></div>
+<div class="callout callout-warn"><span>⚠️</span><p>After any merge, compare row counts before and after. If the key is duplicated in the right table, rows multiply and totals silently inflate.</p></div>
+</div></section>
+<section id="lesson-8" aria-labelledby="lesson-8-h"><div class="page-col">
+<div class="section-label">Lesson 8 of 9</div>
+<h2 id="lesson-8-h">Text and dates: the .str and .dt accessors</h2>
+<p>Text columns have a <code>.str</code> accessor that applies string methods to every value at once: <code>str.lower</code>, <code>str.strip</code>, <code>str.replace</code>, <code>str.contains</code>, <code>str.split</code>, <code>str.len</code>. This is how you clean messy labels such as &#x27; Cebu &#x27; versus &#x27;cebu&#x27; before grouping, so that one city is not counted as three. Missing values pass through safely.</p>
+<p>Dates deserve proper date types. <code>pd.to_datetime</code> converts text such as &#x27;2025-03-14&#x27; into real timestamps, and the <code>.dt</code> accessor then exposes parts: <code>dt.year</code>, <code>dt.month</code>, <code>dt.day_name()</code>, <code>dt.dayofweek</code>. Date subtraction gives a timedelta, and <code>.dt.days</code> turns it into a number. Compare this with Python&#x27;s own <a href="python-datetime.html">datetime module</a>, which pandas builds on.</p>
+<p>Once dates are real, grouping by month or weekday is a one-liner. Passing <code>format=&#x27;%Y-%m-%d&#x27;</code> to <code>to_datetime</code> is faster and avoids ambiguity about day-first versus month-first dates.</p>
+<div class="code-container" data-run="1" data-packages="pandas">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import pandas as pd
+
+df = pd.DataFrame({
+    &quot;city&quot;: [&quot; Cebu &quot;, &quot;davao&quot;, &quot;CEBU&quot;, &quot;Manila &quot;],
+    &quot;day&quot;: [&quot;2025-03-14&quot;, &quot;2025-03-15&quot;, &quot;2025-04-02&quot;, &quot;2025-04-20&quot;],
+    &quot;amount&quot;: [10, 20, 30, 40],
+})
+df[&quot;city&quot;] = df[&quot;city&quot;].str.strip().str.title()
+print(df[&quot;city&quot;].tolist())
+print(df[&quot;city&quot;].str.contains(&quot;Ce&quot;).sum())
+print(df[&quot;city&quot;].str.len().tolist())
+
+df[&quot;day&quot;] = pd.to_datetime(df[&quot;day&quot;], format=&quot;%Y-%m-%d&quot;)
+df[&quot;month&quot;] = df[&quot;day&quot;].dt.month
+df[&quot;weekday&quot;] = df[&quot;day&quot;].dt.day_name()
+print(df[[&quot;month&quot;, &quot;weekday&quot;]].to_string(index=False))
+print((df[&quot;day&quot;].max() - df[&quot;day&quot;].min()).days)
+print(df.groupby(&quot;month&quot;)[&quot;amount&quot;].sum().to_string())</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>[&#x27;Cebu&#x27;, &#x27;Davao&#x27;, &#x27;Cebu&#x27;, &#x27;Manila&#x27;]
+2
+[4, 5, 4, 6]
+ month   weekday
+     3    Friday
+     3  Saturday
+     4 Wednesday
+     4    Sunday
+37
+month
+3    30
+4    70</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">3-7</span><span>Messy city labels (extra spaces, mixed case) and dates stored as text.</span></li><li><span class="ln">8-9</span><span>Chain <code>strip</code> then <code>title</code> to normalise every label; now &#x27;CEBU&#x27; and &#x27; Cebu &#x27; are the same.</span></li><li><span class="ln">10</span><span><code>contains(&#x27;Ce&#x27;)</code> gives a True/False mask; summing it counts matches.</span></li><li><span class="ln">11</span><span>Length of each cleaned label.</span></li><li><span class="ln">13</span><span>Convert the text column to real timestamps using an explicit format.</span></li><li><span class="ln">14-16</span><span>Extract the month number and weekday name into new columns.</span></li><li><span class="ln">17</span><span>Subtracting dates gives a timedelta; <code>.days</code> is the whole-day count between first and last.</span></li><li><span class="ln">18</span><span>Group by month and total the amounts.</span></li></ol></div>
+</div></section>
+<section id="lesson-9" aria-labelledby="lesson-9-h"><div class="page-col">
+<div class="section-label">Lesson 9 of 9</div>
+<h2 id="lesson-9-h">A mini analysis walkthrough</h2>
+<p>Let me put everything together in a small, realistic workflow: load, check, clean, enrich, summarise. The data is a tiny export of shop orders with deliberate flaws, a missing quantity, inconsistent product casing and dates stored as text, because the flaws are what real projects are made of.</p>
+<p>My order of work is always the same. First <strong>inspect</strong>: shape, dtypes, missing counts. Second <strong>clean</strong>: fix types and text, decide how to treat gaps. Third <strong>derive</strong>: add the columns the question needs, here revenue and month. Finally <strong>summarise</strong> with <code>groupby</code> and sort so the answer is the first thing you see. Each step is a named line, which makes the analysis easy to rerun when new data arrives.</p>
+<p>Notice that I never loop over rows. Every step operates on whole columns. When you catch yourself writing <code>for index, row in df.iterrows()</code>, it is worth pausing to ask whether a column expression, a <code>groupby</code> or a <code>merge</code> would say the same thing more clearly and much faster.</p>
+<div class="code-container" data-run="1" data-packages="pandas">
+<div class="code-header"><span style="color:var(--muted);">python</span><div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button><button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button></div></div>
+<div class="code-snippet"><pre>import io
+import pandas as pd
+
+raw = &quot;&quot;&quot;date,product,qty,price
+2025-01-05,Tea,3,2.50
+2025-01-09,coffee,2,4.00
+2025-01-20,TEA,,2.50
+2025-02-02,Coffee,5,4.00
+2025-02-14,tea,4,2.50
+2025-02-21,juice,1,3.20
+&quot;&quot;&quot;
+df = pd.read_csv(io.StringIO(raw))
+print(df.shape, int(df[&quot;qty&quot;].isna().sum()))
+
+df[&quot;product&quot;] = df[&quot;product&quot;].str.lower()
+df[&quot;date&quot;] = pd.to_datetime(df[&quot;date&quot;])
+df[&quot;qty&quot;] = df[&quot;qty&quot;].fillna(1)
+df[&quot;revenue&quot;] = df[&quot;qty&quot;] * df[&quot;price&quot;]
+df[&quot;month&quot;] = df[&quot;date&quot;].dt.month
+
+report = (
+    df.groupby(&quot;product&quot;)
+      .agg(units=(&quot;qty&quot;, &quot;sum&quot;), revenue=(&quot;revenue&quot;, &quot;sum&quot;))
+      .sort_values(&quot;revenue&quot;, ascending=False)
+      .reset_index()
+)
+print(report.to_string(index=False))
+by_month = df.pivot_table(index=&quot;month&quot;, columns=&quot;product&quot;,
+                          values=&quot;revenue&quot;, aggfunc=&quot;sum&quot;, fill_value=0)
+print(by_month.round(2).to_string())
+print(round(df[&quot;revenue&quot;].sum(), 2))</pre></div>
+<div class="output-panel"></div>
+<div class="expected"><div class="expected-label">Expected output</div><pre>(6, 4) 1
+product  units  revenue
+ coffee    7.0     28.0
+    tea    8.0     20.0
+  juice    1.0      3.2
+product  coffee  juice   tea
+month                       
+1           8.0    0.0  10.0
+2          20.0    3.2  10.0
+51.2</pre></div>
+</div>
+<div class="explain"><h4>Line by line</h4><ol><li><span class="ln">4-10</span><span>Raw CSV text with flaws: one blank quantity, product names in mixed case.</span></li><li><span class="ln">11-12</span><span>Inspect first: six rows by four columns and one missing quantity.</span></li><li><span class="ln">14</span><span>Lower-case the product names so tea, Tea and TEA become one group.</span></li><li><span class="ln">15</span><span>Convert the dates from text to timestamps.</span></li><li><span class="ln">16</span><span>Assume a missing quantity means one unit; this is a decision I would note in a comment.</span></li><li><span class="ln">17-18</span><span>Derive revenue per row and the month number.</span></li><li><span class="ln">20-25</span><span>Group by product, compute units and revenue with named aggregations, sort by revenue and tidy the index.</span></li><li><span class="ln">27-29</span><span>A product-by-month revenue grid, with 0 where nothing sold.</span></li><li><span class="ln">30</span><span>The grand total as a sanity check against the grid.</span></li></ol></div>
+<div class="callout callout-tip"><span>💡</span><p>End every analysis with a sanity check, such as the grand total, that you can verify by another route. If two routes disagree, you have found a bug before anyone else did.</p></div>
+</div></section>
+
+<section id="mistakes"><div class="page-col"><div class="section-label">Avoid these</div>
+<h2>Common mistakes</h2><div class="card-grid"><div class="card mistake"><h4>❌ Using chained assignment</h4><p>Writing <code>df[df[&#x27;a&#x27;] &gt; 1][&#x27;b&#x27;] = 0</code> may change a temporary copy instead of your table. Use one <code>loc</code> call, <code>df.loc[df[&#x27;a&#x27;] &gt; 1, &#x27;b&#x27;] = 0</code>, so the intent is unambiguous and the original really changes.</p></div><div class="card mistake"><h4>❌ Forgetting parentheses around conditions</h4><p>In <code>df[df[&#x27;a&#x27;] &gt; 1 &amp; df[&#x27;b&#x27;] &lt; 5]</code> Python applies <code>&amp;</code> before the comparisons and raises an error. Wrap each condition in parentheses and use <code>&amp;</code>, <code>|</code>, <code>~</code>, not <code>and</code>, <code>or</code>, <code>not</code>.</p></div><div class="card mistake"><h4>❌ Trusting types after read_csv</h4><p>A single stray character such as a currency symbol turns a whole numeric column into text. Always check <code>df.dtypes</code> after loading, and convert with <code>pd.to_numeric(col, errors=&#x27;coerce&#x27;)</code> when you need to.</p></div><div class="card mistake"><h4>❌ Filling missing values without thinking</h4><p><code>fillna(0)</code> makes a gap look like a real measurement and drags averages down. Count gaps first, decide what a blank means for that column, and write the decision down.</p></div><div class="card mistake"><h4>❌ Looping over rows with iterrows</h4><p>Row loops are slow and hide the data-flow. A column expression, <code>groupby</code>, <code>merge</code> or <code>apply</code> is almost always shorter and quicker. Reach for a loop only when the logic really cannot be expressed on whole columns.</p></div></div></div></section>
+
+<section id="quiz"><div class="page-col"><div class="section-label">Check yourself</div>
+<h2>Quick quiz</h2><p>Tap an answer. I explain every one, right or wrong.</p>
+<div class="quiz-q" data-answer="0"><p class="quiz-text"><strong>Q1.</strong> What is the difference between <code>loc</code> and <code>iloc</code>?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0"><code>loc</code> selects by label, <code>iloc</code> by integer position</button><button class="quiz-opt" type="button" data-i="1"><code>loc</code> is for columns, <code>iloc</code> is for rows</button><button class="quiz-opt" type="button" data-i="2"><code>loc</code> returns a copy, <code>iloc</code> returns a view</button><button class="quiz-opt" type="button" data-i="3">They are the same; <code>iloc</code> is the older name</button></div><div class="quiz-why" hidden><code>loc</code> uses row and column labels (and includes the end of a label slice), while <code>iloc</code> uses integer positions (and excludes the end, like a normal slice).</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q2.</strong> Which expression keeps rows where age is over 30 AND city is Cebu?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0"><code>df[df.age &gt; 30 and df.city == &#x27;Cebu&#x27;]</code></button><button class="quiz-opt" type="button" data-i="1"><code>df[(df.age &gt; 30) &amp; (df.city == &#x27;Cebu&#x27;)]</code></button><button class="quiz-opt" type="button" data-i="2"><code>df[df.age &gt; 30 &amp; df.city == &#x27;Cebu&#x27;]</code></button><button class="quiz-opt" type="button" data-i="3"><code>df[(df.age &gt; 30) + (df.city == &#x27;Cebu&#x27;)]</code></button></div><div class="quiz-why" hidden>Masks are combined with <code>&amp;</code> and each comparison needs its own parentheses. <code>and</code> does not work on whole Series.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q3.</strong> After <code>a + b</code> where the Series have different labels, what do labels present in only one Series become?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">0</button><button class="quiz-opt" type="button" data-i="1">They are dropped</button><button class="quiz-opt" type="button" data-i="2">NaN</button><button class="quiz-opt" type="button" data-i="3">An error is raised</button></div><div class="quiz-why" hidden>Pandas aligns by label, and a label missing from one side has no value to add, so the result is NaN.</div></div>
+<div class="quiz-q" data-answer="1"><p class="quiz-text"><strong>Q4.</strong> Which merge keeps every row of the left table even when there is no match?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0"><code>how=&#x27;inner&#x27;</code></button><button class="quiz-opt" type="button" data-i="1"><code>how=&#x27;left&#x27;</code></button><button class="quiz-opt" type="button" data-i="2"><code>how=&#x27;cross&#x27;</code></button><button class="quiz-opt" type="button" data-i="3"><code>on=&#x27;left&#x27;</code></button></div><div class="quiz-why" hidden>A left merge keeps all left rows and fills right-hand columns with NaN where nothing matches.</div></div>
+<div class="quiz-q" data-answer="0"><p class="quiz-text"><strong>Q5.</strong> What does <code>df.groupby(&#x27;city&#x27;).agg(total=(&#x27;amount&#x27;, &#x27;sum&#x27;))</code> produce?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">A table with one row per city and a column called total</button><button class="quiz-opt" type="button" data-i="1">A single number</button><button class="quiz-opt" type="button" data-i="2">One DataFrame per city</button><button class="quiz-opt" type="button" data-i="3">A sorted copy of the original table</button></div><div class="quiz-why" hidden>Named aggregation creates output columns with the names you choose, one row per group key.</div></div>
+<div class="quiz-q" data-answer="2"><p class="quiz-text"><strong>Q6.</strong> Why convert a date column with <code>pd.to_datetime</code> before analysis?</p><div class="quiz-opts"><button class="quiz-opt" type="button" data-i="0">It makes the file smaller</button><button class="quiz-opt" type="button" data-i="1">It sorts the rows automatically</button><button class="quiz-opt" type="button" data-i="2">It lets you use <code>.dt</code> parts and date arithmetic</button><button class="quiz-opt" type="button" data-i="3">It removes missing values</button></div><div class="quiz-why" hidden>Real timestamps expose year, month, weekday and allow subtraction, while text dates only support string operations.</div></div>
+<div class="quiz-score" id="quizScore" hidden></div></div></section>
+
+<section id="faq"><div class="page-col"><div class="section-label">FAQ</div>
+<h2>Frequently asked questions</h2><div class="faq-list"><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>When should I use pandas instead of plain Python lists and dictionaries?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Use pandas when your data is naturally a table and you need filtering, grouping, joining or summarising. For a handful of values, plain Python is simpler. Pandas earns its weight once the question starts with &#x27;for each&#x27; or &#x27;per&#x27;.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>What is the difference between a Series and a DataFrame?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>A Series is a single labelled column. A DataFrame is a table made of several Series that share an index. Selecting one column with <code>df[&#x27;name&#x27;]</code> gives you a Series; selecting with a list, <code>df[[&#x27;name&#x27;]]</code>, gives a one-column DataFrame.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Why do I see SettingWithCopyWarning?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Pandas warns when you assign into something that might be a copy of another table. Fix it by using a single <code>loc</code> assignment, or by calling <code>.copy()</code> when you really want an independent table.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>Is pandas good for very large data?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Pandas holds data in memory, so the limit is your RAM. For files that are too big you can read in chunks, select only the columns you need, use smaller dtypes, or move to a database or a tool designed for larger-than-memory data. For most everyday files it is perfectly comfortable.</p></div></div><div class="faq-item"><div class="faq-q" role="button" tabindex="0" aria-expanded="false"><h3>How do I save my results?</h3><span class="faq-toggle">+</span></div><div class="faq-a"><p>Use <code>df.to_csv(&#x27;file.csv&#x27;, index=False)</code> for a CSV that opens anywhere. Other writers such as <code>to_json</code> and <code>to_excel</code> exist, though Excel output needs an extra package. The <a href="python-json-csv.html">CSV and JSON lesson</a> covers the standard-library route.</p></div></div></div></div></section>
+
+<section id="summary"><div class="page-col"><div class="section-label">Recap</div>
+<h2>Key takeaways</h2><ul class="checklist"><li><span class="check">✓</span><span>A Series is a labelled column and a DataFrame is a table of Series sharing an index; build them from dicts, lists or CSV text.</span></li><li><span class="check">✓</span><span>Use <code>loc</code> for labels, <code>iloc</code> for positions, and boolean masks (with parentheses and <code>&amp;</code>, <code>|</code>) for filtering.</span></li><li><span class="check">✓</span><span>Count missing values with <code>isna().sum()</code> and decide deliberately whether to drop or fill them.</span></li><li><span class="check">✓</span><span><code>groupby</code> with named <code>agg</code> is split-apply-combine in one readable statement; <code>reset_index</code> makes the keys columns again.</span></li><li><span class="check">✓</span><span><code>merge</code> joins tables on keys (prefer <code>how=&#x27;left&#x27;</code> to keep your main data) and <code>pivot_table</code> makes two-way summaries.</span></li><li><span class="check">✓</span><span>Use <code>.str</code> for text cleaning and <code>to_datetime</code> plus <code>.dt</code> for dates, and finish every analysis with a sanity check.</span></li></ul></div></section>
+
+<section id="next"><div class="page-col"><div class="section-label">Keep going</div>
+<h2>Next lessons</h2><div class="card-grid"><a class="card" href="python-numpy.html"><div class="card-icon">🔢</div><div class="card-meta"><h4>NumPy for Beginners</h4></div><p>Arrays, broadcasting, slicing, vectorisation and fast numerical code.</p></a><a class="card" href="python-matplotlib-seaborn.html"><div class="card-icon">📊</div><div class="card-meta"><h4>Data Visualisation</h4></div><p>Line, bar, scatter and heatmap charts with Matplotlib, Seaborn and Plotly.</p></a><a class="card" href="python-scikit-learn.html"><div class="card-icon">🧠</div><div class="card-meta"><h4>Machine Learning with scikit-learn</h4></div><p>Train, evaluate and tune classification and regression models.</p></a><a class="card" href="python-json-csv.html"><div class="card-icon">📘</div><h4>Json Csv</h4><p>Continue learning on Poetic Bytes.</p></a></div>
+<p style="margin-top:1.2rem;"><a class="btn btn-outline" href="/#toc"><i class="fas fa-list"></i> Back to the full curriculum</a></p></div></section>
+</main>
+
+<footer class="page-footer" aria-label="Site footer">
+        <div class="page-col">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h5>Guided Tracks</h5>
+                    <ul>
+                        <li><a href="beginners.html">First-time dev</a></li>
+                        <li><a href="data-science.html">Data &amp; statistics</a></li>
+                        <li><a href="backend.html">Backend / Django</a></li>
+                        <li><a href="aiml.html">ML fundamentals</a></li>
+                        <li><a href="web-development.html">Web Development</a></li>
+                        <li><a href="automation.html">Automation</a></li>
+                        <li><a href="sample-programs.html">Sample Programs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>New Modules</h5>
+                    <ul>
+                        <li><a href="python-sets.html">Python Sets</a></li>
+                        <li><a href="python-modules.html">Modules &amp; Packages</a></li>
+                        <li><a href="python-exceptions.html">Exception Handling</a></li>
+                        <li><a href="python-iterators.html">Iterators &amp; Generators</a></li>
+                        <li><a href="python-async.html">Async &amp; Concurrency</a></li>
+                        <li><a href="python-decorators.html">Decorators In Depth</a></li>
+                        <li><a href="python-type-hints.html">Type Hints &amp; mypy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Toolkit</h5>
+                    <ul>
+                        <li><a href="/#debugging-heading">Debugging Guide</a></li>
+                        <li><a href="/#testing-heading">Unit Testing</a></li>
+                        <li><a href="programming-history.html">History of Python</a></li>
+                        <li><a href="cheat-sheet.html">Cheatsheets</a></li>
+                        <li><a href="snippet-library.html">Snippet library</a></li>
+                        <li><a href="code-runner.html">Code runner</a></li>
+                        <li><a href="design-patterns.html">Design Patterns</a></li>
+                        <li><a href="coding-concepts.html">Coding Concepts</a></li>
+                        <li><a href="algorithm-history.html">History of Algorithm</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Connect</h5>
+                    <ul>
+                        <li><a href="https://www.facebook.com/Glenn-Pansensoy" rel="noopener">Facebook</a></li>
+                        <li><a href="https://www.linkedin.com/in/glenn-pansensoy" rel="noopener">LinkedIn</a></li>
+                        <li><a href="https://twitter.com/PoeticGlenn" rel="noopener">Twitter</a></li>
+                        <li><a href="https://www.instagram.com/glennpansensoy" rel="noopener">Instagram</a></li>
+                        <li><a href="https://github.com/pansensoyglenn-dev" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Policies</h5>
+                    <ul>
+                        <li><a href="/#instructor">About</a></li>
+                        <li><a href="privacy.html">Data privacy</a></li>
+                        <li><a href="terms.html">Terms</a></li>
+                        <li><a href="cookie.html">Cookies</a></li>
+                        <li><a href="disclaimer.html">Disclaimers</a></li>
+                        <li><a href="accessibility.html">Accessibility</a></li>
+                        <li><a href="sitemap.html">Sitemap</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2026 Poetic Bytes · Written and maintained by <a href="https://www.linkedin.com/in/glenn-pansensoy">Glenn Junsay Pansensoy</a>.</p>
+                <p style="margin-top:.4rem;">Built with <i class="fab fa-python" style="color:#4B8BBE;"></i> | <a href="contact.html">Contact</a></p>
+            </div>
+        </div>
+    </footer>
+
+<script>
+(function(){'use strict';
+function qs(s,c){return (c||document).querySelector(s)}function qsa(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))}
+var pbar=qs('#pbar');window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;if(pbar)pbar.style.width=Math.min(p,100)+'%';var bt=qs('#backTop');if(bt)bt.classList.toggle('visible',window.scrollY>500)},{passive:true});
+var bt=qs('#backTop');if(bt)bt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+/* drawer */
+var mt=qs('#menuToggle'),dr=qs('#mobileDrawer'),ov=qs('#drawerOverlay'),dc=qs('#drawerClose');
+function od(){mt.classList.add('active');dr.classList.add('active');ov.classList.add('active')}
+function cd(){mt.classList.remove('active');dr.classList.remove('active');ov.classList.remove('active')}
+if(mt){mt.addEventListener('click',function(){dr.classList.contains('active')?cd():od()});ov.addEventListener('click',cd);dc.addEventListener('click',cd);qsa('a',dr).forEach(function(a){a.addEventListener('click',cd)});document.addEventListener('keydown',function(e){if(e.key==='Escape')cd()})}
+/* toc + share */
+var tt=qs('#tocToggleBtn'),tp=qs('#floatingToc'),tcl=qs('#tocCloseBtn');
+if(tt&&tp){tt.addEventListener('click',function(){var o=tp.classList.toggle('open');tt.setAttribute('aria-expanded',o?'true':'false')});tcl.addEventListener('click',function(){tp.classList.remove('open');tt.setAttribute('aria-expanded','false')});qsa('a',tp).forEach(function(a){a.addEventListener('click',function(){tp.classList.remove('open')})})}
+var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);
+function sh(id,href){var e=qs(id);if(e)e.href=href}
+sh('#shareFb','https://www.facebook.com/sharer/sharer.php?u='+u);sh('#shareTw','https://twitter.com/intent/tweet?url='+u+'&text='+t);sh('#shareLi','https://www.linkedin.com/sharing/share-offsite/?url='+u);sh('#shareWa','https://wa.me/?text='+t+'%20'+u);
+var cl=qs('#copyLinkBtn');if(cl)cl.addEventListener('click',function(){if(navigator.clipboard){navigator.clipboard.writeText(location.href)}});
+/* faq */
+qsa('.faq-q').forEach(function(q){function tog(){var a=q.nextElementSibling;var o=a.classList.contains('open');qsa('.faq-a.open').forEach(function(x){x.classList.remove('open');x.previousElementSibling.setAttribute('aria-expanded','false')});if(!o){a.classList.add('open');q.setAttribute('aria-expanded','true')}}
+q.addEventListener('click',tog);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}})});
+/* quiz */
+var total=qsa('.quiz-q').length,done=0,right=0;
+qsa('.quiz-q').forEach(function(q){var ans=parseInt(q.getAttribute('data-answer'),10);var opts=qsa('.quiz-opt',q);
+opts.forEach(function(o,i){o.addEventListener('click',function(){if(q.getAttribute('data-done'))return;q.setAttribute('data-done','1');done++;
+if(i===ans){o.classList.add('correct');right++}else{o.classList.add('wrong');opts[ans].classList.add('correct')}
+qs('.quiz-why',q).hidden=false;
+if(done===total){var s=qs('#quizScore');s.hidden=false;s.textContent='You scored '+right+' out of '+total+(right===total?' — perfect! 🎉':'. Re-read the explanations and try again.')}})})});
+/* copy buttons + python runner */
+function copyText(btn,text){var ok=function(){var o=btn.innerHTML;btn.innerHTML='<i class="fas fa-check"></i> Copied!';setTimeout(function(){btn.innerHTML=o},1800)};
+if(navigator.clipboard){navigator.clipboard.writeText(text).then(ok).catch(function(){fb(text,ok)})}else{fb(text,ok)}}
+function fb(text,ok){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(ta)}
+var pyP=null;
+function getPy(){if(!pyP){pyP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js';
+s.onload=function(){loadPyodide().then(res,rej)};s.onerror=function(){pyP=null;rej(new Error('Could not download the Python runtime. Check your connection and try again.'))};document.head.appendChild(s)})}return pyP}
+var PRE="import matplotlib\nmatplotlib.use('AGG')\nimport matplotlib.pyplot as __plt, io as __io, base64 as __b64\n__figs=[]\ndef __show(*a,**k):\n    for n in __plt.get_fignums():\n        b=__io.BytesIO()\n        __plt.figure(n).savefig(b,format='png',dpi=90,bbox_inches='tight')\n        __figs.append(__b64.b64encode(b.getvalue()).decode())\n    __plt.close('all')\n__plt.show=__show\n";
+async function runBlock(box){var code=qs('pre',box).textContent;var out=qs('.output-panel',box);var btn=qs('.run-btn',box);
+var pk=(box.getAttribute('data-packages')||'').split(',').filter(Boolean);var orig=btn.innerHTML;
+btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Running…';out.style.display='block';out.className='output-panel loading';out.textContent='Loading Python runtime… (first run can take 10–20 seconds)';
+try{var py=await getPy();
+if(pk.length){out.textContent='Loading packages: '+pk.join(', ')+'…';await py.loadPackage(pk)}
+var buf=[];py.setStdout({batched:function(s){buf.push(s)}});py.setStderr({batched:function(s){buf.push(s)}});
+var ns=py.globals.get('dict')();var plots=[];
+if(pk.indexOf('matplotlib')>-1){await py.runPythonAsync(PRE,{globals:ns})}
+await py.runPythonAsync(code,{globals:ns});
+if(pk.indexOf('matplotlib')>-1){var f=ns.get('__figs');if(f){plots=f.toJs();f.destroy()}}
+ns.destroy();out.className='output-panel';out.style.color='#4ade80';out.textContent=buf.join('\n')||(plots.length?'':'✓ Ran successfully (no output).');
+plots.forEach(function(b){var im=document.createElement('img');im.className='plot';im.alt='Plot output';im.src='data:image/png;base64,'+b;out.appendChild(im)});
+}catch(err){out.className='output-panel error';out.style.color='#f87171';var m=String(err.message||err).trim().split('\n');out.textContent='Error:\n'+m.slice(-10).join('\n')}
+finally{btn.disabled=false;btn.innerHTML=orig}}
+qsa('.code-container').forEach(function(box){var pre=qs('pre',box);var cb=qs('.copy-btn',box);var rb=qs('.run-btn',box);
+if(cb)cb.addEventListener('click',function(){copyText(cb,pre.textContent)});
+if(rb)rb.addEventListener('click',function(){runBlock(box)})});
+})();
+</script>
+</body>
+</html>
