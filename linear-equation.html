@@ -4,54 +4,96 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Linear Equation Solver & Grapher</title>
+    <title>Linear Equation Solver & Grapher - Complete Guide</title>
     <style>
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --secondary: #2c3e50;
+            --bg: #f4f4f9;
+            --text: #333;
+            --code-bg: #282c34;
+            --code-text: #abb2bf;
+            --success: #27ae60;
+        }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f4f9;
-            color: #333;
-            max-width: 800px;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            margin: 0;
+            padding: 0;
+        }
+        .wrapper {
+            max-width: 900px;
             margin: 0 auto;
             padding: 20px;
         }
-        h1, h2 {
+        header {
             text-align: center;
-            color: #2c3e50;
+            padding: 40px 20px;
+            background: var(--secondary);
+            color: white;
+            margin-bottom: 30px;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5rem;
+        }
+        header p {
+            margin: 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
         }
         .container {
             background: white;
-            padding: 20px;
+            padding: 30px;
             border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        h2, h3 {
+            color: var(--secondary);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+        h3 {
+            border-bottom: none;
+            margin-top: 20px;
         }
         .input-group {
-            margin-bottom: 15px;
+            margin-bottom: 20px;
         }
         label {
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 8px;
             font-weight: bold;
+            font-size: 1.1rem;
         }
         input[type="number"] {
             width: 100%;
-            padding: 10px;
+            padding: 12px;
             box-sizing: border-box;
             border: 1px solid #ccc;
             border-radius: 4px;
+            font-size: 1rem;
         }
         button {
-            padding: 10px;
-            background-color: #3498db;
+            padding: 12px 20px;
+            background-color: var(--primary);
             color: white;
             border: none;
             border-radius: 4px;
             font-size: 16px;
             cursor: pointer;
             transition: background-color 0.3s;
+            font-weight: bold;
         }
         button:hover {
-            background-color: #2980b9;
+            background-color: var(--primary-dark);
         }
         button:disabled {
             background-color: #95a5a6;
@@ -59,48 +101,86 @@
         }
         #runBtn {
             width: 100%;
+            font-size: 1.2rem;
+            padding: 15px;
         }
         #output {
             margin-top: 20px;
-            background-color: #2d2d2d;
-            color: #f8f8f2;
-            padding: 15px;
-            border-radius: 4px;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 6px;
             font-family: 'Courier New', Courier, monospace;
             white-space: pre;
             overflow-x: auto;
-            min-height: 100px;
+            min-height: 150px;
+            font-size: 15px;
+            border-left: 5px solid var(--primary);
         }
         #loading {
             text-align: center;
             color: #e67e22;
             font-weight: bold;
             margin-bottom: 15px;
+            font-size: 1.1rem;
         }
         .code-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .code-header h2 {
+            margin: 0;
+            border-bottom: none;
         }
         #copyBtn {
-            padding: 8px 15px;
-            background-color: #27ae60;
+            background-color: var(--success);
+            padding: 8px 16px;
         }
         #copyBtn:hover {
             background-color: #219150;
         }
         #pythonCodeDisplay {
-            background-color: #282c34;
-            color: #abb2bf;
-            padding: 15px;
-            border-radius: 4px;
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 20px;
+            border-radius: 6px;
             font-family: 'Courier New', Courier, monospace;
             white-space: pre;
             overflow-x: auto;
             font-size: 14px;
             line-height: 1.5;
-            max-height: 400px;
+            max-height: 500px;
+        }
+        .article-content {
+            font-size: 1.05rem;
+        }
+        .article-content p {
+            margin-bottom: 20px;
+        }
+        .article-content ul, .article-content ol {
+            margin-bottom: 20px;
+            padding-left: 20px;
+        }
+        .article-content li {
+            margin-bottom: 10px;
+        }
+        .math-block {
+            background: #eef2f5;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: monospace;
         }
     </style>
     <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
@@ -108,31 +188,91 @@
 </head>
 <body>
 
-    <h1>Linear Equation Solver</h1>
-    
-    <div class="container">
-        <div id="loading">Loading Python environment... (This may take a few seconds)</div>
-        
-        <div class="input-group">
-            <label for="inputA">Enter a (Coefficient of x):</label>
-            <input type="number" id="inputA" step="any" value="1" disabled>
-        </div>
-        <div class="input-group">
-            <label for="inputB">Enter b (Constant):</label>
-            <input type="number" id="inputB" step="any" value="-5" disabled>
-        </div>
-        
-        <button id="runBtn" onclick="runPython()" disabled>Solve & Graph</button>
-        
-        <div id="output">Output will appear here...</div>
-    </div>
+    <header>
+        <h1>Linear Equation Solver & Grapher</h1>
+        <p>An interactive Python-powered tool and complete mathematical guide</p>
+    </header>
 
-    <div class="container">
-        <div class="code-header">
-            <h2>Standalone Python Code</h2>
-            <button id="copyBtn" onclick="copyCode()">Copy Code</button>
+    <div class="wrapper">
+        
+        <div class="container">
+            <div id="loading">Loading Python environment... (This may take a few seconds)</div>
+            
+            <div class="input-group">
+                <label for="inputA">Enter <em>a</em> (the coefficient of x):</label>
+                <input type="number" id="inputA" step="any" value="1" disabled>
+            </div>
+            <div class="input-group">
+                <label for="inputB">Enter <em>b</em> (the constant term):</label>
+                <input type="number" id="inputB" step="any" value="-5" disabled>
+            </div>
+            
+            <button id="runBtn" onclick="runPython()" disabled>Solve & Graph</button>
+            
+            <div id="output">Output will appear here...</div>
         </div>
-        <pre id="pythonCodeDisplay"></pre>
+
+        <div class="container">
+            <div class="code-header">
+                <h2>Standalone Python Code</h2>
+                <button id="copyBtn" onclick="copyCode()">Copy Code</button>
+            </div>
+            <p style="margin-top:0; color:#666;">Copy this code to run it in your local Python environment (e.g., IDLE, VS Code, PyCharm).</p>
+            <pre id="pythonCodeDisplay"></pre>
+        </div>
+
+        <div class="container article-content">
+            <h2>The Complete Guide to Linear Equations and ASCII Graphing</h2>
+            
+            <p>Welcome to the comprehensive guide for the Linear Equation Solver and Grapher. This page serves two purposes. First, it provides an interactive, browser-based calculator that solves a linear equation of the form <span class="highlight">ax + b = 0</span> and visually plots it using ASCII art right in your terminal window. Second, it provides an in-depth educational exploration of the mathematics behind linear equations, the logic of the Python code, and how a text-based grid can be manipulated to represent mathematical concepts.</p>
+
+            <h3>What is a Linear Equation?</h3>
+            <p>In mathematics, a linear equation is an algebraic equation in which each term is either a constant or the product of a constant and a single variable. The most common form you will encounter in algebra is the slope-intercept form, which is written as <span class="highlight">y = ax + b</span>. In this equation, <em>y</em> and <em>x</em> are the variables, <em>a</em> represents the slope of the line, and <em>b</em> represents the y-intercept (the point where the line crosses the vertical y-axis).</p>
+            
+            <p>However, the tool on this page solves the standard form equation set to zero: <span class="highlight">ax + b = 0</span>. When we ask the solver to find the solution, we are asking it to find the specific value of <em>x</em> that makes the entire equation equal to zero. This is often referred to as finding the "root" or the "x-intercept" of the equation. Geometrically, if you were to graph the line <span class="highlight">y = ax + b</span>, the solution is the exact point where that line crosses the horizontal x-axis.</p>
+
+            <div class="math-block">ax + b = 0 &rarr; ax = -b &rarr; x = -b / a</div>
+
+            <h3>The Three Possible Outcomes</h3>
+            <p>When solving a linear equation, there are generally three distinct scenarios that can occur, and our Python script is designed to handle all of them flawlessly:</p>
+            <ol>
+                <li><strong>The Standard Case (One Solution):</strong> This occurs when <em>a</em> is not equal to zero. For example, if you have the equation <span class="highlight">2x + 6 = 0</span>, the script calculates <span class="highlight">x = -6 / 2</span>, giving you a single, unique solution of <span class="highlight">x = -3</span>. Graphically, this means the line crosses the x-axis exactly once.</li>
+                <li><strong>The Contradiction (No Solution):</strong> This occurs when <em>a</em> is equal to zero, but <em>b</em> is not equal to zero. For instance, <span class="highlight">0x + 5 = 0</span> simplifies to <span class="highlight">5 = 0</span>. Because five will never equal zero, there is no value of x that can satisfy the equation. Graphically, this represents a horizontal line that is parallel to the x-axis and never crosses it.</li>
+                <li><strong>The Identity (Infinite Solutions):</strong> This occurs when both <em>a</em> and <em>b</em> are zero. The equation becomes <span class="highlight">0x + 0 = 0</span>, which simplifies to <span class="highlight">0 = 0</span>. Since this statement is always true regardless of what number you plug in for x, there are infinite solutions. Graphically, this is the line <span class="highlight">y = 0</span>, which lies perfectly on top of the x-axis.</li>
+            </ol>
+
+            <h3>How to Read the ASCII Graph</h3>
+            <p>The visual output generated by this program is a piece of ASCII art (American Standard Code for Information Interchange). Because standard text terminals do not have graphic rendering engines like a web browser, we use characters like asterisks, dashes, and pipes to represent lines. Here is how to interpret the symbols used in the output window:</p>
+            <ul>
+                <li><strong>The Vertical Bar ( | ):</strong> This represents the y-axis. It is the vertical center line of the graph.</li>
+                <li><strong>The Dash ( - ):</strong> This represents the x-axis. It is the horizontal center line of the graph.</li>
+                <li><strong>The Plus Sign ( + ):</strong> This represents the origin, the exact center of the graph where x is 0 and y is 0.</li>
+                <li><strong>The Asterisk ( * ):</strong> These characters represent the plotted line of your equation. The script calculates 800 different points along the line and plots an asterisk at each corresponding row and column.</li>
+                <li><strong>The Letter O ( O ):</strong> This indicates the solution. If the solution is a valid number within the visible graph area (-10 to +10), the script places an 'O' exactly where the line crosses the x-axis.</li>
+            </ul>
+            <p>The graph is scaled so that the x-axis ranges from -10 to +10, and the y-axis ranges from -10 to +10. The numbers on the left side of the output (like 10, 5, 0, -5, -10) help you orient yourself along the y-axis.</p>
+
+            <h3>Deep Dive: How the Python Code Works</h3>
+            <p>The code is divided into three distinct sections: the mathematical solver function, the ASCII graphing function, and the main execution block. Let's break down the logic behind each section so you can understand how the magic happens.</p>
+
+            <h3>1. The Mathematical Solver</h3>
+            <p>The function <span class="highlight">solve_linear_equation(a, b)</span> is the brain of the operation. It uses conditional logic (if/else statements) to handle the three scenarios mentioned earlier. First, it checks if <em>a</em> is zero. If it is, it checks if <em>b</em> is also zero, returning a string message for infinite solutions. If <em>b</em> is not zero, it returns a string for no solution. If <em>a</em> is not zero, it simply performs the division <span class="highlight">-b / a</span> and returns the floating-point number. It is important that the function can return either a number or a string, which is why the main program later uses Python's <span class="highlight">isinstance()</span> function to check what type of data came back.</p>
+
+            <h3>2. The ASCII Graphing Logic</h3>
+            <p>The <span class="highlight">plot_linear_equation(a, b, solution)</span> function is much more complex. It essentially creates a text-based "canvas" in your computer's memory. It does this by creating a two-dimensional list (an array) using Python list comprehensions: <span class="highlight">[[" "] * width for _ in range(height)]</span>. This creates a grid of spaces that is 41 characters wide and 21 characters tall.</p>
+            <p>Next, it calculates the center of the grid. Because the grid is 41 wide, column 20 is the exact middle. Because it is 21 tall, row 10 is the exact middle. The script then loops through the grid to draw the axes: it puts a pipe in every row at column 20, and a dash in every column at row 10. Where they intersect, it places a plus sign.</p>
+            <p>To plot the line, the script uses a loop that runs 801 times (<span class="highlight">steps + 1</span>). In each iteration, it calculates a real-world x-coordinate ranging from -10 to 10. It plugs that x into the equation <span class="highlight">y = ax + b</span> to get the real-world y-coordinate. Because the grid is wider than it is tall (to compensate for the aspect ratio of text characters, which are taller than they are wide), the script multiplies the x-coordinate by 2 when converting it to a column index. It also flips the y-coordinate because row 0 is at the top of the screen in a text terminal, whereas positive y values go up. Finally, it replaces the space on the grid with an asterisk.</p>
+            <p>After the line is drawn, the script checks if the solution is a number and if it falls within the -10 to 10 range. If it does, it converts the solution to a column index and replaces the dash on the x-axis with a capital "O".</p>
+
+            <h3>3. The Main Execution Block</h3>
+            <p>The final section of the code is the part that actually runs when you execute the script. It starts by printing a welcome message. Then, it uses the <span class="highlight">input()</span> function to prompt the user to type in values for <em>a</em> and <em>b</em>. It wraps these inputs in <span class="highlight">float()</span> to ensure they are converted into numbers that can be used in math operations. It then calls the solver function, stores the result, prints the solution formatted to four decimal places (if it's a number), and finally calls the graphing function. The program ends by printing "Done." to let the user know the execution has finished.</p>
+
+            <h3>How to Run the Python Code Locally</h3>
+            <p>While the interactive tool above runs Python directly in your web browser using a technology called WebAssembly (Pyodide), you may want to run the code on your own computer. To do this, you will need to install Python from the official website (python.org). Once installed, you can use the "Copy Code" button above to copy the standalone Python script. Open a text editor like Notepad, VS Code, or Sublime Text, paste the code, and save the file with a <span class="highlight">.py</span> extension (for example, <span class="highlight">solver.py</span>). Open your computer's terminal or command prompt, navigate to the folder where you saved the file, and type <span class="highlight">python solver.py</span> to run it. You will be prompted to enter your values right in the terminal, and the ASCII graph will be printed directly beneath your input.</p>
+
+            <h3>Conclusion</h3>
+            <p>This project is a perfect example of how programming can be used to bridge the gap between abstract mathematics and visual representation. By combining fundamental algebra with string manipulation and 2D arrays, we can create a tool that not only solves equations but also helps us visualize them, even in the most rudimentary of text-based environments. Whether you are a student learning algebra, a beginner programmer practicing Python, or an educator looking for interactive tools to teach mathematical concepts, this solver provides a solid foundation for exploration and learning.</p>
+        </div>
     </div>
 
     <script>
