@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<!-- PB-PORTAL -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Equation Solver & Grapher</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1, h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        #runBtn {
+            width: 100%;
+        }
+        #output {
+            margin-top: 20px;
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre;
+            overflow-x: auto;
+            min-height: 100px;
+        }
+        #loading {
+            text-align: center;
+            color: #e67e22;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        #copyBtn {
+            padding: 8px 15px;
+            background-color: #27ae60;
+        }
+        #copyBtn:hover {
+            background-color: #219150;
+        }
+        #pythonCodeDisplay {
+            background-color: #282c34;
+            color: #abb2bf;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre;
+            overflow-x: auto;
+            font-size: 14px;
+            line-height: 1.5;
+            max-height: 400px;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <h1>Linear Equation Solver</h1>
+    
+    <div class="container">
+        <div id="loading">Loading Python environment... (This may take a few seconds)</div>
+        
+        <div class="input-group">
+            <label for="inputA">Enter a (Coefficient of x):</label>
+            <input type="number" id="inputA" step="any" value="1" disabled>
+        </div>
+        <div class="input-group">
+            <label for="inputB">Enter b (Constant):</label>
+            <input type="number" id="inputB" step="any" value="-5" disabled>
+        </div>
+        
+        <button id="runBtn" onclick="runPython()" disabled>Solve & Graph</button>
+        
+        <div id="output">Output will appear here...</div>
+    </div>
+
+    <div class="container">
+        <div class="code-header">
+            <h2>Standalone Python Code</h2>
+            <button id="copyBtn" onclick="copyCode()">Copy Code</button>
+        </div>
+        <pre id="pythonCodeDisplay"></pre>
+    </div>
+
+    <script>
+        const rawPythonCode = `SIZE = 10
+
+def solve_linear_equation(a, b):
+    if a == 0:
+        if b == 0:
+            return "Infinite solutions (0 = 0)"
+        return "No solution (contradiction)"
+    return -b / a
+
+def plot_linear_equation(a, b, solution):
+    width = SIZE * 4 + 1
+    height = SIZE * 2 + 1
+    center_x = SIZE * 2
+    center_y = SIZE
+
+    grid = [[" "] * width for _ in range(height)]
+
+    for r in range(height):
+        grid[r][center_x] = "|"
+    for c in range(width):
+        grid[center_y][c] = "-"
+    grid[center_y][center_x] = "+"
+
+    steps = 800
+    for i in range(steps + 1):
+        x = -SIZE + 2 * SIZE * i / steps
+        y = a * x + b
+        if -SIZE <= y <= SIZE:
+            col = round((x + SIZE) * 2)
+            row = round(SIZE - y)
+            if 0 <= row < height and 0 <= col < width:
+                grid[row][col] = "*"
+
+    if isinstance(solution, (int, float)) and -SIZE <= solution <= SIZE:
+        col = round((solution + SIZE) * 2)
+        if 0 <= col < width:
+            grid[center_y][col] = "O"
+
+    print(f"\\nGraph of y = {a}x + {b}")
+    print("(* = line, O = solution)\\n")
+
+    for r in range(height):
+        y_val = SIZE - r
+        if y_val % 5 == 0:
+            label = f"{y_val:>4} "
+        else:
+            label = "     "
+        print(label + "".join(grid[r]))
+
+    print("     " + "-" * width)
+    print(f"     x from {-SIZE} to {SIZE}\\n")
+
+print("Linear Equation Solver & Grapher")
+print("Equation form: ax + b = 0\\n")
+
+a = float(input("Enter a: "))
+b = float(input("Enter b: "))
+
+solution = solve_linear_equation(a, b)
+
+if isinstance(solution, (int, float)):
+    print(f"\\nSolution: x = {solution:.4f}")
+else:
+    print(f"\\n{solution}")
+
+plot_linear_equation(a, b, solution)
+
+print("Done.")`;
+
+        document.getElementById('pythonCodeDisplay').innerText = rawPythonCode;
+
+        function copyCode() {
+            navigator.clipboard.writeText(rawPythonCode).then(() => {
+                const btn = document.getElementById('copyBtn');
+                const originalText = btn.innerText;
+                btn.innerText = "Copied!";
+                btn.style.backgroundColor = "#219150";
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.backgroundColor = "#27ae60";
+                }, 2000);
+            }).catch(err => {
+                alert("Failed to copy code: " + err);
+            });
+        }
+
+        let pyodideReadyPromise;
+        let pyodide;
+
+        async function initPyodide() {
+            pyodide = await loadPyodide({
+                stdout: (text) => {
+                    document.getElementById('output').innerText += text + "\n";
+                }
+            });
+            
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('inputA').disabled = false;
+            document.getElementById('inputB').disabled = false;
+            document.getElementById('runBtn').disabled = false;
+            document.getElementById('output').innerText = "Environment ready. Enter values and click Solve.";
+        }
+
+        pyodideReadyPromise = initPyodide();
+
+        async function runPython() {
+            await pyodideReadyPromise;
+
+            document.getElementById('output').innerText = "";
+
+            const a = document.getElementById('inputA').value || "0";
+            const b = document.getElementById('inputB').value || "0";
+
+            const executableCode = `
+SIZE = 10
+
+def solve_linear_equation(a, b):
+    if a == 0:
+        if b == 0:
+            return "Infinite solutions (0 = 0)"
+        return "No solution (contradiction)"
+    return -b / a
+
+def plot_linear_equation(a, b, solution):
+    width = SIZE * 4 + 1
+    height = SIZE * 2 + 1
+    center_x = SIZE * 2
+    center_y = SIZE
+
+    grid = [[" "] * width for _ in range(height)]
+
+    for r in range(height):
+        grid[r][center_x] = "|"
+    for c in range(width):
+        grid[center_y][c] = "-"
+    grid[center_y][center_x] = "+"
+
+    steps = 800
+    for i in range(steps + 1):
+        x = -SIZE + 2 * SIZE * i / steps
+        y = a * x + b
+        if -SIZE <= y <= SIZE:
+            col = round((x + SIZE) * 2)
+            row = round(SIZE - y)
+            if 0 <= row < height and 0 <= col < width:
+                grid[row][col] = "*"
+
+    if isinstance(solution, (int, float)) and -SIZE <= solution <= SIZE:
+        col = round((solution + SIZE) * 2)
+        if 0 <= col < width:
+            grid[center_y][col] = "O"
+
+    print(f"\\nGraph of y = {a}x + {b}")
+    print("(* = line, O = solution)\\n")
+
+    for r in range(height):
+        y_val = SIZE - r
+        if y_val % 5 == 0:
+            label = f"{y_val:>4} "
+        else:
+            label = "     "
+        print(label + "".join(grid[r]))
+
+    print("     " + "-" * width)
+    print(f"     x from {-SIZE} to {SIZE}\\n")
+
+print("Linear Equation Solver & Grapher")
+print("Equation form: ax + b = 0\\n")
+
+a = float(${a})
+b = float(${b})
+
+solution = solve_linear_equation(a, b)
+
+if isinstance(solution, (int, float)):
+    print(f"\\nSolution: x = {solution:.4f}")
+else:
+    print(f"\\n{solution}")
+
+plot_linear_equation(a, b, solution)
+
+print("Done.")
+            `;
+
+            try {
+                await pyodide.runPythonAsync(executableCode);
+            } catch (err) {
+                document.getElementById('output').innerText = "Error: " + err;
+            }
+        }
+    </script>
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</body>
+</html>
