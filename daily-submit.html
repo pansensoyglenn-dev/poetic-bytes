@@ -474,11 +474,15 @@ section h2{color:var(--text);margin-bottom:.8rem}
 <label for="vCap">Caption (optional)</label><input type="text" id="vCap" placeholder="What the video shows" autocomplete="off" />
 <div class="row-btns"><button class="btn btn-outline btn-sm" id="vClear" type="button">Remove video</button></div>
 <div class="status" id="vMsg"></div></div>
-<div class="row-btns">
-<button class="btn btn-primary" id="buildTest" type="button"><i class="fas fa-vial"></i> Test &amp; build entry</button>
-<button class="btn btn-outline" id="saveInbox" type="button"><i class="fas fa-floppy-disk"></i> Save to inbox</button>
-<button class="btn btn-outline" id="buildFast" type="button">Build without testing</button>
-<button class="btn btn-outline" id="clearDraft" type="button">Clear</button></div>
+<style>.submit-center{text-align:center;margin:1.8rem 0 .6rem}.submit-big{font-size:1.15rem;padding:1rem 3.2rem;min-width:min(100%,17rem);justify-content:center}.submit-hint{font-size:.78rem;opacity:.75;margin:.7rem auto 0;max-width:30rem}
+.row-btns.center{justify-content:center}#msg,#imsg{text-align:center}</style>
+<div class="submit-center"><button class="btn btn-primary submit-big" id="submitAll" type="button"><i class="fas fa-paper-plane"></i>&nbsp; Submit</button>
+<p class="submit-hint">One tap: I test your code, write the line-by-line explanation, add your ad and publish the day to your site.</p></div>
+<div class="row-btns center">
+<button class="btn btn-outline btn-sm" id="buildTest" type="button"><i class="fas fa-vial"></i> Preview only</button>
+<button class="btn btn-outline btn-sm" id="saveInbox" type="button"><i class="fas fa-floppy-disk"></i> Save draft</button>
+<button class="btn btn-outline btn-sm" id="clearDraft" type="button">Clear</button>
+<button id="buildFast" type="button" style="display:none">Build without testing</button></div>
 <div class="status" id="msg"></div>
 <div class="status" id="imsg"></div>
 </div></section>
@@ -650,14 +654,14 @@ items.forEach(function(s,i){h+='<div class="daily-snippet">\n<h3>'+(i+1)+'. '+es
 function validate(items){var errs=[];if(!/^\d{4}-\d{2}-\d{2}$/.test(dateIn.value))errs.push('Pick a date.');var yv=$('#vYt').value.trim();if(yv&&!ytId(yv))errs.push('The video link is not a YouTube link. Use a link like https://youtu.be/XXXXXXXXXXX or https://www.youtube.com/watch?v=XXXXXXXXXXX.');if(items.length<2||items.length>5)errs.push('Use 2 to 5 snippets.');
 items.forEach(function(s,i){var n=i+1;if(s.title.length<3)errs.push('Snippet '+n+': add a title.');if(s.code.trim().length<5)errs.push('Snippet '+n+': add code.');if(s.note.length<20)errs.push('Snippet '+n+': write a short note (at least 20 characters). Readers and Google both need the explanation.');if(/\binput\s*\(/.test(s.code)&&s.run)errs.push('Snippet '+n+': input() cannot run in the browser. Untick "runnable" or remove it.')});return errs}
 var lastHtml='',lastDate='';
-async function build(test){var items=read();var errs=validate(items);var msg=$('#msg');if(errs.length){msg.className='status bad';msg.innerHTML=errs.map(esc).join('<br>');return}
+async function build(test,quiet){var items=read();var errs=validate(items);var msg=$('#msg');if(errs.length){msg.className='status bad';msg.innerHTML=errs.map(esc).join('<br>');return}
 msg.className='status';msg.textContent=test?'Testing snippets…':'Building…';var outs=[],bad=0;
 for(var i=0;i<items.length;i++){var s=items[i],st=$('.status',s.el);st.textContent='';st.className='status';outs.push('');
  if(test&&s.run){try{st.textContent='Running…';var o=await exec(s.code,s.pk);outs[i]=o.trim();st.className='status ok';st.textContent='✓ ran OK'+(o.trim()?'':' (no output)')}catch(e){bad++;st.className='status bad';st.textContent='✗ '+String(e.message||e).trim().split('\n').slice(-3).join(' | ')}}}
 if(bad){msg.className='status bad';msg.textContent=bad+' snippet(s) failed. Fix them or untick "runnable", then try again.';return}
 var expls=[];try{msg.textContent='Writing the line-by-line explanations\u2026 (the first time can take 10-20 seconds)';expls=await explainAll(items)}catch(e){expls=[];msg.className='status bad';msg.textContent='Could not write the line-by-line explanations: '+String(e.message||e)}
 lastDate=dateIn.value;lastHtml=dayHtml(lastDate,items,outs,expls);$('#out').value=lastHtml;$('#result').hidden=false;
-$('#preview').innerHTML=lastHtml;bind($('#preview'));var pv=$('#preview video');if(pv&&vFile)pv.src=URL.createObjectURL(vFile);msg.className='status ok';msg.textContent=test?'✓ All snippets passed. Entry is ready below.':'Entry is ready below (not tested).';$('#result').scrollIntoView({behavior:'smooth'})}
+$('#preview').innerHTML=lastHtml;bind($('#preview'));var pv=$('#preview video');if(pv&&vFile)pv.src=URL.createObjectURL(vFile);msg.className='status ok';msg.textContent=test?'✓ All snippets passed. Entry is ready below.':'Entry is ready below (not tested).';if(!quiet)$('#result').scrollIntoView({behavior:'smooth'});return true}
 $('#buildTest').addEventListener('click',function(){build(true).catch(function(e){$('#msg').className='status bad';$('#msg').textContent=String(e.message||e)})});
 $('#buildFast').addEventListener('click',function(){build(false)});
 /* ---------- preview buttons ---------- */
@@ -753,6 +757,14 @@ $('#loadGh').addEventListener('click',async function(){var c=ghCfg();if(!ghOK(c)
 try{var f=await ghGet(c);if(f.text.indexOf('<!-- DAYS-END -->')<0)throw new Error('That file is not daily.html (markers not found).');pubText=f.text;pubSha=f.sha;pubChanged=false;$('#dlDaily').hidden=true;$('#pubGh').hidden=true;renderPub();say('#pmsg',true,'Loaded '+c.path+' from GitHub.')}catch(e){say('#pmsg',false,String(e.message||e))}});
 $('#pubGh').addEventListener('click',async function(){var c=ghCfg();if(!pubText||!ghOK(c))return;var btn=this;btn.disabled=true;say('#pmsg',true,'Publishing\u2026');
 try{var f=await ghGet(c);await ghPut(c,pubText,f.sha,'Remove days from daily Python codes');pubChanged=false;btn.hidden=true;say('#pmsg',true,'\u2705 Published. Your site redeploys in about a minute.')}catch(e){say('#pmsg',false,String(e.message||e))}btn.disabled=false});
+
+/* ---------- the big Submit button ---------- */
+$('#submitAll').addEventListener('click',async function(){var btn=this,msg=$('#msg');
+var c=ghCfg();if(!ghOK(c)){msg.className='status bad';msg.textContent='Set up the GitHub connection first (the box at the bottom of this page), then tap Submit again.';var g=$('#ghSec');if(g)g.scrollIntoView({behavior:'smooth'});return}
+btn.disabled=true;try{var ok=await build(true,true);if(!ok){btn.disabled=false;return}
+msg.className='status';msg.textContent='Publishing to your site…';$('#ghPublish').click();
+for(var i=0;i<300;i++){await new Promise(function(r){setTimeout(r,200)});if(!$('#ghPublish').disabled)break}
+var g2=$('#gmsg');msg.className=g2.className;msg.textContent=g2.textContent}catch(e){msg.className='status bad';msg.textContent=String(e.message||e)}btn.disabled=false});
 renderInbox();
 })();
 </script>
