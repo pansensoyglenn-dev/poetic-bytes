@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portal | Poetic Bytes</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#0B121C" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0B121C;--panel:#0F1C2F;--card:#111e30;--border:#1F4060;--blue:#4B8BBE;--blue-lt:#78B9E6;--gold:#FFD966;--text:#E2E8F0;--muted:#A8C0D8;--green:#4ade80;--red:#f87171}
+html{-webkit-text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;font-size:16px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+header{padding:28px 0 12px;text-align:center}
+.tag{display:inline-block;font:600 .72rem/1 ui-monospace,Menlo,monospace;color:var(--gold);border:1px solid #5a4b1f;border-radius:99px;padding:.4rem .8rem;margin-bottom:12px}
+h1{font-size:2rem;line-height:1.15}
+h1 span{color:var(--blue-lt)}
+.lead{color:var(--muted);margin:10px auto 0;max-width:620px;font-size:.95rem}
+.box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin-top:18px}
+.box h2{font-size:1.1rem;margin-bottom:10px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:12px 0 5px;font-weight:600}
+input[type=text],input[type=password],select,textarea{width:100%;background:#0A1A24;border:1px solid var(--border);border-radius:10px;color:var(--text);padding:.7rem .8rem;font:inherit;font-size:16px}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;min-height:340px;resize:vertical;line-height:1.5;tab-size:2}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 8px}
+.tab{flex:1;min-width:110px;background:#0A1A24;border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:.65rem .5rem;font:600 .9rem system-ui;cursor:pointer}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.hint{font-size:.78rem;color:var(--muted);margin-top:6px}
+.hint code{background:#0A1A24;border-radius:4px;padding:0 .3em}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:.75rem 1.1rem;font:700 .95rem system-ui;cursor:pointer}
+.btn.alt{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn.danger{background:transparent;border:1px solid #7f2d2d;color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.big{display:block;width:100%;max-width:420px;margin:0 auto;padding:1rem;font-size:1.1rem;background:linear-gradient(135deg,#306998,#4B8BBE)}
+.center{text-align:center;margin-top:18px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.status{margin-top:12px;font-size:.9rem;min-height:1.2em;word-break:break-word}
+.status.ok{color:var(--green)}.status.bad{color:var(--red)}
+.pre{display:none;margin-top:10px;background:#fff;border-radius:10px;overflow:hidden}
+.pre iframe{width:100%;height:520px;border:0;background:#fff}
+.list{list-style:none}
+.list li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--border);padding:10px 0}
+.list li:first-child{border-top:0}
+.list .t{flex:1;min-width:180px}
+.list .t b{display:block}.list .t small{color:var(--muted)}
+.list a{color:var(--blue-lt)}
+.mini{padding:.4rem .7rem;font-size:.8rem}
+details summary{cursor:pointer;font-weight:700}
+.check{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.9rem}
+.check input{width:auto}
+.snip{border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:12px;background:#0c1726}
+.snip h3{font-size:.95rem;margin-bottom:2px}
+.snip textarea{min-height:150px}
+.snip textarea.nn{min-height:70px;font-family:inherit;font-size:16px}
+a{color:var(--blue-lt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="tag">🔒 Private · not indexed by Google</div>
+<h1>Poetic Bytes <span>Portal</span></h1>
+<p class="lead">Write plain text or paste raw HTML and publish it straight to the GitHub repo.</p>
+</header>
+
+<section class="box">
+<h2>1. Write</h2>
+<div class="tabs" role="tablist">
+<button class="tab on" id="tPlain" type="button">Plain text</button>
+<button class="tab" id="tHtml" type="button">Raw HTML</button>
+<button class="tab" id="tPrev" type="button">Preview</button>
+<button class="tab" id="tDaily" type="button">Daily Python</button>
+</div>
+<div id="pageFields">
+<label for="title">Title</label>
+<input type="text" id="title" placeholder="e.g. How Python Decorators Work" autocomplete="off" />
+<div class="row">
+<div><label for="slug">Page name (the web address)</label><input type="text" id="slug" placeholder="python-decorators" autocomplete="off" autocapitalize="off" /></div>
+<div><label for="cat">Label (optional)</label><input type="text" id="cat" placeholder="Python tutorial" autocomplete="off" /></div>
+</div>
+<div class="hint" id="url">Will be published at <code>/…html</code></div>
+<label for="desc">Short description for Google (150 characters or so)</label>
+<input type="text" id="desc" maxlength="200" placeholder="One sentence about what the reader learns." autocomplete="off" />
+
+<textarea id="body" spellcheck="false" placeholder="Start writing…"></textarea>
+<div class="hint" id="modeHint"></div>
+<div class="pre" id="pre"><iframe id="frame" title="Preview" sandbox=""></iframe></div>
+<div class="hint" id="count"></div>
+</div>
+<div id="dailyFields" hidden>
+<div class="hint" style="margin-bottom:6px">Paste 1 to 5 Python snippets. Title and note are optional: I make them from your code if you leave them empty. I write the line-by-line explanation, add your ad, and put them at the top of <code>daily.html</code>. They also show up on the home page.</div>
+<label for="dDate">Date</label><input type="text" id="dDate" inputmode="numeric" placeholder="YYYY-MM-DD" autocomplete="off" />
+<label for="dCount">How many snippets? (1 to 5)</label>
+<select id="dCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+<div id="dSnips"></div>
+<label for="dYt">YouTube video link (optional)</label><input type="text" id="dYt" placeholder="https://youtu.be/..." autocomplete="off" />
+</div>
+</section>
+
+<section class="box" id="optBox">
+<h2>2. Options</h2>
+<div class="check"><input type="checkbox" id="ad" checked /><label for="ad" style="margin:0;color:var(--text)">Put an AdSense ad at the bottom of the page</label></div>
+<div class="check"><input type="checkbox" id="hp" checked /><label for="hp" style="margin:0;color:var(--text)">Show it in "Newest Lessons" at the bottom of the home page</label></div>
+<div class="check"><input type="checkbox" id="sm" checked /><label for="sm" style="margin:0;color:var(--text)">Add the page to sitemap.xml</label></div>
+</section>
+
+<div class="center">
+<button class="btn big" id="publish" type="button">Publish to my site</button>
+<div class="status" id="msg" role="status" aria-live="polite"></div>
+<div class="acts" style="justify-content:center">
+<button class="btn alt" id="dl" type="button">Download the .html file</button>
+<button class="btn alt" id="clear" type="button">Start a new page</button>
+</div>
+</div>
+
+<section class="box">
+<h2>Published from here</h2>
+<ul class="list" id="posts"></ul>
+<div class="hint" id="noposts">Nothing yet. Pages you publish from this device show up here so you can edit or remove them.</div>
+</section>
+
+<section class="box" id="ghSec">
+<details id="ghDet">
+<summary>GitHub connection</summary>
+<div class="hint" style="margin-top:8px">The same token as the daily submit page. It stays on this device only. In GitHub: Settings → Developer settings → Personal access tokens → Fine-grained tokens → only <b>poetic-bytes</b> → <b>Contents: Read and write</b>.</div>
+<div class="row">
+<div><label for="gOwner">GitHub username</label><input type="text" id="gOwner" value="pansensoyglenn-dev" autocomplete="off" /></div>
+<div><label for="gRepo">Repository</label><input type="text" id="gRepo" value="poetic-bytes" autocomplete="off" /></div>
+</div>
+<div class="row">
+<div><label for="gBranch">Branch</label><input type="text" id="gBranch" value="main" autocomplete="off" /></div>
+<div><label for="gToken">Token</label><input type="password" id="gToken" placeholder="github_pat_…" autocomplete="off" /></div>
+</div>
+<div class="acts"><button class="btn" id="gSave" type="button">Save on this device</button><button class="btn alt" id="gForget" type="button">Remove token</button></div>
+<div class="status" id="gmsg"></div>
+</details>
+</section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var SITE='https://poetic-bytes.vercel.app',PUB='ca-pub-6428799122405621',SLOT='7847699765',AUTHOR='Glenn Junsay Pansensoy';
+var GK='pb_gh_v1',PK='pb_portal_v1',DK='pb_portal_draft';
+var RESERVED=['index','portal','daily','daily-submit','404','contact','privacy','privacy-policy','terms','cookie-policy','cookies','disclaimer','sitemap','accessibility','about','google0cf0da0571a5948b'];
+var $=function(s){return document.querySelector(s)};
+var mode='plain';
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function say(el,ok,t){var e=$(el);e.className='status '+(ok?'ok':'bad');e.textContent=t}
+function slugify(s){return s.toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+function ytId(u){var m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);return m?m[1]:''}
+function inline(s){
+  var out=esc(s);
+  out=out.replace(/`([^`]+)`/g,'<code>$1</code>');
+  out=out.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  out=out.replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,!?:;]|$)/g,'$1<em>$2</em>');
+  out=out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" rel="noopener">$1</a>');
+  out=out.replace(/(^|[\s(>])(https?:\/\/[^\s<)]+)/g,function(m,a,u){return a+'<a href="'+u+'" rel="noopener">'+u+'</a>'});
+  return out;
+}
+function plainToHtml(text){
+  var lines=text.replace(/\r\n?/g,'\n').split('\n'),out=[],i=0,para=[];
+  function flush(){if(para.length){out.push('<p>'+inline(para.join(' '))+'</p>');para=[]}}
+  while(i<lines.length){
+    var ln=lines[i],t=ln.trim(),m;
+    if(/^```/.test(t)){flush();var lang=t.slice(3).trim()||'python',code=[];i++;
+      while(i<lines.length&&!/^```/.test(lines[i].trim())){code.push(lines[i]);i++}
+      i++;out.push('<div class="code"><div class="code-h">'+esc(lang)+'</div><pre><code>'+esc(code.join('\n'))+'</code></pre></div>');continue}
+    if(!t){flush();i++;continue}
+    if((m=t.match(/^(#{1,3})\s+(.+)$/))){flush();var lv=m[1].length+1;out.push('<h'+lv+'>'+inline(m[2])+'</h'+lv+'>');i++;continue}
+    if(/^[-*]\s+/.test(t)){flush();var li=[];while(i<lines.length&&/^\s*[-*]\s+/.test(lines[i])){li.push('<li>'+inline(lines[i].replace(/^\s*[-*]\s+/,''))+'</li>');i++}out.push('<ul>'+li.join('')+'</ul>');continue}
+    if(/^\d+[.)]\s+/.test(t)){flush();var ol=[];while(i<lines.length&&/^\s*\d+[.)]\s+/.test(lines[i])){ol.push('<li>'+inline(lines[i].replace(/^\s*\d+[.)]\s+/,''))+'</li>');i++}out.push('<ol>'+ol.join('')+'</ol>');continue}
+    if(/^>\s?/.test(t)){flush();var q=[];while(i<lines.length&&/^\s*>/.test(lines[i])){q.push(lines[i].replace(/^\s*>\s?/,''));i++}out.push('<blockquote>'+inline(q.join(' '))+'</blockquote>');continue}
+    if(/^(-{3,}|\*{3,})$/.test(t)){flush();out.push('<hr>');i++;continue}
+    var y=ytId(t);if(y&&/^https?:\/\/\S+$/.test(t)){flush();out.push('<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/'+y+'" title="Video" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>');i++;continue}
+    para.push(t);i++;
+  }
+  flush();return out.join('\n');
+}
+
+var CSS=':root{--bg:#0B121C;--panel:#0F1C2F;--border:#1F4060;--blue:#4B8BBE;--blue-lt:#78B9E6;--gold:#FFD966;--text:#E2E8F0;--muted:#A8C0D8}'
++'*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}'
++'body{font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:18px}'
++'nav{background:var(--panel);border-bottom:1px solid var(--border);padding:.8rem 1rem;font-family:system-ui,sans-serif}nav a{color:var(--blue-lt);text-decoration:none;font-weight:700;margin-right:1.2rem}'
++'main{max-width:760px;margin:0 auto;padding:2rem 1rem 3rem}'
++'.label{font:700 .75rem/1 system-ui,sans-serif;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6rem}'
++'h1{font-family:system-ui,sans-serif;font-size:2.1rem;line-height:1.2;margin-bottom:.6rem}'
++'h2,h3,h4{font-family:system-ui,sans-serif;line-height:1.3;margin:2rem 0 .7rem;color:#fff}h2{font-size:1.5rem}h3{font-size:1.2rem}'
++'.meta{color:var(--muted);font:.85rem system-ui,sans-serif;margin-bottom:1.6rem}'
++'p,ul,ol,blockquote,.code,.video,table{margin-bottom:1.1rem}ul,ol{padding-left:1.5rem}li{margin-bottom:.35rem}'
++'a{color:var(--blue-lt)}hr{border:0;border-top:1px solid var(--border);margin:2rem 0}img{max-width:100%;height:auto;border-radius:8px}'
++'blockquote{border-left:3px solid var(--blue);padding:.2rem 1rem;color:var(--muted);font-style:italic}'
++'code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:#0A1A24;padding:.1em .35em;border-radius:4px}'
++'.code{background:#0A1A24;border:1px solid var(--border);border-radius:10px;overflow:hidden}.code-h{font:600 .72rem system-ui,sans-serif;color:var(--muted);padding:.4rem .8rem;border-bottom:1px solid var(--border);text-transform:uppercase}'
++'.code pre{padding:.9rem;overflow-x:auto;font-size:.9rem;line-height:1.55}.code code{background:none;padding:0}'
++'.video{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}'
++'table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left}'
++'.ad{margin:2rem 0;text-align:center;min-height:100px}'
++'footer{border-top:1px solid var(--border);padding:1.4rem 1rem;text-align:center;color:var(--muted);font:.85rem system-ui,sans-serif}footer a{color:var(--muted);margin:0 .6rem}';
+var ADS='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+PUB+'" crossorigin="anonymous"><\/script>';
+var AD='<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="'+PUB+'" data-ad-slot="'+SLOT+'" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});<\/script></div>';
+
+function stripScripts(h){return h.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,function(m){return /adsbygoogle/i.test(m)?m:''})}
+function isFullDoc(h){return /<html[\s>]/i.test(h)||/<!doctype/i.test(h)}
+function buildPage(o){
+  var d=o.date,url=SITE+'/'+o.slug+'.html',desc=o.desc||o.title;
+  var ld=JSON.stringify({"@context":"https://schema.org","@type":"Article",headline:o.title,description:desc,datePublished:d,dateModified:d,author:{"@type":"Person",name:AUTHOR},publisher:{"@type":"Organization",name:"Poetic Bytes"},mainEntityOfPage:url});
+  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n'
+  +'<title>'+esc(o.title)+' | Poetic Bytes</title>\n<meta name="description" content="'+esc(desc)+'" />\n<meta name="author" content="'+AUTHOR+'" />\n<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />\n'
+  +'<link rel="canonical" href="'+url+'" />\n<meta property="og:type" content="article" />\n<meta property="og:site_name" content="Poetic Bytes" />\n<meta property="og:title" content="'+esc(o.title)+'" />\n<meta property="og:description" content="'+esc(desc)+'" />\n<meta property="og:url" content="'+url+'" />\n<meta name="theme-color" content="#0B121C" />\n'
+  +'<link rel="icon" href="data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><text y=\'.9em\' font-size=\'90\'>🐍</text></svg>" />\n'
+  +'<script type="application/ld+json">'+ld.replace(/</g,'\\u003c')+'<\/script>\n'+ADS+'\n<style>'+CSS+'</style>\n</head>\n<body>\n'
+  +'<nav><a href="/">Poetic Bytes</a><a href="/daily.html">Daily Python</a></nav>\n<main>\n<article>\n'
+  +(o.cat?'<div class="label">'+esc(o.cat)+'</div>\n':'')+'<h1>'+esc(o.title)+'</h1>\n<div class="meta">By '+AUTHOR+' · '+d+'</div>\n'
+  +o.content+'\n</article>\n'+(o.ad?AD+'\n':'')+'</main>\n'
+  +'<footer><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><div style="margin-top:.6rem">© '+d.slice(0,4)+' Poetic Bytes</div></footer>\n</body>\n</html>\n';
+}
+function injectAds(h,o){
+  var out=h;
+  if(!/adsbygoogle\.js/i.test(out)){
+    if(/<\/head\s*>/i.test(out))out=out.replace(/<\/head\s*>/i,ADS+'\n</head>');
+    else if(/<html[^>]*>/i.test(out))out=out.replace(/<html[^>]*>/i,function(m){return m+'\n<head>'+ADS+'</head>'});
+    else out=ADS+'\n'+out;
+  }
+  if(o.ad&&!/<ins\s[^>]*adsbygoogle/i.test(out)){
+    if(/<\/body\s*>/i.test(out))out=out.replace(/<\/body\s*>/i,AD+'\n</body>');else out+='\n'+AD;
+  }
+  return out;
+}
+function current(){if(mode==='daily')return {title:'',slug:'',cat:'',desc:'',ad:true,sm:false,mode:'plain',raw:'',date:today()};
+  var title=$('#title').value.trim(),slug=$('#slug').value.trim(),raw=$('#body').value;
+  return {title:title,slug:slug,cat:$('#cat').value.trim(),desc:$('#desc').value.trim(),ad:$('#ad').checked,sm:$('#sm').checked,hp:$('#hp').checked,mode:mode==='prev'?lastMode:mode,raw:raw,date:today()};
+}
+var lastMode='plain';
+function make(o){
+  if(o.mode==='html'){
+    var h=o.raw;
+    if(isFullDoc(h))return injectAds(h,o);
+    o.content=stripScripts(h);return buildPage(o);
+  }
+  o.content=plainToHtml(o.raw);return buildPage(o);
+}
+function words(h){return h.replace(/<(script|style)[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length}
+
+var MODEHINT={plain:'Blank line = new paragraph. <code># Heading</code> <code>## Subheading</code> <code>- list</code> <code>**bold**</code> <code>`code`</code>. Put code between lines that start with <code>```python</code> and <code>```</code>. A YouTube link on its own line becomes a video.',
+html:'Paste a full page or just the body. If it is a full page I only add your AdSense. If it is a fragment I put it inside the Poetic Bytes design. Scripts you paste in a fragment are removed for safety.'};
+function setMode(m){
+  if(m!=='prev')lastMode=m;mode=m;var dl=m==='daily';
+  $('#tPlain').className='tab'+(m==='plain'?' on':'');$('#tHtml').className='tab'+(m==='html'?' on':'');$('#tPrev').className='tab'+(m==='prev'?' on':'');$('#tDaily').className='tab'+(dl?' on':'');
+  $('#pageFields').hidden=dl;$('#dailyFields').hidden=!dl;$('#optBox').hidden=dl;$('#tPrev').hidden=dl;
+  $('#publish').textContent=dl?'Publish Python code to daily.html':'Publish to my site';$('#dl').hidden=dl;
+  $('#body').style.display=m==='prev'?'none':'';$('#pre').style.display=m==='prev'?'block':'none';
+  $('#modeHint').innerHTML=(m==='plain'||m==='html')?MODEHINT[m]:'';
+  $('#body').placeholder=m==='html'?'Paste HTML here…':'Start writing…';
+  if(m==='prev')preview();
+  if(!dl)saveDraft();
+}
+function preview(){
+  var o=current();if(!o.raw.trim()){$('#frame').srcdoc='<p style="font-family:sans-serif;padding:1rem">Nothing to preview yet.</p>';return}
+  var h=make(o).replace(/<script\b[\s\S]*?<\/script>/gi,'');$('#frame').srcdoc=h;
+}
+function updateCount(){
+  var o=current();if(!o.raw.trim()){$('#count').textContent='';return}
+  var w=words(o.mode==='html'?o.raw:plainToHtml(o.raw));
+  $('#count').innerHTML=w+' words'+(w<300?' · <span style="color:var(--gold)">Google AdSense prefers pages with real, original content. Aim for 300+ words.</span>':'');
+}
+function urlHint(){var s=$('#slug').value.trim();$('#url').innerHTML='Will be published at <code>'+esc('/'+(s||'…')+'.html')+'</code>'}
+var slugTouched=false;
+$('#title').addEventListener('input',function(){if(!slugTouched){$('#slug').value=slugify(this.value)}urlHint();saveDraft()});
+$('#slug').addEventListener('input',function(){slugTouched=true;urlHint();saveDraft()});
+['#cat','#desc','#ad','#sm','#hp'].forEach(function(s){$(s).addEventListener('input',saveDraft);$(s).addEventListener('change',saveDraft)});
+$('#body').addEventListener('input',function(){updateCount();saveDraft()});
+$('#tPlain').onclick=function(){setMode('plain')};$('#tHtml').onclick=function(){setMode('html')};$('#tPrev').onclick=function(){setMode('prev')};$('#tDaily').onclick=function(){setMode('daily')};
+$('#body').addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();var s=this.selectionStart;this.value=this.value.slice(0,s)+'  '+this.value.slice(this.selectionEnd);this.selectionStart=this.selectionEnd=s+2}});
+function saveDraft(){var o=current();o.slugTouched=slugTouched;store(DK,o)}
+function restoreDraft(){var d=load(DK,null);if(!d)return;$('#title').value=d.title||'';$('#slug').value=d.slug||'';$('#cat').value=d.cat||'';$('#desc').value=d.desc||'';$('#body').value=d.raw||'';$('#ad').checked=d.ad!==false;$('#sm').checked=d.sm!==false;slugTouched=!!d.slugTouched;lastMode=d.mode||'plain'}
+$('#clear').onclick=function(){if($('#body').value.trim()&&!confirm('Clear the form and start a new page? Your current text will be lost.'))return;['#title','#slug','#cat','#desc','#body'].forEach(function(s){$(s).value=''});slugTouched=false;try{localStorage.removeItem(DK)}catch(e){}setMode('plain');urlHint();updateCount();$('#msg').textContent=''};
+
+var G={owner:$('#gOwner'),repo:$('#gRepo'),branch:$('#gBranch'),token:$('#gToken')};
+(function(){var c=load(GK,{});['owner','repo','branch','token'].forEach(function(k){if(c[k])G[k].value=c[k]});if(!c.token)$('#ghDet').open=true})();
+function cfg(){return {owner:G.owner.value.trim(),repo:G.repo.value.trim(),branch:G.branch.value.trim()||'main',token:G.token.value.trim()}}
+$('#gSave').onclick=function(){var old=load(GK,{});var c=cfg();for(var k in old){if(!(k in c))c[k]=old[k]}store(GK,c);say('#gmsg',true,'Saved on this device only.')};
+$('#gForget').onclick=function(){var c=load(GK,{});delete c.token;store(GK,c);G.token.value='';say('#gmsg',true,'Token removed from this device.')};
+function u(c,p){return 'https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+'/contents/'+p.split('/').map(encodeURIComponent).join('/')}
+function hd(c){return {'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}}
+function err(st){return st===401?'GitHub did not accept the token. Make a new one and paste it again.':st===403?'GitHub refused. The token needs Contents: Read and write on this repository.':st===404?'Not found. Check the username, repository and branch, and that the token can see this repository.':st===409||st===422?'GitHub says the file changed meanwhile. Tap Publish again.':'GitHub answered with error '+st+'.'}
+function b64e(t){var by=new TextEncoder().encode(t),bin='';for(var i=0;i<by.length;i+=8192)bin+=String.fromCharCode.apply(null,by.subarray(i,i+8192));return btoa(bin)}
+function b64d(b){var bin=atob(b.replace(/\s/g,'')),by=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);return new TextDecoder().decode(by)}
+async function get(c,p){var r=await fetch(u(c,p)+'?ref='+encodeURIComponent(c.branch),{headers:hd(c),cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error(err(r.status));var j=await r.json();return {sha:j.sha,text:j.content?b64d(j.content):''}}
+async function put(c,p,text,sha,msg){var b={message:msg,content:b64e(text),branch:c.branch};if(sha)b.sha=sha;var r=await fetch(u(c,p),{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hd(c)),body:JSON.stringify(b)});if(!r.ok)throw new Error(err(r.status))}
+async function del(c,p,sha,msg){var r=await fetch(u(c,p),{method:'DELETE',headers:Object.assign({'Content-Type':'application/json'},hd(c)),body:JSON.stringify({message:msg,sha:sha,branch:c.branch})});if(!r.ok)throw new Error(err(r.status))}
+
+async function addSitemap(c,slug,date){
+  var f=await get(c,'sitemap.xml');if(!f)return 'sitemap.xml not found, skipped.';
+  var loc=SITE+'/'+slug+'.html';if(f.text.indexOf(loc)>-1)return '';
+  if(f.text.indexOf('</urlset>')<0)return 'sitemap.xml has an unexpected format, skipped.';
+  var t=f.text.replace('</urlset>','  <url>\n    <loc>'+loc+'</loc>\n    <lastmod>'+date+'</lastmod>\n  </url>\n</urlset>');
+  await put(c,'sitemap.xml',t,f.sha,'Add '+slug+' to sitemap');return '';
+}
+async function dropSitemap(c,slug){
+  var f=await get(c,'sitemap.xml');if(!f)return;var loc=SITE+'/'+slug+'.html';if(f.text.indexOf(loc)<0)return;
+  var t=f.text.replace(new RegExp('\\s*<url>\\s*<loc>'+loc.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</loc>[\\s\\S]*?</url>'),'');
+  await put(c,'sitemap.xml',t,f.sha,'Remove '+slug+' from sitemap');
+}
+
+
+var EXPL_SRC="import ast\nimport json\n\nKNOWN_FUNCS = {\n    \"len\": \"the number of items in {a}\", \"sum\": \"the total of the numbers in {a}\",\n    \"max\": \"the largest value in {a}\", \"min\": \"the smallest value in {a}\",\n    \"sorted\": \"a new sorted list made from {a}\", \"range\": \"a sequence of numbers ({a})\",\n    \"enumerate\": \"pairs of (position, item) taken from {a}\", \"zip\": \"pairs made by walking {a} side by side\",\n    \"reversed\": \"{a} in reverse order\", \"abs\": \"the absolute value of {a}\", \"round\": \"{a} rounded\",\n    \"int\": \"{a} converted to a whole number\", \"float\": \"{a} converted to a decimal number\",\n    \"str\": \"{a} converted to text\", \"list\": \"a list made from {a}\", \"dict\": \"a dictionary made from {a}\",\n    \"set\": \"a set (unique values only) made from {a}\", \"tuple\": \"a tuple made from {a}\",\n    \"input\": \"what the user types in answer to {a}\", \"open\": \"an open file ({a})\",\n    \"any\": \"True if any item in {a} is true\", \"all\": \"True if every item in {a} is true\",\n    \"map\": \"the result of applying a function to every item ({a})\", \"filter\": \"only the items of {a} that pass the test\",\n    \"isinstance\": \"True or False: is the object of the given type ({a})\", \"type\": \"the type of {a}\",\n    \"print\": \"nothing (it prints to the screen)\", \"Counter\": \"a count of how many times each item appears in {a}\",\n    \"defaultdict\": \"a dictionary that creates missing entries automatically ({a})\",\n}\nMETHODS = {\n    \"append\": \"adds an item to the end of the list\", \"extend\": \"adds every item of another collection to the list\",\n    \"insert\": \"inserts an item at a chosen position\", \"remove\": \"removes the first matching item\",\n    \"pop\": \"removes and returns an item\", \"sort\": \"sorts the list in place\", \"reverse\": \"reverses the list in place\",\n    \"clear\": \"empties it\", \"copy\": \"makes a separate copy\", \"get\": \"looks up a key and gives a default if it is missing\",\n    \"items\": \"gives key and value pairs\", \"keys\": \"gives the keys\", \"values\": \"gives the values\",\n    \"update\": \"adds or changes entries\", \"add\": \"adds an item to the set\",\n    \"join\": \"glues the items together into one string\", \"split\": \"splits the text into a list of pieces\",\n    \"strip\": \"removes spaces from both ends\", \"lower\": \"makes the text lower case\", \"upper\": \"makes the text upper case\",\n    \"title\": \"capitalises each word\", \"replace\": \"swaps one piece of text for another\",\n    \"startswith\": \"checks how the text begins\", \"endswith\": \"checks how the text ends\", \"format\": \"fills values into the text\",\n    \"write\": \"writes text out\", \"read\": \"reads the contents\", \"readlines\": \"reads every line\", \"close\": \"closes it\",\n    \"count\": \"counts matches\", \"index\": \"finds the position of an item\", \"most_common\": \"gives the most frequent items\",\n    \"keys\": \"gives the keys\", \"setdefault\": \"reads a key, adding it first if it is missing\",\n}\n\n\ndef src(node, limit=70):\n    try:\n        t = ast.unparse(node)\n    except Exception:\n        t = \"...\"\n    t = \" \".join(t.split())\n    return t if len(t) <= limit else t[:limit - 3] + \"...\"\n\n\ndef code(node, limit=70):\n    return \"`\" + src(node, limit).replace(\"`\", \"'\") + \"`\"\n\n\ndef args_text(call):\n    parts = [src(a, 30) for a in call.args] + [src(k.value, 30) if k.arg is None else f\"{k.arg}={src(k.value, 24)}\" for k in call.keywords]\n    return \", \".join(parts)\n\n\ndef value_desc(v):\n    if isinstance(v, ast.Constant):\n        x = v.value\n        if x is None:\n            return \"None (nothing)\"\n        if isinstance(x, bool):\n            return f\"the value {x}\"\n        if isinstance(x, (int, float, complex)):\n            return f\"the number {x}\"\n        if isinstance(x, str):\n            return f\"the text {code(v, 40)}\"\n        return code(v)\n    if isinstance(v, ast.List):\n        return f\"a list of {len(v.elts)} item{'s' if len(v.elts) != 1 else ''}\" if v.elts else \"an empty list\"\n    if isinstance(v, ast.Tuple):\n        return f\"a tuple of {len(v.elts)} items\"\n    if isinstance(v, ast.Set):\n        return f\"a set of {len(v.elts)} items\"\n    if isinstance(v, ast.Dict):\n        return f\"a dictionary with {len(v.keys)} entr{'ies' if len(v.keys) != 1 else 'y'}\" if v.keys else \"an empty dictionary\"\n    if isinstance(v, ast.ListComp):\n        return \"a new list built with a list comprehension\"\n    if isinstance(v, ast.SetComp):\n        return \"a new set built with a comprehension\"\n    if isinstance(v, ast.DictComp):\n        return \"a new dictionary built with a comprehension\"\n    if isinstance(v, ast.GeneratorExp):\n        return \"a generator that produces values one at a time\"\n    if isinstance(v, ast.JoinedStr):\n        return f\"an f-string, which is text with values filled in ({code(v, 50)})\"\n    if isinstance(v, ast.Lambda):\n        return \"a small one-line function (lambda)\"\n    if isinstance(v, ast.Call):\n        f = v.func\n        if isinstance(f, ast.Name) and f.id in KNOWN_FUNCS:\n            return KNOWN_FUNCS[f.id].format(a=args_text(v) or \"nothing\")\n        if isinstance(f, ast.Attribute):\n            return f\"the result of calling {code(v, 60)}\"\n        return f\"what {code(v, 60)} returns\"\n    if isinstance(v, ast.BinOp):\n        return f\"the result of {code(v)}\"\n    if isinstance(v, (ast.Compare, ast.BoolOp, ast.UnaryOp)):\n        return f\"the True/False or computed result of {code(v)}\"\n    if isinstance(v, ast.IfExp):\n        return f\"one of two values chosen by a condition ({code(v, 60)})\"\n    if isinstance(v, ast.Subscript):\n        return f\"the item picked out by {code(v)}\"\n    if isinstance(v, ast.Name):\n        return f\"the value of {code(v)}\"\n    if isinstance(v, ast.Await):\n        return f\"the result of waiting for {code(v.value)}\"\n    return code(v)\n\n\ndef target_text(t):\n    if isinstance(t, ast.Tuple):\n        return \"the names \" + \", \".join(code(e) for e in t.elts)\n    return code(t)\n\n\ndef describe_expr_stmt(v):\n    if isinstance(v, ast.Call):\n        f = v.func\n        if isinstance(f, ast.Name) and f.id == \"print\":\n            if v.keywords:\n                return f\"Prints to the screen: {code(v, 70)}.\"\n            if not v.args:\n                return \"Prints a blank line.\"\n            return \"Prints \" + \", \".join(code(a, 45) for a in v.args) + \" to the screen.\"\n        if isinstance(f, ast.Attribute):\n            what = METHODS.get(f.attr)\n            owner = src(f.value, 30)\n            if what:\n                return f\"Calls {code(v, 60)}, which {what} (on `{owner}`).\"\n            return f\"Calls the method {code(v, 60)}.\"\n        return f\"Calls the function {code(v, 60)}.\"\n    if isinstance(v, (ast.Yield, ast.YieldFrom)):\n        return f\"Hands {code(v.value, 50) if v.value else 'a value'} back to whoever is looping, then pauses here until asked for the next one.\"\n    if isinstance(v, ast.Await):\n        return f\"Waits for {code(v.value, 50)} to finish.\"\n    if isinstance(v, ast.Constant) and isinstance(v.value, str):\n        return None\n    return f\"Evaluates {code(v, 60)}.\"\n\n\ndef params_text(a):\n    names = [x.arg for x in a.posonlyargs + a.args]\n    d = len(a.defaults)\n    if d:\n        for i in range(d):\n            names[-d + i] += \"=\" + src(a.defaults[i], 12)\n    if a.vararg:\n        names.append(\"*\" + a.vararg.arg)\n    for k, dv in zip(a.kwonlyargs, a.kw_defaults):\n        names.append(k.arg + (\"=\" + src(dv, 12) if dv is not None else \"\"))\n    if a.kwarg:\n        names.append(\"**\" + a.kwarg.arg)\n    return \", \".join(names)\n\n\ndef header_end(node):\n    body = getattr(node, \"body\", None)\n    if body:\n        first = body[0].lineno\n        if first > node.lineno:\n            return max(node.lineno, first - 1)\n    return node.lineno\n\n\ndef entries(tree, lines):\n    out = []\n\n    def add(a, b, text):\n        if text:\n            out.append((a, b, text))\n\n    def find_kw(start, end, kw):\n        for n in range(end, start - 1, -1):\n            if n - 1 < len(lines) and lines[n - 1].strip().startswith(kw):\n                return n\n        return None\n\n    def visit(body, elif_ok=False):\n        for node in body:\n            one(node)\n\n    def one(node, is_elif=False):\n        s, e = node.lineno, getattr(node, \"end_lineno\", node.lineno)\n        if isinstance(node, ast.Import):\n            add(s, e, \"Brings in \" + \", \".join(f\"the `{a.name}` module\" + (f\" (nicknamed `{a.asname}`)\" if a.asname else \"\") for a in node.names) + \" so its tools can be used.\")\n        elif isinstance(node, ast.ImportFrom):\n            add(s, e, f\"Imports \" + \", \".join(f\"`{a.name}`\" for a in node.names) + f\" from the `{node.module or '.'}` module.\")\n        elif isinstance(node, ast.Assign):\n            tg = node.targets[0]\n            if isinstance(tg, ast.Tuple) and isinstance(node.value, ast.Tuple) and len(tg.elts) == len(node.value.elts):\n                add(s, e, f\"Assigns several names at once: {', '.join(f'{code(a, 25)} gets {code(b, 25)}' for a, b in zip(tg.elts, node.value.elts))}. Python works out the right side first, so this also swaps values safely.\")\n            else:\n                add(s, e, f\"Stores {value_desc(node.value)} in {target_text(tg)}.\")\n        elif isinstance(node, ast.AnnAssign):\n            add(s, e, f\"Declares {code(node.target)} as {src(node.annotation, 30)}\" + (f\" and stores {value_desc(node.value)} in it.\" if node.value else \".\"))\n        elif isinstance(node, ast.AugAssign):\n            op = {ast.Add: \"adds\", ast.Sub: \"subtracts\", ast.Mult: \"multiplies\", ast.Div: \"divides\", ast.Mod: \"takes the remainder of\", ast.FloorDiv: \"floor-divides\", ast.Pow: \"raises to the power of\"}.get(type(node.op), \"updates\")\n            add(s, e, f\"Updates {code(node.target)} in place: it {op} {code(node.value, 40)} (shortcut {code(node)}).\")\n        elif isinstance(node, ast.Expr):\n            add(s, e, describe_expr_stmt(node.value))\n        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):\n            kind = \"an async function\" if isinstance(node, ast.AsyncFunctionDef) else \"a function\"\n            deco = \"\".join(f\" It is wrapped by the decorator {code(d, 30)}.\" for d in node.decorator_list)\n            ps = params_text(node.args)\n            start = min([s] + [d.lineno for d in node.decorator_list])\n            add(start, header_end(node), f\"Defines {kind} named `{node.name}`\" + (f\" that takes {code(ast.Name(id=ps), 60)}\" if ps else \" that takes no inputs\") + f\".{deco} The indented lines below are what it does when called.\")\n            visit(node.body)\n        elif isinstance(node, ast.ClassDef):\n            bases = \", \".join(src(b, 20) for b in node.bases)\n            add(s, header_end(node), f\"Defines a class named `{node.name}`\" + (f\" that inherits from `{bases}`\" if bases else \"\") + \". A class is a blueprint for objects.\")\n            visit(node.body)\n        elif isinstance(node, ast.Return):\n            add(s, e, f\"Sends {code(node.value, 60)} back to the caller and ends the function.\" if node.value is not None else \"Ends the function without a value.\")\n        elif isinstance(node, ast.If):\n            he = header_end(node)\n            if is_elif:\n                add(s, he, f\"Otherwise, checks {code(node.test, 60)}. If true, the indented lines below run.\")\n            else:\n                add(s, he, f\"Checks whether {code(node.test, 60)} is true. If it is, the indented lines below run; if not, Python skips them.\")\n            visit(node.body)\n            if node.orelse:\n                if len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If) and node.orelse[0].lineno > node.body[-1].end_lineno and (lines[node.orelse[0].lineno - 1].strip().startswith(\"elif\")):\n                    one(node.orelse[0], True)\n                else:\n                    ln = find_kw(node.body[-1].end_lineno + 1, node.orelse[0].lineno, \"else\")\n                    if ln:\n                        add(ln, ln, \"Otherwise, when none of the checks above were true, the indented lines below run.\")\n                    visit(node.orelse)\n        elif isinstance(node, (ast.For, ast.AsyncFor)):\n            add(s, header_end(node), f\"Loops over {code(node.iter, 60)}, putting each item into {code(node.target)} in turn and running the indented lines below once for each.\")\n            visit(node.body)\n            if node.orelse:\n                ln = find_kw(node.body[-1].end_lineno + 1, node.orelse[0].lineno, \"else\")\n                if ln:\n                    add(ln, ln, \"Runs only if the loop finished without hitting `break`.\")\n                visit(node.orelse)\n        elif isinstance(node, ast.While):\n            add(s, header_end(node), f\"Repeats the indented lines below for as long as {code(node.test, 60)} stays true.\")\n            visit(node.body)\n        elif isinstance(node, ast.Try):\n            add(s, s, \"Starts a `try` block. Python runs the lines below and watches for errors.\")\n            visit(node.body)\n            for h in node.handlers:\n                what = src(h.type, 40) if h.type is not None else \"any error\"\n                nm = f\" and keeps the error in `{h.name}`\" if h.name else \"\"\n                add(h.lineno, header_end(h), f\"If {code(ast.Name(id=what)) if h.type is not None else 'any error'} happens in the `try` block, this block runs instead of crashing{nm}.\")\n                visit(h.body)\n            if node.orelse:\n                ln = find_kw(node.body[-1].end_lineno + 1, node.orelse[0].lineno, \"else\")\n                if ln:\n                    add(ln, ln, \"Runs only when the `try` block finished with no error.\")\n                visit(node.orelse)\n            if node.finalbody:\n                ln = find_kw(node.body[-1].end_lineno + 1, node.finalbody[0].lineno, \"finally\")\n                if ln:\n                    add(ln, ln, \"Always runs at the end, whether or not an error happened.\")\n                visit(node.finalbody)\n        elif isinstance(node, (ast.With, ast.AsyncWith)):\n            add(s, header_end(node), f\"Uses {', '.join(code(i.context_expr, 40) for i in node.items)} inside a `with` block\" + (f\" as {', '.join(code(i.optional_vars) for i in node.items if i.optional_vars is not None)}\" if any(i.optional_vars is not None for i in node.items) else \"\") + \", so it is cleaned up (for example, a file is closed) automatically when the block ends.\")\n            visit(node.body)\n        elif isinstance(node, ast.Raise):\n            add(s, e, f\"Raises the error {code(node.exc, 60)} on purpose to signal a problem.\" if node.exc is not None else \"Raises the current error again.\")\n        elif isinstance(node, ast.Assert):\n            add(s, e, f\"Checks that {code(node.test, 60)} is true, and stops with an `AssertionError` if it is not.\")\n        elif isinstance(node, ast.Pass):\n            add(s, e, \"Does nothing. It is a placeholder.\")\n        elif isinstance(node, ast.Break):\n            add(s, e, \"Stops the loop immediately.\")\n        elif isinstance(node, ast.Continue):\n            add(s, e, \"Skips the rest of this round and jumps to the next one.\")\n        elif isinstance(node, ast.Delete):\n            add(s, e, f\"Deletes {', '.join(code(t) for t in node.targets)}.\")\n        elif isinstance(node, (ast.Global, ast.Nonlocal)):\n            add(s, e, f\"Says that {', '.join(f'`{n}`' for n in node.names)} refers to a variable defined outside this function.\")\n        else:\n            add(s, e, f\"Runs {code(node, 60)}.\")\n\n    visit(tree.body)\n    return out\n\n\ndef explain(source):\n    \"\"\"Return [[line_label, text], ...] describing the code line by line.\"\"\"\n    try:\n        tree = ast.parse(source)\n    except SyntaxError as err:\n        return [[\"?\", f\"Python could not read this code (line {err.lineno}): {err.msg}.\"]]\n    lines = source.split(\"\\n\")\n    res, seen = [], set()\n    for a, b, t in sorted(entries(tree, lines), key=lambda x: (x[0], x[1])):\n        label = str(a) if a == b else f\"{a}-{b}\"\n        if label in seen:\n            continue\n        seen.add(label)\n        res.append([label, t[0].upper() + t[1:]])\n    return res\n\n\ndef pb_explain(source):\n    return json.dumps(explain(source))\n",explReady=false,pyP=null;
+var DK2='pb_portal_daily_v1',DAILY_PATH='daily.html';
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'],WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function pretty(d){var q=d.split('-').map(Number);var dt=new Date(Date.UTC(q[0],q[1]-1,q[2]));return WD[dt.getUTCDay()]+', '+MONTHS[q[1]-1]+' '+q[2]+', '+q[0]}
+function inl(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')}
+function getPy(){if(!pyP){pyP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js';s.onload=function(){loadPyodide().then(res,rej)};s.onerror=function(){pyP=null;rej(new Error('Could not download the Python engine (check your connection).'))};document.head.appendChild(s)})}return pyP}
+async function explainAll(items){var py=await getPy();if(!explReady){py.runPython(EXPL_SRC);explReady=true}var f=py.globals.get('pb_explain');var out=items.map(function(s){try{var a=JSON.parse(f(s.code));return (a.length&&a[0][0]==='?')?[]:a}catch(e){return []}});f.destroy&&f.destroy();return out}
+var wrapS=$('#dSnips'),cntS=$('#dCount'),dateS=$('#dDate');
+function snipCard(i){var c=document.createElement('div');c.className='snip';c.innerHTML='<h3>Snippet '+i+'</h3>'
++'<label>Title (optional)</label><input type="text" class="t" placeholder="e.g. Count words with Counter" autocomplete="off" />'
++'<label>Python code</label><textarea class="c" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="print(\'hello\')"></textarea>'
++'<label>What it teaches (optional; `backticks` for code)</label><textarea class="nn n" rows="3" placeholder="Explain the idea in plain English."></textarea>'
++'<label>Extra packages (optional: numpy, pandas, matplotlib)</label><input type="text" class="p" autocomplete="off" />'
++'<div class="check"><input type="checkbox" class="r" checked /><label style="margin:0;color:var(--text)">Let readers run it in the browser</label></div>';return c}
+function setCnt(n){n=Math.max(1,Math.min(5,n));while(wrapS.children.length<n)wrapS.appendChild(snipCard(wrapS.children.length+1));while(wrapS.children.length>n)wrapS.removeChild(wrapS.lastChild);cntS.value=n}
+function autoTitle(code){var m=code.match(/^\s*#\s*(.{3,80})$/m);if(m)return m[1].trim();m=code.match(/^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)/m);if(m)return 'The '+m[1]+'() function';m=code.match(/^\s*class\s+([A-Za-z_]\w*)/m);if(m)return 'The '+m[1]+' class';m=code.match(/^\s*(?:from\s+(\w+)\s+import|import\s+(\w+))/m);if(m)return 'Using '+(m[1]||m[2]);return 'Python snippet of the day'}
+function autoNote(code,title){return 'Today\u2019s snippet: '+title+'. Run it, change a value and run it again, then read the line-by-line explanation below to see what each line does.'}
+function readS(){return Array.prototype.slice.call(wrapS.children).map(function(c){var code=c.querySelector('.c').value.replace(/\r\n/g,'\n').replace(/\s+$/,'')+'\n',ti=c.querySelector('.t').value.trim(),no=c.querySelector('.n').value.trim();if(code.trim().length>=5){if(ti.length<3)ti=autoTitle(code);if(no.length<20)no=autoNote(code,ti)}return {title:ti,code:code,note:no,pk:c.querySelector('.p').value.split(',').map(function(x){return x.trim()}).filter(Boolean),run:c.querySelector('.r').checked}})}
+function saveD(){store(DK2,{date:dateS.value,yt:$('#dYt').value,items:readS().map(function(s){return {t:s.title,c:s.code.replace(/\n$/,''),n:s.note,p:s.pk.join(', '),r:s.run}})})}
+function fillD(d){dateS.value=d.date||today();setCnt(d.items.length);d.items.forEach(function(it,i){var c=wrapS.children[i];c.querySelector('.t').value=it.t;c.querySelector('.c').value=it.c;c.querySelector('.n').value=it.n;c.querySelector('.p').value=it.p||'';c.querySelector('.r').checked=it.r!==false});$('#dYt').value=d.yt||''}
+(function(){var d=load(DK2,null);if(d&&d.items&&d.items.length)fillD(d);else{dateS.value=today();setCnt(1)}})();
+cntS.addEventListener('change',function(){setCnt(parseInt(cntS.value,10));saveD()});
+$('#dailyFields').addEventListener('input',saveD);
+var PKM={sklearn:'scikit-learn'};
+function codeBlock(s){var pk=s.pk.map(function(x){return PKM[x]||x}).join(',');var run=s.run;
+return '<div class="code-container"'+(run?' data-run="1" data-packages="'+esc(pk)+'"':'')+'>\n<div class="code-header"><span style="color:var(--muted);">python</span>'+(run?'':'<span class="local-badge">run on your computer</span>')+'<div class="code-actions"><button class="code-btn copy-btn" type="button"><i class="fas fa-copy"></i> Copy</button>'+(run?'<button class="code-btn run-btn" type="button"><i class="fas fa-play"></i> Run</button>':'')+'</div></div>\n<div class="code-snippet"><pre>'+esc(s.code.replace(/\n+$/,'\n'))+'</pre></div>\n<div class="output-panel"></div>\n</div>'}
+function explHtml(ex){if(!ex||!ex.length)return '';return '<div class="explain"><h4>Line by line</h4><ol>'+ex.map(function(r){return '<li><span class="ln">'+esc(r[0])+'</span><span>'+inl(r[1])+'</span></li>'}).join('')+'</ol></div>'}
+var DAD='<div class="ad-slot"><ins class="adsbygoogle" style="display:block" data-ad-client="'+PUB+'" data-ad-slot="'+SLOT+'" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});<\/script></div>';
+function videoH(u){var y=ytId(u);if(!y)return '';return '<div class="daily-video" style="margin:1rem 0"><div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/'+y+'" title="Video" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div></div>\n'}
+function dayHtml(d,items,expls,yt){var h='<article class="daily-day" id="d-'+d+'" data-date="'+d+'">\n<h2>'+pretty(d)+'</h2>\n<p class="daily-count">'+items.length+(items.length===1?' snippet':' snippets')+'</p>\n'+videoH(yt);
+items.forEach(function(s,i){h+='<div class="daily-snippet">\n<h3>'+(i+1)+'. '+esc(s.title)+'</h3>\n<p class="daily-note">'+inl(s.note)+'</p>\n'+codeBlock(s)+'\n'+explHtml(expls&&expls[i])+'</div>\n'});return h+DAD+'\n</article>'}
+function validD(d,items,yt){var e=[];if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||isNaN(Date.parse(d)))e.push('Write the date like 2026-12-02.');if(yt&&!ytId(yt))e.push('The video link is not a YouTube link.');if(items.length<1||items.length>5)e.push('Use 1 to 5 snippets.');
+items.forEach(function(s,i){var n=i+1;if(s.title.length<3)e.push('Snippet '+n+': add a title.');if(s.code.trim().length<5)e.push('Snippet '+n+': add code.');if(s.note.length<20)e.push('Snippet '+n+': write a note of at least 20 characters.');if(/\binput\s*\(/.test(s.code)&&s.run)e.push('Snippet '+n+': input() cannot run in the browser. Untick the run box.')});return e}
+function mergeDay(file,block,d){var END='<i id="d-end" hidden></i>',BEGIN='<i id="d-top" hidden></i>';if(file.indexOf(BEGIN)<0||file.indexOf(END)<0)throw new Error('daily.html in your repo is not the right version (markers missing). Upload the new daily.html first.');
+var re=new RegExp('<article class="daily-day" id="d-'+d+'"[\\s\\S]*?</article>\\s*');var replaced=re.test(file);file=file.replace(re,'');
+var rx=/<article class="daily-day" id="d-(\d{4}-\d{2}-\d{2})"/g,m,pos=file.indexOf(END);while((m=rx.exec(file))){if(m[1]<d){pos=m.index;break}}
+return {text:file.slice(0,pos)+block+'\n'+file.slice(pos),replaced:replaced}}
+async function publishDaily(){
+  var btn=$('#publish'),c=cfg(),items=readS(),d=dateS.value.trim(),yt=$('#dYt').value.trim(),errs=validD(d,items,yt);
+  if(errs.length){say('#msg',false,errs.join(' '));return}
+  if(!c.owner||!c.repo||!c.token){say('#msg',false,'Set up the GitHub connection first (the box at the bottom), then tap Publish again.');$('#ghDet').open=true;$('#ghSec').scrollIntoView({behavior:'smooth'});return}
+  btn.disabled=true;
+  try{
+    var expls=[];try{say('#msg',true,'Writing the line-by-line explanations… (the first time can take 10 to 20 seconds)');expls=await explainAll(items)}catch(e){expls=[];if(!confirm('I could not write the line-by-line explanations ('+(e.message||e)+'). Publish without them?')){say('#msg',false,'Cancelled. Nothing was changed.');btn.disabled=false;return}}
+    say('#msg',true,'Publishing…');
+    var f=await get(c,DAILY_PATH);if(!f)throw new Error('daily.html was not found in your repo. Upload daily.html first.');
+    var res=mergeDay(f.text,dayHtml(d,items,expls,yt),d);
+    await put(c,DAILY_PATH,res.text,f.sha,(res.replaced?'Update':'Add')+' daily Python codes for '+d+' from the portal');
+    try{await feedUpsert(c,{id:'daily-'+d,type:'daily',href:'/daily.html#d-'+d,title:'Python Code of the Day · '+pretty(d),desc:items.map(function(s){return s.title}).join(' · ').slice(0,180),date:d})}catch(e){}
+    var list=load(PK,[]).filter(function(p){return p.slug!=='daily:'+d});
+    list.unshift({slug:'daily:'+d,title:'Daily Python codes · '+d,daily:{date:d,yt:yt,items:items.map(function(s){return {t:s.title,c:s.code.replace(/\n$/,''),n:s.note,p:s.pk.join(', '),r:s.run}})},date:today(),mode:'daily'});store(PK,list.slice(0,60));renderPosts();
+    say('#msg',true,'✅ '+(res.replaced?'Replaced ':'Published ')+d+'. It is live in about a minute on '+SITE+'/daily.html and on your home page.');
+  }catch(e){say('#msg',false,String(e.message||e))}
+  btn.disabled=false;
+}
+
+
+var FEED='portal-lessons.json';
+async function feedChange(c,fn,msg){var f=await get(c,FEED),list=[];if(f){try{list=JSON.parse(f.text)}catch(e){list=[]}if(!Array.isArray(list))list=[]}list=fn(list);list.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});await put(c,FEED,JSON.stringify(list,null,1)+'\n',f&&f.sha,msg)}
+function feedUpsert(c,e){return feedChange(c,function(l){return [e].concat(l.filter(function(x){return x.id!==e.id}))},'Add '+e.id+' to the newest list')}
+function feedRemove(c,id){return feedChange(c,function(l){return l.filter(function(x){return x.id!==id})},'Remove '+id+' from the newest list')}
+function derive(o){
+  if(o.mode!=='html'||!o.raw)return o;var h=o.raw,m;
+  if(!o.title&&(m=h.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i))){o.title=m[1].replace(/<[^>]+>/g,'').replace(/\s*[|\-–]\s*Poetic Bytes\s*$/i,'').replace(/\s+/g,' ').trim().slice(0,120);$('#title').value=o.title}
+  if(!o.desc&&(m=h.match(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']+)["']/i))){o.desc=m[1].trim().slice(0,200);$('#desc').value=o.desc}
+  if(!o.desc&&(m=h.match(/<p[^>]*>([\s\S]*?)<\/p>/i))){o.desc=m[1].replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().slice(0,160);$('#desc').value=o.desc}
+  if(!o.slug&&o.title){o.slug=slugify(o.title);$('#slug').value=o.slug;urlHint()}
+  return o}
+
+function check(o){
+  if(!o.title)return 'Add a title.';
+  if(!o.raw.trim())return 'Write something first.';
+  if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.slug))return 'The page name can only use lowercase letters, numbers and dashes (for example python-decorators).';
+  if(RESERVED.indexOf(o.slug)>-1)return '"'+o.slug+'" is used by the site itself. Choose another page name.';
+  return '';
+}
+$('#publish').onclick=async function(){
+  if(mode==='daily')return publishDaily();
+  var btn=this,o=derive(current()),c=cfg(),m=check(o);
+  if(m){say('#msg',false,m);return}
+  if(!c.owner||!c.repo||!c.token){say('#msg',false,'Set up the GitHub connection first (the box at the bottom), then tap Publish again.');$('#ghDet').open=true;$('#ghSec').scrollIntoView({behavior:'smooth'});return}
+  btn.disabled=true;say('#msg',true,'Publishing…');
+  try{
+    var path=o.slug+'.html',ex=await get(c,path);
+    var known=load(PK,[]).some(function(q){return q.slug===o.slug});
+    if(ex&&!known&&!confirm('A page named '+path+' already exists and was not published from here. Replace it?')){say('#msg',false,'Cancelled. Nothing was changed.');btn.disabled=false;return}
+    await put(c,path,make(o),ex&&ex.sha,(ex?'Update ':'Add ')+path+' from the portal');
+    var note='';if(o.hp){try{await feedUpsert(c,{id:o.slug,type:'lesson',href:'/'+o.slug+'.html',title:o.title,desc:o.desc,cat:o.cat,date:o.date})}catch(e){note='The page is published, but the home page list was not updated: '+e.message}}
+    if(o.sm){try{note=await addSitemap(c,o.slug,o.date)}catch(e){note='The page is published, but the sitemap was not updated: '+e.message}}
+    var list=load(PK,[]).filter(function(p){return p.slug!==o.slug});
+    list.unshift({slug:o.slug,title:o.title,cat:o.cat,desc:o.desc,mode:o.mode,raw:o.raw,ad:o.ad,date:o.date,hp:o.hp});store(PK,list.slice(0,60));renderPosts();
+    say('#msg',true,'✅ '+(ex?'Updated ':'Published ')+path+'. It is live in about a minute at '+SITE+'/'+path+(note?' ('+note+')':''));
+  }catch(e){say('#msg',false,String(e.message||e))}
+  btn.disabled=false;
+};
+$('#dl').onclick=function(){var o=current(),m=check(o);if(m){say('#msg',false,m);return}
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([make(o)],{type:'text/html'}));a.download=o.slug+'.html';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)};
+
+function renderPosts(){
+  var l=load(PK,[]),ul=$('#posts');ul.innerHTML='';$('#noposts').style.display=l.length?'none':'';
+  l.forEach(function(p){
+    var li=document.createElement('li');
+    li.innerHTML='<div class="t"><b>'+esc(p.title)+'</b><small>'+esc(p.date)+' · <a href="'+(p.daily?'/daily.html#d-'+esc(p.daily.date):'/'+esc(p.slug)+'.html')+'" target="_blank" rel="noopener">'+(p.daily?'/daily.html':'/'+esc(p.slug)+'.html')+'</a></small></div>';
+    var e=document.createElement('button');e.className='btn alt mini';e.type='button';e.textContent='Edit';
+    e.onclick=function(){if(p.daily){fillD(p.daily);setMode('daily');window.scrollTo({top:0,behavior:'smooth'});say('#msg',true,'Loaded. Change it and tap Publish to replace that day.');return}
+      $('#title').value=p.title;$('#slug').value=p.slug;slugTouched=true;$('#cat').value=p.cat||'';$('#desc').value=p.desc||'';$('#body').value=p.raw;$('#ad').checked=p.ad!==false;setMode(p.mode==='html'?'html':'plain');urlHint();updateCount();window.scrollTo({top:0,behavior:'smooth'});say('#msg',true,'Loaded. Change it and tap Publish to update the page.')};
+    var d=document.createElement('button');d.className='btn danger mini';d.type='button';d.textContent='Remove';
+    d.onclick=async function(){
+      var c=cfg();if(!c.token){say('#msg',false,'Set up the GitHub connection first.');return}
+      if(p.daily){
+        if(!confirm('Remove the Python codes of '+p.daily.date+' from daily.html?'))return;d.disabled=true;
+        try{var f=await get(c,DAILY_PATH);if(!f)throw new Error('daily.html not found.');var re=new RegExp('<article class="daily-day" id="d-'+p.daily.date+'"[\\s\\S]*?</article>\\s*');if(re.test(f.text))await put(c,DAILY_PATH,f.text.replace(re,''),f.sha,'Remove daily Python codes for '+p.daily.date);
+          try{await feedRemove(c,'daily-'+p.daily.date)}catch(x){}store(PK,load(PK,[]).filter(function(q){return q.slug!==p.slug}));renderPosts();say('#msg',true,'Removed '+p.daily.date+' from daily.html.')}catch(x){say('#msg',false,String(x.message||x));d.disabled=false}return}
+      if(!confirm('Remove /'+p.slug+'.html from your site? This deletes the file from GitHub.'))return;
+      d.disabled=true;
+      try{var f2=await get(c,p.slug+'.html');if(f2)await del(c,p.slug+'.html',f2.sha,'Remove '+p.slug+'.html via the portal');try{await dropSitemap(c,p.slug)}catch(x){}try{await feedRemove(c,p.slug)}catch(x){}
+        store(PK,load(PK,[]).filter(function(q){return q.slug!==p.slug}));renderPosts();say('#msg',true,'Removed '+p.slug+'.html. It disappears from the site in about a minute.')}
+      catch(x){say('#msg',false,String(x.message||x));d.disabled=false}
+    };
+    var w=document.createElement('div');w.className='acts';w.style.marginTop='0';w.appendChild(e);w.appendChild(d);li.appendChild(w);ul.appendChild(li);
+  });
+}
+
+restoreDraft();urlHint();setMode((location.hash==='#pages'||location.search.indexOf('pages')>-1)?(lastMode==='html'?'html':'plain'):'daily');updateCount();renderPosts();
+})();
+</script>
+</body>
+</html>
