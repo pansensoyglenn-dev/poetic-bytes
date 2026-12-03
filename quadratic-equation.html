@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quadratic Equation Solver — Explained</title>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --fg: #1f2328;
+    --muted: #57606a;
+    --accent: #0b6bcb;
+    --accent-soft: #e7f0fb;
+    --code-bg: #f4f4ef;
+    --code-border: #d8d8d0;
+    --kw: #a626a4;
+    --fn: #4078f2;
+    --str: #50a14f;
+    --num: #986801;
+    --com: #a0a1a7;
+    --op: #0184bc;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--serif);
+    line-height: 1.65;
+  }
+  header {
+    background: linear-gradient(135deg, #0b6bcb 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 3rem 1.5rem 2.5rem;
+  }
+  header .inner { max-width: 900px; margin: 0 auto; }
+  header h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    margin: 0;
+    font-size: 1.1rem;
+    opacity: 0.92;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 5rem;
+  }
+  h2 {
+    margin-top: 3rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--accent-soft);
+    font-size: 1.55rem;
+    color: #0b3d91;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  h3 {
+    margin-top: 2rem;
+    font-size: 1.2rem;
+    color: #0b3d91;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  p, li { font-size: 1.03rem; }
+  code.inline {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 4px;
+    padding: 0.1em 0.35em;
+    font-family: var(--mono);
+    font-size: 0.92em;
+  }
+  .formula {
+    background: #fff;
+    border-left: 4px solid var(--accent);
+    padding: 1rem 1.4rem;
+    margin: 1.2rem 0;
+    font-family: var(--mono);
+    font-size: 1rem;
+    white-space: pre;
+    overflow-x: auto;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .callout {
+    background: var(--accent-soft);
+    border: 1px solid #bcd6f5;
+    border-radius: 6px;
+    padding: 1rem 1.3rem;
+    margin: 1.3rem 0;
+  }
+  .callout strong { color: #0b3d91; }
+  .codeblock {
+    background: #fff;
+    border: 1px solid var(--code-border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 1rem 0 0.4rem;
+  }
+  .codeblock .title {
+    background: #f0f0ea;
+    padding: 0.45rem 0.9rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.82rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--code-border);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  pre {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    background: var(--code-bg);
+    color: var(--fg);
+    counter-reset: line;
+  }
+  pre code { white-space: pre; }
+  .kw  { color: var(--kw); font-weight: 600; }
+  .fn  { color: var(--fn); }
+  .str { color: var(--str); }
+  .num { color: var(--num); }
+  .com { color: var(--com); font-style: italic; }
+  .op  { color: var(--op); }
+  .bi  { color: #c18401; font-weight: 600; }
+
+  .explain {
+    background: #fff;
+    border: 1px solid var(--code-border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    padding: 0.9rem 1.2rem 1rem;
+    margin-bottom: 1.8rem;
+  }
+  .explain h4 {
+    margin: 0 0 0.5rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .explain ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+  .explain li { font-size: 0.97rem; margin-bottom: 0.35rem; }
+  .lineno {
+    display: inline-block;
+    min-width: 2.2em;
+    color: #b8b8b0;
+    user-select: none;
+    text-align: right;
+    padding-right: 0.9em;
+    border-right: 1px solid #e0e0d8;
+    margin-right: 0.9em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid #e5e5dd;
+    vertical-align: top;
+  }
+  th {
+    background: #f4f4ef;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  td code { font-family: var(--mono); font-size: 0.9em; }
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    border-top: 1px solid var(--code-border);
+  }
+  .lead {
+    font-size: 1.12rem;
+    color: #2a2f36;
+  }
+  .toc {
+    background: #fff;
+    border: 1px solid var(--code-border);
+    border-radius: 6px;
+    padding: 1rem 1.4rem;
+    margin: 1.5rem 0 2rem;
+  }
+  .toc h3 { margin: 0 0 0.6rem; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.3rem; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.6rem; }
+    pre { font-size: 0.78rem; }
+  }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <h1>Quadratic Equation Solver</h1>
+    <p>A complete walkthrough — the mathematics, the Python code, and every line explained.</p>
+  </div>
+</header>
+
+<main>
+
+<p class="lead">
+This page explains a small Python program that solves quadratic equations of the form
+<code class="inline">ax² + bx + c = 0</code>. It does three things: it classifies the
+equation by its discriminant, it computes the roots using a numerically stable version
+of the quadratic formula, and it prints a human-readable, step-by-step derivation using
+proper mathematical symbols.
+</p>
+
+<div class="toc">
+  <h3>Contents</h3>
+  <ol>
+    <li><a href="#math">The mathematics</a></li>
+    <li><a href="#numerics">Numerical stability</a></li>
+    <li><a href="#output">What the program prints</a></li>
+    <li><a href="#code">The Python code (full listing)</a></li>
+    <li><a href="#linebyline">Line-by-line explanation</a></li>
+    <li><a href="#run">How to run it</a></li>
+  </ol>
+</div>
+
+<h2 id="math">1. The mathematics</h2>
+
+<p>
+A <em>quadratic equation</em> is a polynomial equation of degree two:
+</p>
+
+<div class="formula">ax² + bx + c = 0,   a ≠ 0</div>
+
+<p>
+The coefficients <code class="inline">a</code>, <code class="inline">b</code>, and
+<code class="inline">c</code> are real numbers. The condition
+<code class="inline">a ≠ 0</code> is essential: if <code class="inline">a = 0</code> the
+<code class="inline">x²</code> term disappears and the equation becomes linear, not
+quadratic. The program handles that degenerate case separately.
+</p>
+
+<h3>1.1 The quadratic formula</h3>
+
+<p>
+The roots — the values of <code class="inline">x</code> that satisfy the equation — are
+given by the quadratic formula:
+</p>
+
+<div class="formula">        −b ± √(b² − 4ac)
+   x = ───────────────────
+               2a</div>
+
+<p>
+The expression under the square root is called the <strong>discriminant</strong>, usually
+written <code class="inline">D</code> or <code class="inline">Δ</code>:
+</p>
+
+<div class="formula">D = b² − 4ac</div>
+
+<h3>1.2 The discriminant tells you everything</h3>
+
+<p>
+The sign of <code class="inline">D</code> decides how many real roots exist and what kind
+they are. This is the key to understanding the program's branching logic.
+</p>
+
+<table>
+  <thead>
+    <tr><th>Discriminant</th><th>Roots</th><th>Explanation</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>D &gt; 0</code></td>
+      <td>Two distinct real roots</td>
+      <td><code>√D</code> is a positive real number, so the <code>±</code> produces two
+      different values.</td>
+    </tr>
+    <tr>
+      <td><code>D = 0</code></td>
+      <td>One repeated real root</td>
+      <td><code>√D = 0</code>, so both signs give the same value,
+      <code>x = −b / 2a</code>.</td>
+    </tr>
+    <tr>
+      <td><code>D &lt; 0</code></td>
+      <td>Two complex conjugate roots</td>
+      <td><code>√D</code> is imaginary. Writing <code>√D = i·√|D|</code> gives a real part
+      and an imaginary part of opposite signs.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>1.3 The complex case in detail</h3>
+
+<p>
+When <code class="inline">D &lt; 0</code>, let <code class="inline">|D| = −D</code>. Then
+<code class="inline">√D = i·√|D|</code>, and the roots are
+</p>
+
+<div class="formula">x = −b/(2a) ± i·√|D| / (2a)</div>
+
+<p>
+Both roots share the same real part <code class="inline">−b/(2a)</code> and have
+imaginary parts of equal magnitude but opposite sign. Such a pair is called
+<em>complex conjugates</em>.
+</p>
+
+<h3>1.4 The degenerate case <code>a = 0</code></h3>
+
+<p>
+If <code class="inline">a = 0</code> the equation reduces to
+<code class="inline">bx + c = 0</code>, which has the single solution
+<code class="inline">x = −c/b</code> (provided <code class="inline">b ≠ 0</code>). If
+both <code class="inline">a = 0</code> and <code class="inline">b = 0</code>, the
+equation is <code class="inline">c = 0</code>, which is either trivially true (no unique
+solution) or false — the program raises an error in this case.
+</p>
+
+<h2 id="numerics">2. Numerical stability — why not just plug in?</h2>
+
+<p>
+Applying the quadratic formula naively causes <em>catastrophic cancellation</em> when
+<code class="inline">b²</code> is much larger than <code class="inline">4ac</code>. In
+that situation <code class="inline">√(b² − 4ac) ≈ |b|</code>, and the two terms in
+<code class="inline">−b ± √D</code> nearly cancel, destroying precision.
+</p>
+
+<p>
+The standard fix is to compute the well-conditioned root first and derive the other from
+the relation between the roots and the coefficients (Vieta's formulas:
+<code class="inline">x₁·x₂ = c/a</code>). Specifically, choose
+</p>
+
+<div class="formula">q = −½ · (b + sign(b)·√D)</div>
+
+<p>
+so that the addition in the numerator never cancels. Then
+</p>
+
+<div class="formula">x₁ = q/a,   x₂ = c/q</div>
+
+<p>
+This is the approach the program uses. When <code class="inline">b = 0</code> the trick
+degenerates (the sign of zero is arbitrary), so the program falls back to the analytic
+symmetric roots <code class="inline">x = ±√(−c/a)</code>.
+</p>
+
+<h2 id="output">3. What the program prints</h2>
+
+<p>
+The program does not just print the answer. It prints a worked derivation: the equation,
+the substitutions of <code class="inline">a</code>, <code class="inline">b</code>,
+<code class="inline">c</code> into the discriminant, the sign analysis, and the
+substitution into the quadratic formula. For example, running it on
+<code class="inline">x² − 3x + 2 = 0</code> produces:
+</p>
+
+<div class="formula">Equation:  1x² − 3x + 2 = 0
+Form:      ax² + bx + c = 0
+Where:     a = 1,   b = −3,   c = 2
+
+────────────────────────────────────────────────────────────
+STEP 1 — The quadratic formula
+────────────────────────────────────────────────────────────
+    For ax² + bx + c = 0, the roots are given by:
+
+             −b ± √(b² − 4ac)
+        x = ───────────────────
+                     2a
+
+We first compute the discriminant  D = b² − 4ac.
+D tells us what kind of roots we get.
+
+────────────────────────────────────────────────────────────
+STEP 2 — Substitute a, b, c into D = b² − 4ac
+────────────────────────────────────────────────────────────
+    D = b² − 4ac
+      = (−3)² − 4·(1)·(2)
+      = 9 − 8
+      = 1
+
+    So  D = 1.
+
+────────────────────────────────────────────────────────────
+STEP 3 — Interpret D and solve
+────────────────────────────────────────────────────────────
+    D = 1 > 0  ⟹  two distinct real roots.
+
+    Compute √D:
+        √(1) = 1
+
+    Substitute into the formula:
+        x = ( −b ± √D ) / (2a)
+          = ( −(−3) ± 1 ) / (2·(1))
+
+    Split into the two roots:
+        x₁ = ( −(−3) − 1 ) / (2·(1))
+           = ( 3 − 1 ) / 2
+           = 1
+
+        x₂ = ( −(−3) + 1 ) / (2·(1))
+           = ( 3 + 1 ) / 2
+           = 2
+
+────────────────────────────────────────────────────────────
+RESULT
+────────────────────────────────────────────────────────────
+    x₁ = 1
+    x₂ = 2</div>
+
+<p>
+Note that the roots are <strong>not sorted</strong>. <code class="inline">x₁</code> is
+always the root using the minus sign before <code class="inline">√D</code>, and
+<code class="inline">x₂</code> uses the plus sign — exactly matching the left-to-right
+reading of the formula <code class="inline">−b ± √D</code>.
+</p>
+
+<h2 id="code">4. The Python code (full listing)</h2>
+
+<p>
+The program is about 200 lines, including the step-by-step output logic. It depends only
+on the standard library (<code class="inline">cmath</code>, <code class="inline">math</code>,
+<code class="inline">sys</code>).
+</p>
+
+<div class="codeblock">
+<div class="title">quadratic_solver.py</div>
+<pre><code><span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+
+<span class="kw">import</span> cmath
+<span class="kw">import</span> math
+<span class="kw">import</span> sys
+
+<span class="kw">type</span> Number = <span class="bi">int</span> | <span class="bi">float</span> | <span class="bi">complex</span>
+
+_ZERO_TOL = <span class="num">1e-12</span>
+_SIG_DIGITS = <span class="num">12</span>
+
+
+<span class="kw">def</span> <span class="fn">_clean</span>(value: <span class="bi">float</span>, tol: <span class="bi">float</span> = _ZERO_TOL) -&gt; <span class="bi">float</span>:
+    <span class="kw">if</span> <span class="fn">abs</span>(value) &lt; tol:
+        <span class="kw">return</span> <span class="num">0.0</span>
+    <span class="kw">return</span> <span class="fn">round</span>(value, _SIG_DIGITS) + <span class="num">0.0</span>
+
+
+<span class="kw">def</span> <span class="fn">_discriminant</span>(a: <span class="bi">float</span>, b: <span class="bi">float</span>, c: <span class="bi">float</span>) -&gt; <span class="bi">float</span>:
+    <span class="kw">return</span> b * b - <span class="num">4.0</span> * a * c
+
+
+<span class="kw">def</span> <span class="fn">_num</span>(value: <span class="bi">float</span>) -&gt; <span class="bi">str</span>:
+    text = <span class="str">f"</span>{<span class="fn">_clean</span>(<span class="bi">float</span>(value))<span class="str">:.6g}"</span>
+    <span class="kw">return</span> text.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"−"</span>)
+
+
+<span class="kw">def</span> <span class="fn">_paren</span>(value: <span class="bi">float</span>) -&gt; <span class="bi">str</span>:
+    cleaned = <span class="fn">_clean</span>(<span class="bi">float</span>(value))
+    text = <span class="str">f"</span>{cleaned<span class="str">:.6g}"</span>.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"−"</span>)
+    <span class="kw">return</span> text <span class="kw">if</span> cleaned &gt;= <span class="num">0</span> <span class="kw">else</span> <span class="str">f"(</span>{text}<span class="str">)"</span>
+
+
+<span class="kw">def</span> <span class="fn">solve_quadratic</span>(a: <span class="bi">float</span>, b: <span class="bi">float</span>, c: <span class="bi">float</span>) -&gt; <span class="bi">list</span>[Number]:
+    <span class="kw">if</span> a == <span class="num">0.0</span>:
+        <span class="kw">if</span> b == <span class="num">0.0</span>:
+            <span class="kw">raise</span> <span class="bi">ValueError</span>(<span class="str">"a and b are both zero: not a solvable quadratic equation."</span>)
+        <span class="kw">return</span> [-c / b]
+
+    d = <span class="fn">_discriminant</span>(a, b, c)
+
+    <span class="kw">if</span> d == <span class="num">0.0</span>:
+        <span class="kw">return</span> [-b / (<span class="num">2.0</span> * a)]
+
+    <span class="kw">if</span> d &gt; <span class="num">0.0</span>:
+        sqrt_d = math.<span class="fn">sqrt</span>(d)
+        <span class="kw">if</span> b != <span class="num">0.0</span>:
+            q = -<span class="num">0.5</span> * (b + math.<span class="fn">copysign</span>(sqrt_d, b))
+            <span class="kw">return</span> [q / a, c / q]
+        root = math.<span class="fn">sqrt</span>(-c / a)
+        <span class="kw">return</span> [-root, root]
+
+    two_a = <span class="num">2.0</span> * a
+    sqrt_d = cmath.<span class="fn">sqrt</span>(d)
+    <span class="kw">return</span> [(-b - sqrt_d) / two_a, (-b + sqrt_d) / two_a]
+
+
+<span class="kw">def</span> <span class="fn">format_root</span>(x: Number) -&gt; <span class="bi">str</span>:
+    <span class="kw">if</span> <span class="fn">isinstance</span>(x, <span class="bi">complex</span>):
+        real = <span class="fn">_clean</span>(x.real)
+        imag = <span class="fn">_clean</span>(x.imag)
+        <span class="kw">if</span> imag == <span class="num">0.0</span>:
+            <span class="kw">return</span> <span class="str">f"</span>{real<span class="str">:.6g}"</span>.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"−"</span>)
+        sign = <span class="str">"+"</span> <span class="kw">if</span> imag &gt; <span class="num">0</span> <span class="kw">else</span> <span class="str">"−"</span>
+        mag = <span class="fn">abs</span>(imag)
+        <span class="kw">if</span> real == <span class="num">0.0</span>:
+            <span class="kw">return</span> <span class="str">f"</span>{sign}{mag<span class="str">:.6g}i"</span>
+        <span class="kw">return</span> <span class="str">f"</span>{real<span class="str">:.6g}"</span>.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"−"</span>) + <span class="str">f" {sign} {mag:.6g}i"</span>
+
+    <span class="kw">return</span> <span class="str">f"</span>{<span class="fn">_clean</span>(<span class="bi">float</span>(x))<span class="str">:.6g}"</span>.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"−"</span>)
+
+
+<span class="kw">def</span> <span class="fn">build_equation_string</span>(a: <span class="bi">float</span>, b: <span class="bi">float</span>, c: <span class="bi">float</span>) -&gt; <span class="bi">str</span>:
+    terms: <span class="bi">list</span>[<span class="bi">str</span>] = []
+    <span class="kw">for</span> coef, var <span class="kw">in</span> ((a, <span class="str">"x²"</span>), (b, <span class="str">"x"</span>), (c, <span class="str">""</span>)):
+        <span class="kw">if</span> coef == <span class="num">0</span> <span class="kw">and</span> var:
+            <span class="kw">continue</span>
+        <span class="kw">if</span> <span class="kw">not</span> terms:
+            terms.<span class="fn">append</span>(<span class="str">f"</span>{coef<span class="str">:g}{var}"</span>.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"−"</span>))
+        <span class="kw">else</span>:
+            op = <span class="str">"+"</span> <span class="kw">if</span> coef &gt; <span class="num">0</span> <span class="kw">else</span> <span class="str">"−"</span>
+            terms.<span class="fn">append</span>(<span class="str">f"</span>{op} {<span class="fn">abs</span>(coef)<span class="str">:g}{var}"</span>)
+    <span class="kw">return</span> <span class="str">f"</span>{<span class="str">' '</span>.<span class="fn">join</span>(terms)} = 0<span class="str">"</span> <span class="kw">if</span> terms <span class="kw">else</span> <span class="str">"0 = 0"</span>
+
+
+<span class="kw">def</span> <span class="fn">_show_steps</span>(a: <span class="bi">float</span>, b: <span class="bi">float</span>, c: <span class="bi">float</span>) -&gt; <span class="bi">None</span>:
+    <span class="fn">print</span>(<span class="str">f"Equation:  {</span><span class="fn">build_equation_string</span>(a, b, c)<span class="str">}"</span>)
+    <span class="fn">print</span>(<span class="str">f"Form:      ax² + bx + c = 0"</span>)
+    <span class="fn">print</span>(<span class="str">f"Where:     a = {</span><span class="fn">_num</span>(a)<span class="str">},   b = {</span><span class="fn">_num</span>(b)<span class="str">},   c = {</span><span class="fn">_num</span>(c)<span class="str">}"</span>)
+
+    <span class="kw">if</span> a == <span class="num">0.0</span>:
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"Since a = 0, the x² term vanishes. The equation is linear:"</span>)
+        <span class="fn">print</span>(<span class="str">f"    {</span><span class="fn">_num</span>(b)<span class="str">}x + {</span><span class="fn">_num</span>(c)<span class="str">} = 0"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"Move the constant to the right side:"</span>)
+        <span class="fn">print</span>(<span class="str">f"    {</span><span class="fn">_num</span>(b)<span class="str">}x = −({</span><span class="fn">_num</span>(c)<span class="str">})"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">f"Divide both sides by {</span><span class="fn">_num</span>(b)<span class="str">}:"</span>)
+        <span class="fn">print</span>(<span class="str">f"    x = −({</span><span class="fn">_num</span>(c)<span class="str">}) / ({</span><span class="fn">_num</span>(b)<span class="str">})"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">f"    x = {</span><span class="fn">_num</span>(-c / b)<span class="str">}"</span>)
+        <span class="kw">return</span>
+
+    <span class="fn">print</span>()
+    <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+    <span class="fn">print</span>(<span class="str">"STEP 1 — The quadratic formula"</span>)
+    <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+    <span class="fn">print</span>(<span class="str">"    For ax² + bx + c = 0, the roots are given by:"</span>)
+    <span class="fn">print</span>()
+    <span class="fn">print</span>(<span class="str">"             −b ± √(b² − 4ac)"</span>)
+    <span class="fn">print</span>(<span class="str">"        x = ───────────────────"</span>)
+    <span class="fn">print</span>(<span class="str">"                     2a"</span>)
+    <span class="fn">print</span>()
+    <span class="fn">print</span>(<span class="str">"We first compute the discriminant  D = b² − 4ac."</span>)
+    <span class="fn">print</span>(<span class="str">"D tells us what kind of roots we get."</span>)
+
+    <span class="fn">print</span>()
+    <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+    <span class="fn">print</span>(<span class="str">"STEP 2 — Substitute a, b, c into D = b² − 4ac"</span>)
+    <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+    <span class="fn">print</span>(<span class="str">"    D = b² − 4ac"</span>)
+    <span class="fn">print</span>(<span class="str">f"      = {</span><span class="fn">_paren</span>(b)<span class="str">}² − 4·{</span><span class="fn">_paren</span>(a)<span class="str">}·{</span><span class="fn">_paren</span>(c)<span class="str">}"</span>)
+    b2 = b * b
+    four_ac = <span class="num">4.0</span> * a * c
+    d = b2 - four_ac
+    <span class="fn">print</span>(<span class="str">f"      = {</span><span class="fn">_num</span>(b2)<span class="str">} − {</span><span class="fn">_num</span>(four_ac)<span class="str">}"</span>)
+    <span class="fn">print</span>(<span class="str">f"      = {</span><span class="fn">_num</span>(d)<span class="str">}"</span>)
+    <span class="fn">print</span>()
+    <span class="fn">print</span>(<span class="str">f"    So  D = {</span><span class="fn">_num</span>(d)<span class="str">}."</span>)
+
+    <span class="fn">print</span>()
+    <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+    <span class="fn">print</span>(<span class="str">"STEP 3 — Interpret D and solve"</span>)
+    <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+
+    <span class="kw">if</span> d &gt; <span class="num">0.0</span>:
+        sqrt_d = math.<span class="fn">sqrt</span>(d)
+        x1 = (-b - sqrt_d) / (<span class="num">2.0</span> * a)
+        x2 = (-b + sqrt_d) / (<span class="num">2.0</span> * a)
+
+        <span class="fn">print</span>(<span class="str">f"    D = {</span><span class="fn">_num</span>(d)<span class="str">} &gt; 0  ⟹  two distinct real roots."</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    Compute √D:"</span>)
+        <span class="fn">print</span>(<span class="str">f"        √({</span><span class="fn">_num</span>(d)<span class="str">}) = {</span><span class="fn">_num</span>(sqrt_d)<span class="str">}"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    Substitute into the formula:"</span>)
+        <span class="fn">print</span>(<span class="str">f"        x = ( −b ± √D ) / (2a)"</span>)
+        <span class="fn">print</span>(<span class="str">f"          = ( −{</span><span class="fn">_paren</span>(b)<span class="str">} ± {</span><span class="fn">_num</span>(sqrt_d)<span class="str">} ) / (2·{</span><span class="fn">_paren</span>(a)<span class="str">})"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    Split into the two roots:"</span>)
+        <span class="fn">print</span>(<span class="str">f"        x₁ = ( −{</span><span class="fn">_paren</span>(b)<span class="str">} − {</span><span class="fn">_num</span>(sqrt_d)<span class="str">} ) / (2·{</span><span class="fn">_paren</span>(a)<span class="str">})"</span>)
+        <span class="fn">print</span>(<span class="str">f"           = ( {</span><span class="fn">_num</span>(-b)<span class="str">} − {</span><span class="fn">_num</span>(sqrt_d)<span class="str">} ) / {</span><span class="fn">_num</span>(<span class="num">2.0</span> * a)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"           = {</span><span class="fn">_num</span>(x1)<span class="str">}"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">f"        x₂ = ( −{</span><span class="fn">_paren</span>(b)<span class="str">} + {</span><span class="fn">_num</span>(sqrt_d)<span class="str">} ) / (2·{</span><span class="fn">_paren</span>(a)<span class="str">})"</span>)
+        <span class="fn">print</span>(<span class="str">f"           = ( {</span><span class="fn">_num</span>(-b)<span class="str">} + {</span><span class="fn">_num</span>(sqrt_d)<span class="str">} ) / {</span><span class="fn">_num</span>(<span class="num">2.0</span> * a)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"           = {</span><span class="fn">_num</span>(x2)<span class="str">}"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+        <span class="fn">print</span>(<span class="str">"RESULT"</span>)
+        <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+        <span class="fn">print</span>(<span class="str">f"    x₁ = {</span><span class="fn">_num</span>(x1)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"    x₂ = {</span><span class="fn">_num</span>(x2)<span class="str">}"</span>)
+
+    <span class="kw">elif</span> d == <span class="num">0.0</span>:
+        x = -b / (<span class="num">2.0</span> * a)
+        <span class="fn">print</span>(<span class="str">f"    D = {</span><span class="fn">_num</span>(d)<span class="str">} = 0  ⟹  one repeated real root."</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    When D = 0, the ± term disappears, so:"</span>)
+        <span class="fn">print</span>(<span class="str">"        x = −b / (2a)"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    Substitute:"</span>)
+        <span class="fn">print</span>(<span class="str">f"        x = −{</span><span class="fn">_paren</span>(b)<span class="str">} / (2·{</span><span class="fn">_paren</span>(a)<span class="str">})"</span>)
+        <span class="fn">print</span>(<span class="str">f"          = {</span><span class="fn">_num</span>(-b)<span class="str">} / {</span><span class="fn">_num</span>(<span class="num">2.0</span> * a)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"          = {</span><span class="fn">_num</span>(x)<span class="str">}"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+        <span class="fn">print</span>(<span class="str">"RESULT"</span>)
+        <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+        <span class="fn">print</span>(<span class="str">f"    x₁ = x₂ = {</span><span class="fn">_num</span>(x)<span class="str">}   (repeated root)"</span>)
+
+    <span class="kw">else</span>:
+        abs_d = -d
+        sqrt_abs_d = math.<span class="fn">sqrt</span>(abs_d)
+        re = -b / (<span class="num">2.0</span> * a)
+        im = sqrt_abs_d / (<span class="num">2.0</span> * a)
+        root1 = <span class="bi">complex</span>(re, -<span class="fn">abs</span>(im))
+        root2 = <span class="bi">complex</span>(re, <span class="fn">abs</span>(im))
+
+        <span class="fn">print</span>(<span class="str">f"    D = {</span><span class="fn">_num</span>(d)<span class="str">} &lt; 0  ⟹  two complex conjugate roots."</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    A negative D means √D is imaginary. Write:"</span>)
+        <span class="fn">print</span>(<span class="str">"        √D = i·√|D|"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    Compute |D| and √|D|:"</span>)
+        <span class="fn">print</span>(<span class="str">f"        |D| = {</span><span class="fn">_num</span>(abs_d)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"        √|D| = {</span><span class="fn">_num</span>(sqrt_abs_d)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"        √D = {</span><span class="fn">_num</span>(sqrt_abs_d)<span class="str">}i"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    Substitute into the formula:"</span>)
+        <span class="fn">print</span>(<span class="str">f"        x = ( −b ± √D ) / (2a)"</span>)
+        <span class="fn">print</span>(<span class="str">f"          = ( −{</span><span class="fn">_paren</span>(b)<span class="str">} ± {</span><span class="fn">_num</span>(sqrt_abs_d)<span class="str">}i ) / (2·{</span><span class="fn">_paren</span>(a)<span class="str">})"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    Real part:"</span>)
+        <span class="fn">print</span>(<span class="str">f"        Re = −b / (2a) = −{</span><span class="fn">_paren</span>(b)<span class="str">} / (2·{</span><span class="fn">_paren</span>(a)<span class="str">})"</span>)
+        <span class="fn">print</span>(<span class="str">f"           = {</span><span class="fn">_num</span>(-b)<span class="str">} / {</span><span class="fn">_num</span>(<span class="num">2.0</span> * a)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"           = {</span><span class="fn">_num</span>(re)<span class="str">}"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    Imaginary part:"</span>)
+        <span class="fn">print</span>(<span class="str">f"        Im = ±√|D| / (2a) = ±{</span><span class="fn">_num</span>(sqrt_abs_d)<span class="str">} / {</span><span class="fn">_num</span>(<span class="num">2.0</span> * a)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"           = ±{</span><span class="fn">_num</span>(im)<span class="str">}"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+        <span class="fn">print</span>(<span class="str">"RESULT"</span>)
+        <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+        <span class="fn">print</span>(<span class="str">f"    x₁ = {</span><span class="fn">format_root</span>(root1)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"    x₂ = {</span><span class="fn">format_root</span>(root2)<span class="str">}"</span>)
+
+
+<span class="kw">def</span> <span class="fn">_parse_coefficients</span>(argv: <span class="bi">list</span>[<span class="bi">str</span>]) -&gt; <span class="bi">tuple</span>[<span class="bi">float</span>, <span class="bi">float</span>, <span class="bi">float</span>]:
+    <span class="kw">if</span> <span class="fn">len</span>(argv) == <span class="num">4</span>:
+        <span class="kw">try</span>:
+            a, b, c = (<span class="bi">float</span>(v) <span class="kw">for</span> v <span class="kw">in</span> argv[<span class="num">1</span>:<span class="num">4</span>])
+        <span class="kw">except</span> <span class="bi">ValueError</span> <span class="kw">as</span> exc:
+            <span class="kw">raise</span> <span class="bi">SystemExit</span>(
+                <span class="str">"Coefficients must be numbers, e.g. python quadratic_solver.py 1 -3 2"</span>
+            ) <span class="kw">from</span> exc
+        <span class="kw">return</span> a, b, c
+
+    <span class="kw">if</span> <span class="fn">len</span>(argv) == <span class="num">1</span>:
+        <span class="fn">print</span>(<span class="str">"Solve ax² + bx + c = 0"</span>)
+        <span class="kw">try</span>:
+            <span class="kw">return</span> (
+                <span class="bi">float</span>(<span class="fn">input</span>(<span class="str">"a = "</span>)),
+                <span class="bi">float</span>(<span class="fn">input</span>(<span class="str">"b = "</span>)),
+                <span class="bi">float</span>(<span class="fn">input</span>(<span class="str">"c = "</span>)),
+            )
+        <span class="kw">except</span> (<span class="bi">ValueError</span>, <span class="bi">EOFError</span>) <span class="kw">as</span> exc:
+            <span class="kw">raise</span> <span class="bi">SystemExit</span>(<span class="str">"Please enter numeric coefficients."</span>) <span class="kw">from</span> exc
+
+    <span class="kw">raise</span> <span class="bi">SystemExit</span>(<span class="str">"Usage: python quadratic_solver.py a b c"</span>)
+
+
+<span class="kw">def</span> <span class="fn">main</span>() -&gt; <span class="bi">None</span>:
+    a, b, c = <span class="fn">_parse_coefficients</span>(sys.argv)
+
+    <span class="kw">try</span>:
+        <span class="fn">solve_quadratic</span>(a, b, c)
+    <span class="kw">except</span> <span class="bi">ValueError</span> <span class="kw">as</span> exc:
+        sys.<span class="fn">exit</span>(<span class="bi">str</span>(exc))
+
+    <span class="fn">print</span>()
+    <span class="fn">_show_steps</span>(a, b, c)
+
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="fn">main</span>()</code></pre>
+</div>
+
+<h2 id="linebyline">5. Line-by-line explanation</h2>
+
+<p>
+Each block below shows a numbered excerpt of the code, followed by a walkthrough of what
+each line does and <em>why</em> it is there.
+</p>
+
+<div class="codeblock">
+<div class="title">Imports and type alias</div>
+<pre><code><span class="lineno">1</span><span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="lineno">2</span>
+<span class="lineno">3</span><span class="kw">import</span> cmath
+<span class="lineno">4</span><span class="kw">import</span> math
+<span class="lineno">5</span><span class="kw">import</span> sys
+<span class="lineno">6</span>
+<span class="lineno">7</span><span class="kw">type</span> Number = <span class="bi">int</span> | <span class="bi">float</span> | <span class="bi">complex</span>
+<span class="lineno">8</span>
+<span class="lineno">9</span>_ZERO_TOL = <span class="num">1e-12</span>
+<span class="lineno">10</span>_SIG_DIGITS = <span class="num">12</span></code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 1.</strong> <code>from __future__ import annotations</code> makes type
+  hints lazy (strings under the hood), so forward references and built-in generics like
+  <code>list[int]</code> work on any Python version and cost nothing at runtime.</li>
+  <li><strong>Lines 3–5.</strong> Three standard-library modules.
+  <code>cmath</code> supplies complex square roots (<code>cmath.sqrt</code>), unlike
+  <code>math.sqrt</code> which raises on negatives. <code>math</code> supplies real
+  <code>sqrt</code> and <code>copysign</code>. <code>sys</code> is used for
+  <code>sys.argv</code> and <code>sys.exit</code>.</li>
+  <li><strong>Line 7.</strong> A <em>type alias</em> (PEP 695 syntax). It says: wherever
+  <code>Number</code> appears as a type, the value is an <code>int</code>,
+  <code>float</code>, or <code>complex</code>. This documents the intended return type of
+  <code>solve_quadratic</code>.</li>
+  <li><strong>Lines 9–10.</strong> Two module-level constants. <code>_ZERO_TOL</code> is
+  the threshold below which a float is treated as zero when cleaning up noise.
+  <code>_SIG_DIGITS</code> is the number of significant digits kept when rounding. The
+  leading underscore signals that they are internal.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">_clean — snap near-zero floats and trim precision</div>
+<pre><code><span class="lineno">11</span><span class="kw">def</span> <span class="fn">_clean</span>(value: <span class="bi">float</span>, tol: <span class="bi">float</span> = _ZERO_TOL) -&gt; <span class="bi">float</span>:
+<span class="lineno">12</span>    <span class="kw">if</span> <span class="fn">abs</span>(value) &lt; tol:
+<span class="lineno">13</span>        <span class="kw">return</span> <span class="num">0.0</span>
+<span class="lineno">14</span>    <span class="kw">return</span> <span class="fn">round</span>(value, _SIG_DIGITS) + <span class="num">0.0</span></code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 11.</strong> A pure helper. The default argument
+  <code>tol=_ZERO_TOL</code> makes the tolerance overridable but rarely changed.</li>
+  <li><strong>Line 12.</strong> If the magnitude is below the tolerance, the value is
+  floating-point fuzz — e.g. <code>2.220446049250313e-16</code> left over from a
+  subtraction that should have been exactly zero.</li>
+  <li><strong>Line 13.</strong> Return clean <code>+0.0</code> instead of the tiny
+  residue. This prevents printing things like <code>−2.2e-16i</code> for what should be
+  a real root.</li>
+  <li><strong>Line 14.</strong> Otherwise round to 12 decimal places and add
+  <code>0.0</code>. The <code>+ 0.0</code> normalizes negative zero
+  (<code>−0.0</code>) to positive zero, since <code>−0.0 + 0.0 == 0.0</code>.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">_discriminant — the heart of the classification</div>
+<pre><code><span class="lineno">15</span><span class="kw">def</span> <span class="fn">_discriminant</span>(a: <span class="bi">float</span>, b: <span class="bi">float</span>, c: <span class="bi">float</span>) -&gt; <span class="bi">float</span>:
+<span class="lineno">16</span>    <span class="kw">return</span> b * b - <span class="num">4.0</span> * a * c</code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 16.</strong> Computes <code>D = b² − 4ac</code> exactly as the
+  mathematics says. Writing <code>4.0</code> instead of <code>4</code> forces a float
+  result even when all inputs are ints, keeping the return type consistent.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">_num and _paren — formatting helpers</div>
+<pre><code><span class="lineno">17</span><span class="kw">def</span> <span class="fn">_num</span>(value: <span class="bi">float</span>) -&gt; <span class="bi">str</span>:
+<span class="lineno">18</span>    text = <span class="str">f"</span>{<span class="fn">_clean</span>(<span class="bi">float</span>(value))<span class="str">:.6g}"</span>
+<span class="lineno">19</span>    <span class="kw">return</span> text.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"−"</span>)
+<span class="lineno">20</span>
+<span class="lineno">21</span><span class="kw">def</span> <span class="fn">_paren</span>(value: <span class="bi">float</span>) -&gt; <span class="bi">str</span>:
+<span class="lineno">22</span>    cleaned = <span class="fn">_clean</span>(<span class="bi">float</span>(value))
+<span class="lineno">23</span>    text = <span class="str">f"</span>{cleaned<span class="str">:.6g}"</span>.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"−"</span>)
+<span class="lineno">24</span>    <span class="kw">return</span> text <span class="kw">if</span> cleaned &gt;= <span class="num">0</span> <span class="kw">else</span> <span class="str">f"(</span>{text}<span class="str">)"</span></code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 18.</strong> Clean the value, then format with <code>:g</code> at six
+  significant figures. The <code>:g</code> format drops trailing zeros and switches to
+  scientific notation for very large or small numbers — ideal for a display string.</li>
+  <li><strong>Line 19.</strong> Replace ASCII hyphen-minus <code>"-"</code> with the
+  Unicode minus sign <code>"−"</code> (U+2212). The two look similar but the latter is the
+  typographically correct symbol for negation and matches the <code>±</code> symbol.</li>
+  <li><strong>Line 22.</strong> Same cleaning as <code>_num</code>.</li>
+  <li><strong>Lines 23–24.</strong> Format the cleaned value, then wrap it in parentheses
+  <em>only if it is negative</em>. This is what makes the printed formula show
+  <code>−(−3)</code> rather than the confusing <code>−−3</code> when substituting a
+  negative <code>b</code>.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">solve_quadratic — the numerical core</div>
+<pre><code><span class="lineno">25</span><span class="kw">def</span> <span class="fn">solve_quadratic</span>(a: <span class="bi">float</span>, b: <span class="bi">float</span>, c: <span class="bi">float</span>) -&gt; <span class="bi">list</span>[Number]:
+<span class="lineno">26</span>    <span class="kw">if</span> a == <span class="num">0.0</span>:
+<span class="lineno">27</span>        <span class="kw">if</span> b == <span class="num">0.0</span>:
+<span class="lineno">28</span>            <span class="kw">raise</span> <span class="bi">ValueError</span>(<span class="str">"a and b are both zero: not a solvable quadratic equation."</span>)
+<span class="lineno">29</span>        <span class="kw">return</span> [-c / b]
+<span class="lineno">30</span>
+<span class="lineno">31</span>    d = <span class="fn">_discriminant</span>(a, b, c)
+<span class="lineno">32</span>
+<span class="lineno">33</span>    <span class="kw">if</span> d == <span class="num">0.0</span>:
+<span class="lineno">34</span>        <span class="kw">return</span> [-b / (<span class="num">2.0</span> * a)]
+<span class="lineno">35</span>
+<span class="lineno">36</span>    <span class="kw">if</span> d &gt; <span class="num">0.0</span>:
+<span class="lineno">37</span>        sqrt_d = math.<span class="fn">sqrt</span>(d)
+<span class="lineno">38</span>        <span class="kw">if</span> b != <span class="num">0.0</span>:
+<span class="lineno">39</span>            q = -<span class="num">0.5</span> * (b + math.<span class="fn">copysign</span>(sqrt_d, b))
+<span class="lineno">40</span>            <span class="kw">return</span> [q / a, c / q]
+<span class="lineno">41</span>        root = math.<span class="fn">sqrt</span>(-c / a)
+<span class="lineno">42</span>        <span class="kw">return</span> [-root, root]
+<span class="lineno">43</span>
+<span class="lineno">44</span>    two_a = <span class="num">2.0</span> * a
+<span class="lineno">45</span>    sqrt_d = cmath.<span class="fn">sqrt</span>(d)
+<span class="lineno">46</span>    <span class="kw">return</span> [(-b - sqrt_d) / two_a, (-b + sqrt_d) / two_a]</code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 25.</strong> Public entry point. Returns a list because there can be
+  one or two roots. The <code>Number</code> alias signals that complex values are
+  possible.</li>
+  <li><strong>Line 26.</strong> First branch: what if <code>a = 0</code>? Then the
+  equation is not quadratic. We handle it before computing the discriminant, because
+  <code>D = b² − 4ac</code> would still be computable but meaningless for classifying
+  roots.</li>
+  <li><strong>Lines 27–28.</strong> If <code>a = 0</code> and <code>b = 0</code>, the
+  equation is <code>c = 0</code>, which has no unique solution. Raise
+  <code>ValueError</code> so the caller can decide how to report it.</li>
+  <li><strong>Line 29.</strong> The linear case: <code>bx + c = 0</code> has solution
+  <code>x = −c/b</code>. Return as a one-element list.</li>
+  <li><strong>Line 31.</strong> Compute the discriminant once; reuse it for
+  classification and for <code>sqrt(D)</code>.</li>
+  <li><strong>Lines 33–34.</strong> <code>D = 0</code> ⟹ one repeated real root. The
+  <code>±√D</code> term disappears, leaving <code>x = −b/(2a)</code>.</li>
+  <li><strong>Line 36.</strong> <code>D &gt; 0</code> ⟹ two distinct real roots.</li>
+  <li><strong>Line 37.</strong> Real square root of a positive number — safe with
+  <code>math.sqrt</code>.</li>
+  <li><strong>Line 38.</strong> The numerically stable branch only makes sense when
+  <code>b ≠ 0</code>, because <code>copysign(sqrt_d, b)</code> would otherwise use the
+  arbitrary sign of zero.</li>
+  <li><strong>Line 39.</strong> The stable quantity
+  <code>q = −½·(b + sign(b)·√D)</code>. The sign matching means the two terms being added
+  never cancel — the whole point of the trick.</li>
+  <li><strong>Line 40.</strong> The two roots via Vieta's relations:
+  <code>x₁ = q/a</code> and <code>x₂ = c/q</code>. No sorting.</li>
+  <li><strong>Lines 41–42.</strong> Fallback when <code>b = 0</code>. The equation is
+  <code>ax² + c = 0</code>, so <code>x = ±√(−c/a)</code>. Return in the natural order
+  <code>[−root, root]</code>, matching the <code>∓</code> order of the formula.</li>
+  <li><strong>Line 44.</strong> Precompute <code>2a</code> so it is not recomputed twice.</li>
+  <li><strong>Line 45.</strong> <code>cmath.sqrt</code> of a negative number returns a
+  complex number with zero real part and positive imaginary part, e.g.
+  <code>cmath.sqrt(−4) = 2i</code>.</li>
+  <li><strong>Line 46.</strong> The two complex conjugate roots, in formula order: the
+  minus sign first, the plus sign second. <code>x₁</code> corresponds to <code>−√D</code>,
+  <code>x₂</code> to <code>+√D</code>.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">format_root — render a single root</div>
+<pre><code><span class="lineno">47</span><span class="kw">def</span> <span class="fn">format_root</span>(x: Number) -&gt; <span class="bi">str</span>:
+<span class="lineno">48</span>    <span class="kw">if</span> <span class="fn">isinstance</span>(x, <span class="bi">complex</span>):
+<span class="lineno">49</span>        real = <span class="fn">_clean</span>(x.real)
+<span class="lineno">50</span>        imag = <span class="fn">_clean</span>(x.imag)
+<span class="lineno">51</span>        <span class="kw">if</span> imag == <span class="num">0.0</span>:
+<span class="lineno">52</span>            <span class="kw">return</span> <span class="str">f"</span>{real<span class="str">:.6g}"</span>.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"−"</span>)
+<span class="lineno">53</span>        sign = <span class="str">"+"</span> <span class="kw">if</span> imag &gt; <span class="num">0</span> <span class="kw">else</span> <span class="str">"−"</span>
+<span class="lineno">54</span>        mag = <span class="fn">abs</span>(imag)
+<span class="lineno">55</span>        <span class="kw">if</span> real == <span class="num">0.0</span>:
+<span class="lineno">56</span>            <span class="kw">return</span> <span class="str">f"</span>{sign}{mag<span class="str">:.6g}i"</span>
+<span class="lineno">57</span>        <span class="kw">return</span> <span class="str">f"</span>{real<span class="str">:.6g}"</span>.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"−"</span>) + <span class="str">f" {sign} {mag:.6g}i"</span>
+<span class="lineno">58</span>
+<span class="lineno">59</span>    <span class="kw">return</span> <span class="str">f"</span>{<span class="fn">_clean</span>(<span class="bi">float</span>(x))<span class="str">:.6g}"</span>.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"−"</span>)</code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 48.</strong> Complex roots need special formatting; real roots do not.
+  <code>isinstance</code> distinguishes the two.</li>
+  <li><strong>Lines 49–50.</strong> Extract and clean the real and imaginary parts. The
+  cleaning matters: <code>cmath.sqrt</code> can produce tiny fuzz like
+  <code>1e-17i</code> where zero is expected.</li>
+  <li><strong>Lines 51–52.</strong> If the imaginary part cleaned to zero, treat the
+  value as a real number and print it plainly. This handles the rare case where
+  <code>cmath</code> returns a complex with zero imaginary part.</li>
+  <li><strong>Line 53.</strong> Decide the sign character: <code>+</code> or the Unicode
+  <code>−</code>.</li>
+  <li><strong>Lines 55–56.</strong> Purely imaginary case, e.g. <code>2i</code> or
+  <code>−2i</code> — omit the real part and its sign.</li>
+  <li><strong>Line 57.</strong> General complex case, e.g. <code>1 + 2i</code> or
+  <code>1 − 2i</code>. Use spaces around the sign for readability.</li>
+  <li><strong>Line 59.</strong> Real path. Cast to <code>float</code> (in case an int
+  arrived), clean, format, replace the minus sign.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">build_equation_string — human-readable equation</div>
+<pre><code><span class="lineno">60</span><span class="kw">def</span> <span class="fn">build_equation_string</span>(a: <span class="bi">float</span>, b: <span class="bi">float</span>, c: <span class="bi">float</span>) -&gt; <span class="bi">str</span>:
+<span class="lineno">61</span>    terms: <span class="bi">list</span>[<span class="bi">str</span>] = []
+<span class="lineno">62</span>    <span class="kw">for</span> coef, var <span class="kw">in</span> ((a, <span class="str">"x²"</span>), (b, <span class="str">"x"</span>), (c, <span class="str">""</span>)):
+<span class="lineno">63</span>        <span class="kw">if</span> coef == <span class="num">0</span> <span class="kw">and</span> var:
+<span class="lineno">64</span>            <span class="kw">continue</span>
+<span class="lineno">65</span>        <span class="kw">if</span> <span class="kw">not</span> terms:
+<span class="lineno">66</span>            terms.<span class="fn">append</span>(<span class="str">f"</span>{coef<span class="str">:g}{var}"</span>.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"−"</span>))
+<span class="lineno">67</span>        <span class="kw">else</span>:
+<span class="lineno">68</span>            op = <span class="str">"+"</span> <span class="kw">if</span> coef &gt; <span class="num">0</span> <span class="kw">else</span> <span class="str">"−"</span>
+<span class="lineno">69</span>            terms.<span class="fn">append</span>(<span class="str">f"</span>{op} {<span class="fn">abs</span>(coef)<span class="str">:g}{var}"</span>)
+<span class="lineno">70</span>    <span class="kw">return</span> <span class="str">f"</span>{<span class="str">' '</span>.<span class="fn">join</span>(terms)} = 0<span class="str">"</span> <span class="kw">if</span> terms <span class="kw">else</span> <span class="str">"0 = 0"</span></code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 62.</strong> Iterate over the three coefficient/variable pairs. Using
+  a tuple of tuples keeps the code compact and makes the pattern obvious: each term is
+  "coefficient times variable".</li>
+  <li><strong>Lines 63–64.</strong> Skip a term whose coefficient is zero — <em>unless</em>
+  it is the constant term (<code>var == ""</code>), in which case a zero constant is
+  conventionally omitted too, but the <code>var</code> guard keeps the logic explicit. In
+  practice both zero <code>a</code> and zero <code>b</code> are skipped; a zero
+  <code>c</code> is also skipped because <code>var</code> is empty, so
+  <code>coef == 0 and var</code> is <code>False</code>. The <code>+ 0</code> shown in
+  output is therefore never emitted.</li>
+  <li><strong>Lines 65–66.</strong> The <em>first</em> term has no leading sign; if it is
+  negative, the minus sign is part of the coefficient, so we just replace the character.</li>
+  <li><strong>Lines 67–69.</strong> Subsequent terms need an explicit operator. Compute
+  the sign from the coefficient's sign, then print the absolute value with the operator
+  in front — this matches how people write equations.</li>
+  <li><strong>Line 70.</strong> Join with spaces and append <code>= 0</code>. The
+  <code>else "0 = 0"</code> fallback handles the degenerate all-zero input gracefully
+  instead of producing an empty string.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">_show_steps — the step-by-step derivation (header and linear branch)</div>
+<pre><code><span class="lineno">71</span><span class="kw">def</span> <span class="fn">_show_steps</span>(a: <span class="bi">float</span>, b: <span class="bi">float</span>, c: <span class="bi">float</span>) -&gt; <span class="bi">None</span>:
+<span class="lineno">72</span>    <span class="fn">print</span>(<span class="str">f"Equation:  {</span><span class="fn">build_equation_string</span>(a, b, c)<span class="str">}"</span>)
+<span class="lineno">73</span>    <span class="fn">print</span>(<span class="str">f"Form:      ax² + bx + c = 0"</span>)
+<span class="lineno">74</span>    <span class="fn">print</span>(<span class="str">f"Where:     a = {</span><span class="fn">_num</span>(a)<span class="str">},   b = {</span><span class="fn">_num</span>(b)<span class="str">},   c = {</span><span class="fn">_num</span>(c)<span class="str">}"</span>)
+<span class="lineno">75</span>
+<span class="lineno">76</span>    <span class="kw">if</span> a == <span class="num">0.0</span>:
+<span class="lineno">77</span>        <span class="fn">print</span>()
+<span class="lineno">78</span>        <span class="fn">print</span>(<span class="str">"Since a = 0, the x² term vanishes. The equation is linear:"</span>)
+<span class="lineno">79</span>        <span class="fn">print</span>(<span class="str">f"    {</span><span class="fn">_num</span>(b)<span class="str">}x + {</span><span class="fn">_num</span>(c)<span class="str">} = 0"</span>)
+<span class="lineno">80</span>        <span class="fn">print</span>()
+<span class="lineno">81</span>        <span class="fn">print</span>(<span class="str">"Move the constant to the right side:"</span>)
+<span class="lineno">82</span>        <span class="fn">print</span>(<span class="str">f"    {</span><span class="fn">_num</span>(b)<span class="str">}x = −({</span><span class="fn">_num</span>(c)<span class="str">})"</span>)
+<span class="lineno">83</span>        <span class="fn">print</span>()
+<span class="lineno">84</span>        <span class="fn">print</span>(<span class="str">f"Divide both sides by {</span><span class="fn">_num</span>(b)<span class="str">}:"</span>)
+<span class="lineno">85</span>        <span class="fn">print</span>(<span class="str">f"    x = −({</span><span class="fn">_num</span>(c)<span class="str">}) / ({</span><span class="fn">_num</span>(b)<span class="str">})"</span>)
+<span class="lineno">86</span>        <span class="fn">print</span>()
+<span class="lineno">87</span>        <span class="fn">print</span>(<span class="str">f"    x = {</span><span class="fn">_num</span>(-c / b)<span class="str">}"</span>)
+<span class="lineno">88</span>        <span class="kw">return</span></code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 71.</strong> Prints the derivation; returns nothing. It is separated
+  from <code>solve_quadratic</code> so the numerical function stays pure and testable.</li>
+  <li><strong>Lines 72–74.</strong> Header block: the equation, the symbolic form, and
+  the three coefficients. This is the "given" of the worked solution.</li>
+  <li><strong>Line 76.</strong> Mirror the same branch structure as
+  <code>solve_quadratic</code>, so the displayed derivation never disagrees with the
+  computed result.</li>
+  <li><strong>Lines 77–87.</strong> The linear case is worked out as three mini-steps:
+  write the equation, move the constant, divide. Each line shows the actual numbers in
+  place. Blank <code>print()</code> calls separate the steps visually.</li>
+  <li><strong>Line 88.</strong> Return early — the rest of the function is quadratic-only.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">_show_steps — STEP 1 (formula) and STEP 2 (discriminant substitution)</div>
+<pre><code><span class="lineno">89</span>    <span class="fn">print</span>()
+<span class="lineno">90</span>    <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+<span class="lineno">91</span>    <span class="fn">print</span>(<span class="str">"STEP 1 — The quadratic formula"</span>)
+<span class="lineno">92</span>    <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+<span class="lineno">93</span>    <span class="fn">print</span>(<span class="str">"    For ax² + bx + c = 0, the roots are given by:"</span>)
+<span class="lineno">94</span>    <span class="fn">print</span>()
+<span class="lineno">95</span>    <span class="fn">print</span>(<span class="str">"             −b ± √(b² − 4ac)"</span>)
+<span class="lineno">96</span>    <span class="fn">print</span>(<span class="str">"        x = ───────────────────"</span>)
+<span class="lineno">97</span>    <span class="fn">print</span>(<span class="str">"                     2a"</span>)
+<span class="lineno">98</span>    <span class="fn">print</span>()
+<span class="lineno">99</span>    <span class="fn">print</span>(<span class="str">"We first compute the discriminant  D = b² − 4ac."</span>)
+<span class="lineno">100</span>    <span class="fn">print</span>(<span class="str">"D tells us what kind of roots we get."</span>)
+<span class="lineno">101</span>
+<span class="lineno">102</span>    <span class="fn">print</span>()
+<span class="lineno">103</span>    <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+<span class="lineno">104</span>    <span class="fn">print</span>(<span class="str">"STEP 2 — Substitute a, b, c into D = b² − 4ac"</span>)
+<span class="lineno">105</span>    <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+<span class="lineno">106</span>    <span class="fn">print</span>(<span class="str">"    D = b² − 4ac"</span>)
+<span class="lineno">107</span>    <span class="fn">print</span>(<span class="str">f"      = {</span><span class="fn">_paren</span>(b)<span class="str">}² − 4·{</span><span class="fn">_paren</span>(a)<span class="str">}·{</span><span class="fn">_paren</span>(c)<span class="str">}"</span>)
+<span class="lineno">108</span>    b2 = b * b
+<span class="lineno">109</span>    four_ac = <span class="num">4.0</span> * a * c
+<span class="lineno">110</span>    d = b2 - four_ac
+<span class="lineno">111</span>    <span class="fn">print</span>(<span class="str">f"      = {</span><span class="fn">_num</span>(b2)<span class="str">} − {</span><span class="fn">_num</span>(four_ac)<span class="str">}"</span>)
+<span class="lineno">112</span>    <span class="fn">print</span>(<span class="str">f"      = {</span><span class="fn">_num</span>(d)<span class="str">}"</span>)
+<span class="lineno">113</span>    <span class="fn">print</span>()
+<span class="lineno">114</span>    <span class="fn">print</span>(<span class="str">f"    So  D = {</span><span class="fn">_num</span>(d)<span class="str">}."</span>)</code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Lines 90–92.</strong> A visual rule and the step heading. Using
+  <code>"─" * 60</code> draws a consistent horizontal line of 60 box-drawing characters.</li>
+  <li><strong>Lines 93–97.</strong> The symbolic formula itself, laid out with
+  <code>±</code>, <code>√</code>, and a drawn fraction bar. This is what the reader will
+  be substituting into.</li>
+  <li><strong>Lines 99–100.</strong> Explain <em>why</em> we compute <code>D</code> first:
+  it tells us what kind of roots to expect. This is the pedagogical point of step 2.</li>
+  <li><strong>Line 106.</strong> The symbolic form <code>D = b² − 4ac</code>.</li>
+  <li><strong>Line 107.</strong> The same line with <code>a</code>, <code>b</code>,
+  <code>c</code> substituted in, wrapped by <code>_paren</code> so negative values show
+  as <code>(−3)</code>.</li>
+  <li><strong>Lines 108–110.</strong> Compute <code>b²</code> and <code>4ac</code>
+  separately — this lets us print them on their own line, showing the reader the
+  intermediate values before the subtraction.</li>
+  <li><strong>Lines 111–112.</strong> The simplified line
+  <code>= 9 − 8</code> and the result <code>= 1</code>. Each step of arithmetic appears
+  on its own line, exactly as a student would write it.</li>
+  <li><strong>Line 114.</strong> Restate the final discriminant so the reader carries it
+  into step 3.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">_show_steps — STEP 3, real roots (D &gt; 0)</div>
+<pre><code><span class="lineno">115</span>    <span class="fn">print</span>()
+<span class="lineno">116</span>    <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+<span class="lineno">117</span>    <span class="fn">print</span>(<span class="str">"STEP 3 — Interpret D and solve"</span>)
+<span class="lineno">118</span>    <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+<span class="lineno">119</span>
+<span class="lineno">120</span>    <span class="kw">if</span> d &gt; <span class="num">0.0</span>:
+<span class="lineno">121</span>        sqrt_d = math.<span class="fn">sqrt</span>(d)
+<span class="lineno">122</span>        x1 = (-b - sqrt_d) / (<span class="num">2.0</span> * a)
+<span class="lineno">123</span>        x2 = (-b + sqrt_d) / (<span class="num">2.0</span> * a)
+<span class="lineno">124</span>
+<span class="lineno">125</span>        <span class="fn">print</span>(<span class="str">f"    D = {</span><span class="fn">_num</span>(d)<span class="str">} &gt; 0  ⟹  two distinct real roots."</span>)
+<span class="lineno">126</span>        <span class="fn">print</span>()
+<span class="lineno">127</span>        <span class="fn">print</span>(<span class="str">"    Compute √D:"</span>)
+<span class="lineno">128</span>        <span class="fn">print</span>(<span class="str">f"        √({</span><span class="fn">_num</span>(d)<span class="str">}) = {</span><span class="fn">_num</span>(sqrt_d)<span class="str">}"</span>)
+<span class="lineno">129</span>        <span class="fn">print</span>()
+<span class="lineno">130</span>        <span class="fn">print</span>(<span class="str">"    Substitute into the formula:"</span>)
+<span class="lineno">131</span>        <span class="fn">print</span>(<span class="str">f"        x = ( −b ± √D ) / (2a)"</span>)
+<span class="lineno">132</span>        <span class="fn">print</span>(<span class="str">f"          = ( −{</span><span class="fn">_paren</span>(b)<span class="str">} ± {</span><span class="fn">_num</span>(sqrt_d)<span class="str">} ) / (2·{</span><span class="fn">_paren</span>(a)<span class="str">})"</span>)
+<span class="lineno">133</span>        <span class="fn">print</span>()
+<span class="lineno">134</span>        <span class="fn">print</span>(<span class="str">"    Split into the two roots:"</span>)
+<span class="lineno">135</span>        <span class="fn">print</span>(<span class="str">f"        x₁ = ( −{</span><span class="fn">_paren</span>(b)<span class="str">} − {</span><span class="fn">_num</span>(sqrt_d)<span class="str">} ) / (2·{</span><span class="fn">_paren</span>(a)<span class="str">})"</span>)
+<span class="lineno">136</span>        <span class="fn">print</span>(<span class="str">f"           = ( {</span><span class="fn">_num</span>(-b)<span class="str">} − {</span><span class="fn">_num</span>(sqrt_d)<span class="str">} ) / {</span><span class="fn">_num</span>(<span class="num">2.0</span> * a)<span class="str">}"</span>)
+<span class="lineno">137</span>        <span class="fn">print</span>(<span class="str">f"           = {</span><span class="fn">_num</span>(x1)<span class="str">}"</span>)
+<span class="lineno">138</span>        <span class="fn">print</span>()
+<span class="lineno">139</span>        <span class="fn">print</span>(<span class="str">f"        x₂ = ( −{</span><span class="fn">_paren</span>(b)<span class="str">} + {</span><span class="fn">_num</span>(sqrt_d)<span class="str">} ) / (2·{</span><span class="fn">_paren</span>(a)<span class="str">})"</span>)
+<span class="lineno">140</span>        <span class="fn">print</span>(<span class="str">f"           = ( {</span><span class="fn">_num</span>(-b)<span class="str">} + {</span><span class="fn">_num</span>(sqrt_d)<span class="str">} ) / {</span><span class="fn">_num</span>(<span class="num">2.0</span> * a)<span class="str">}"</span>)
+<span class="lineno">141</span>        <span class="fn">print</span>(<span class="str">f"           = {</span><span class="fn">_num</span>(x2)<span class="str">}"</span>)
+<span class="lineno">142</span>        <span class="fn">print</span>()
+<span class="lineno">143</span>        <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+<span class="lineno">144</span>        <span class="fn">print</span>(<span class="str">"RESULT"</span>)
+<span class="lineno">145</span>        <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+<span class="lineno">146</span>        <span class="fn">print</span>(<span class="str">f"    x₁ = {</span><span class="fn">_num</span>(x1)<span class="str">}"</span>)
+<span class="lineno">147</span>        <span class="fn">print</span>(<span class="str">f"    x₂ = {</span><span class="fn">_num</span>(x2)<span class="str">}"</span>)</code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 120.</strong> Branch on <code>D &gt; 0</code>. Because the discriminant
+  was computed once in step 2 and saved in <code>d</code>, this condition matches exactly
+  what was printed.</li>
+  <li><strong>Lines 121–123.</strong> Compute <code>√D</code> and the two roots
+  explicitly with the <code>−</code>/<code>+</code> split. <code>x1</code> always uses
+  the minus sign and <code>x2</code> the plus sign — no sorting.</li>
+  <li><strong>Line 125.</strong> State the classification: <code>D &gt; 0</code> implies
+  two distinct real roots. The <code>⟹</code> symbol makes the logical implication clear.</li>
+  <li><strong>Lines 127–128.</strong> Show the square-root computation on its own line.</li>
+  <li><strong>Lines 131–132.</strong> Show the formula, then the formula with numbers
+  substituted. This is the "before" and "after" of the substitution.</li>
+  <li><strong>Lines 135–141.</strong> The two roots are each shown as a three-line
+  derivation: the formula with <code>±</code> resolved, the numerator and denominator
+  simplified, and the final value. The reader can follow the arithmetic on every line.</li>
+  <li><strong>Lines 143–147.</strong> A clear <code>RESULT</code> block separates the
+  derivation from the answer.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">_show_steps — repeated root (D = 0)</div>
+<pre><code><span class="lineno">148</span>    <span class="kw">elif</span> d == <span class="num">0.0</span>:
+<span class="lineno">149</span>        x = -b / (<span class="num">2.0</span> * a)
+<span class="lineno">150</span>        <span class="fn">print</span>(<span class="str">f"    D = {</span><span class="fn">_num</span>(d)<span class="str">} = 0  ⟹  one repeated real root."</span>)
+<span class="lineno">151</span>        <span class="fn">print</span>()
+<span class="lineno">152</span>        <span class="fn">print</span>(<span class="str">"    When D = 0, the ± term disappears, so:"</span>)
+<span class="lineno">153</span>        <span class="fn">print</span>(<span class="str">"        x = −b / (2a)"</span>)
+<span class="lineno">154</span>        <span class="fn">print</span>()
+<span class="lineno">155</span>        <span class="fn">print</span>(<span class="str">"    Substitute:"</span>)
+<span class="lineno">156</span>        <span class="fn">print</span>(<span class="str">f"        x = −{</span><span class="fn">_paren</span>(b)<span class="str">} / (2·{</span><span class="fn">_paren</span>(a)<span class="str">})"</span>)
+<span class="lineno">157</span>        <span class="fn">print</span>(<span class="str">f"          = {</span><span class="fn">_num</span>(-b)<span class="str">} / {</span><span class="fn">_num</span>(<span class="num">2.0</span> * a)<span class="str">}"</span>)
+<span class="lineno">158</span>        <span class="fn">print</span>(<span class="str">f"          = {</span><span class="fn">_num</span>(x)<span class="str">}"</span>)
+<span class="lineno">159</span>        <span class="fn">print</span>()
+<span class="lineno">160</span>        <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+<span class="lineno">161</span>        <span class="fn">print</span>(<span class="str">"RESULT"</span>)
+<span class="lineno">162</span>        <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+<span class="lineno">163</span>        <span class="fn">print</span>(<span class="str">f"    x₁ = x₂ = {</span><span class="fn">_num</span>(x)<span class="str">}   (repeated root)"</span>)</code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 148.</strong> The <code>D = 0</code> branch.</li>
+  <li><strong>Line 149.</strong> The single root <code>−b/(2a)</code>. Because
+  <code>√0 = 0</code>, the two signs coincide, so only one value is computed.</li>
+  <li><strong>Lines 152–153.</strong> Explain <em>why</em> the formula reduces: the
+  <code>±√D</code> term vanishes.</li>
+  <li><strong>Lines 155–158.</strong> The substitution, the simplified numerator and
+  denominator, and the final value — same three-line pattern as the real case.</li>
+  <li><strong>Line 163.</strong> Print <code>x₁ = x₂ = …</code> to emphasise that the two
+  roots are the same value. This is the mathematical meaning of a repeated root.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">_show_steps — complex roots (D &lt; 0)</div>
+<pre><code><span class="lineno">164</span>    <span class="kw">else</span>:
+<span class="lineno">165</span>        abs_d = -d
+<span class="lineno">166</span>        sqrt_abs_d = math.<span class="fn">sqrt</span>(abs_d)
+<span class="lineno">167</span>        re = -b / (<span class="num">2.0</span> * a)
+<span class="lineno">168</span>        im = sqrt_abs_d / (<span class="num">2.0</span> * a)
+<span class="lineno">169</span>        root1 = <span class="bi">complex</span>(re, -<span class="fn">abs</span>(im))
+<span class="lineno">170</span>        root2 = <span class="bi">complex</span>(re, <span class="fn">abs</span>(im))
+
+        <span class="fn">print</span>(<span class="str">f"    D = {</span><span class="fn">_num</span>(d)<span class="str">} &lt; 0  ⟹  two complex conjugate roots."</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    A negative D means √D is imaginary. Write:"</span>)
+        <span class="fn">print</span>(<span class="str">"        √D = i·√|D|"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    Compute |D| and √|D|:"</span>)
+        <span class="fn">print</span>(<span class="str">f"        |D| = {</span><span class="fn">_num</span>(abs_d)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"        √|D| = {</span><span class="fn">_num</span>(sqrt_abs_d)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"        √D = {</span><span class="fn">_num</span>(sqrt_abs_d)<span class="str">}i"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    Substitute into the formula:"</span>)
+        <span class="fn">print</span>(<span class="str">f"        x = ( −b ± √D ) / (2a)"</span>)
+        <span class="fn">print</span>(<span class="str">f"          = ( −{</span><span class="fn">_paren</span>(b)<span class="str">} ± {</span><span class="fn">_num</span>(sqrt_abs_d)<span class="str">}i ) / (2·{</span><span class="fn">_paren</span>(a)<span class="str">})"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    Real part:"</span>)
+        <span class="fn">print</span>(<span class="str">f"        Re = −b / (2a) = −{</span><span class="fn">_paren</span>(b)<span class="str">} / (2·{</span><span class="fn">_paren</span>(a)<span class="str">})"</span>)
+        <span class="fn">print</span>(<span class="str">f"           = {</span><span class="fn">_num</span>(-b)<span class="str">} / {</span><span class="fn">_num</span>(<span class="num">2.0</span> * a)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"           = {</span><span class="fn">_num</span>(re)<span class="str">}"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"    Imaginary part:"</span>)
+        <span class="fn">print</span>(<span class="str">f"        Im = ±√|D| / (2a) = ±{</span><span class="fn">_num</span>(sqrt_abs_d)<span class="str">} / {</span><span class="fn">_num</span>(<span class="num">2.0</span> * a)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"           = ±{</span><span class="fn">_num</span>(im)<span class="str">}"</span>)
+        <span class="fn">print</span>()
+        <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+        <span class="fn">print</span>(<span class="str">"RESULT"</span>)
+        <span class="fn">print</span>(<span class="str">"─"</span> * <span class="num">60</span>)
+        <span class="fn">print</span>(<span class="str">f"    x₁ = {</span><span class="fn">format_root</span>(root1)<span class="str">}"</span>)
+        <span class="fn">print</span>(<span class="str">f"    x₂ = {</span><span class="fn">format_root</span>(root2)<span class="str">}"</span>)</code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 164.</strong> The <code>D &lt; 0</code> branch — complex roots.</li>
+  <li><strong>Line 165.</strong> <code>|D| = −D</code> is the magnitude of the
+  discriminant.</li>
+  <li><strong>Line 166.</strong> <code>√|D|</code> is the magnitude of the imaginary part
+  before dividing by <code>2a</code>.</li>
+  <li><strong>Lines 167–168.</strong> The real part <code>re = −b/(2a)</code> and the
+  imaginary magnitude <code>im = √|D|/(2a)</code>.</li>
+  <li><strong>Lines 169–170.</strong> Build the two conjugate complex roots. <code>root1</code>
+  uses the minus sign on the imaginary part (matching <code>−√D</code>), <code>root2</code>
+  uses the plus sign — again, no sorting.</li>
+  <li><strong>The first print.</strong> State the classification: <code>D &lt; 0</code>
+  implies two complex conjugate roots.</li>
+  <li><strong>Then the block explains</strong> that <code>√D = i·√|D|</code> and shows
+  <code>|D|</code>, <code>√|D|</code>, and <code>√D</code> as a sequence of lines.</li>
+  <li><strong>Real part and Imaginary part</strong> are each derived in three lines:
+  symbolic form, substitution, final value.</li>
+  <li><strong>The RESULT block</strong> uses <code>format_root</code> to render the
+  complex numbers in the <code>a + bi</code> form with the Unicode minus.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">_parse_coefficients — accept argv or prompt</div>
+<pre><code><span class="lineno">171</span><span class="kw">def</span> <span class="fn">_parse_coefficients</span>(argv: <span class="bi">list</span>[<span class="bi">str</span>]) -&gt; <span class="bi">tuple</span>[<span class="bi">float</span>, <span class="bi">float</span>, <span class="bi">float</span>]:
+<span class="lineno">172</span>    <span class="kw">if</span> <span class="fn">len</span>(argv) == <span class="num">4</span>:
+<span class="lineno">173</span>        <span class="kw">try</span>:
+<span class="lineno">174</span>            a, b, c = (<span class="bi">float</span>(v) <span class="kw">for</span> v <span class="kw">in</span> argv[<span class="num">1</span>:<span class="num">4</span>])
+<span class="lineno">175</span>        <span class="kw">except</span> <span class="bi">ValueError</span> <span class="kw">as</span> exc:
+<span class="lineno">176</span>            <span class="kw">raise</span> <span class="bi">SystemExit</span>(
+<span class="lineno">177</span>                <span class="str">"Coefficients must be numbers, e.g. python quadratic_solver.py 1 -3 2"</span>
+<span class="lineno">178</span>            ) <span class="kw">from</span> exc
+<span class="lineno">179</span>        <span class="kw">return</span> a, b, c
+<span class="lineno">180</span>
+<span class="lineno">181</span>    <span class="kw">if</span> <span class="fn">len</span>(argv) == <span class="num">1</span>:
+<span class="lineno">182</span>        <span class="fn">print</span>(<span class="str">"Solve ax² + bx + c = 0"</span>)
+<span class="lineno">183</span>        <span class="kw">try</span>:
+<span class="lineno">184</span>            <span class="kw">return</span> (
+<span class="lineno">185</span>                <span class="bi">float</span>(<span class="fn">input</span>(<span class="str">"a = "</span>)),
+<span class="lineno">186</span>                <span class="bi">float</span>(<span class="fn">input</span>(<span class="str">"b = "</span>)),
+<span class="lineno">187</span>                <span class="bi">float</span>(<span class="fn">input</span>(<span class="str">"c = "</span>)),
+<span class="lineno">188</span>            )
+<span class="lineno">189</span>        <span class="kw">except</span> (<span class="bi">ValueError</span>, <span class="bi">EOFError</span>) <span class="kw">as</span> exc:
+<span class="lineno">190</span>            <span class="kw">raise</span> <span class="bi">SystemExit</span>(<span class="str">"Please enter numeric coefficients."</span>) <span class="kw">from</span> exc
+<span class="lineno">191</span>
+<span class="lineno">192</span>    <span class="kw">raise</span> <span class="bi">SystemExit</span>(<span class="str">"Usage: python quadratic_solver.py a b c"</span>)</code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 172.</strong> If exactly three arguments follow the script name
+  (<code>len(argv) == 4</code>), parse them from the command line.</li>
+  <li><strong>Lines 173–178.</strong> Convert the three strings to <code>float</code>.
+  If any fails, raise <code>SystemExit</code> with a helpful message. <code>SystemExit</code>
+  is used rather than <code>ValueError</code> because this is a user-input error, not a
+  programming error.</li>
+  <li><strong>Line 179.</strong> Return the tuple <code>(a, b, c)</code>.</li>
+  <li><strong>Lines 181–188.</strong> If no arguments were given, prompt interactively.
+  <code>input()</code> returns a string; <code>float()</code> parses it. <code>EOFError</code>
+  is caught alongside <code>ValueError</code> so pressing Ctrl-D doesn't crash with a
+  traceback.</li>
+  <li><strong>Line 192.</strong> Any other argument count is a usage error.</li>
+</ul>
+</div>
+
+<div class="codeblock">
+<div class="title">main — wire everything together</div>
+<pre><code><span class="lineno">193</span><span class="kw">def</span> <span class="fn">main</span>() -&gt; <span class="bi">None</span>:
+<span class="lineno">194</span>    a, b, c = <span class="fn">_parse_coefficients</span>(sys.argv)
+<span class="lineno">195</span>
+<span class="lineno">196</span>    <span class="kw">try</span>:
+<span class="lineno">197</span>        <span class="fn">solve_quadratic</span>(a, b, c)
+<span class="lineno">198</span>    <span class="kw">except</span> <span class="bi">ValueError</span> <span class="kw">as</span> exc:
+<span class="lineno">199</span>        sys.<span class="fn">exit</span>(<span class="bi">str</span>(exc))
+<span class="lineno">200</span>
+<span class="lineno">201</span>    <span class="fn">print</span>()
+<span class="lineno">202</span>    <span class="fn">_show_steps</span>(a, b, c)
+<span class="lineno">203</span>
+<span class="lineno">204</span>
+<span class="lineno">205</span><span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+<span class="lineno">206</span>    <span class="fn">main</span>()</code></pre>
+</div>
+<div class="explain">
+<h4>What's happening</h4>
+<ul>
+  <li><strong>Line 194.</strong> Get the coefficients either from argv or from prompts.</li>
+  <li><strong>Lines 196–199.</strong> Call <code>solve_quadratic</code> once, purely to
+  surface the degenerate-input error early. If <code>a = b = 0</code>, print the error
+  and exit before printing any derivation.</li>
+  <li><strong>Line 201.</strong> Blank line for spacing.</li>
+  <li><strong>Line 202.</strong> Print the full step-by-step walkthrough.</li>
+  <li><strong>Lines 205–206.</strong> Standard guard: run <code>main()</code> only when
+  the script is executed directly, not when imported as a module.</li>
+</ul>
+</div>
+
+<h2 id="run">6. How to run it</h2>
+
+<p>
+Save the code as <code class="inline">quadratic_solver.py</code>, then run it with three
+coefficients on the command line:
+</p>
+
+<div class="formula">python3 quadratic_solver.py 1 -3 2</div>
+
+<p>
+Or run it with no arguments to be prompted interactively:
+</p>
+
+<div class="formula">python3 quadratic_solver.py
+Solve ax² + bx + c = 0
+a = 1
+b = -3
+c = 2</div>
+
+<p>
+Both forms produce the same step-by-step derivation shown in section 3.
+</p>
+
+</main>
+
+<footer>
+Quadratic Equation Solver — documentation page. Requires only the Python standard library.
+</footer>
+
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</body>
+</html>
