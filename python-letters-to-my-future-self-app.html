@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Letters to My Future Self App | Poetic Bytes</title>
+<meta name="description" content="Build a time capsule in Python: write a letter today, pick a date, and the app lists it only when that day arrives.">
+<meta name="author" content="Glenn Junsay Pansensoy">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-letters-to-my-future-self-app.html">
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-letters-to-my-future-self-app.html">
+<meta property="og:site_name" content="Poetic Bytes">
+<meta name="theme-color" content="#0B121C">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python Letters to My Future Self App">
+<meta property="og:description" content="Build a time capsule in Python: write a letter today, pick a date, and the app lists it only when that day arrives.">
+<style>
+body{background:#0B121C;color:#e6edf7;font-family:Georgia,serif;font-size:1.1rem;line-height:1.75;max-width:760px;margin:0 auto;padding:1.5rem 1rem 3rem;overflow-wrap:break-word}
+h1{line-height:1.3;color:#fff;font-size:clamp(1.5rem,6vw,2.1rem)}
+h2,h3{color:#FFD966;margin:2.2rem 0 .6rem}
+a{color:#78B9E6}
+pre{background:#0F1C2F;border:1px solid #1F4060;border-radius:8px;padding:.9rem;white-space:pre-wrap;word-break:break-word;font-size:.82rem;line-height:1.55;margin:0 0 1rem}
+button{font:600 .9rem system-ui,sans-serif;padding:.6rem 1.1rem;border-radius:999px;border:1px solid #78B9E6;background:transparent;color:#e6edf7;margin:0 .5rem .8rem 0}
+footer{margin-top:3rem;border-top:1px solid #1F4060;padding-top:1rem}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+<nav><a href="https://poetic-bytes.vercel.app/">Poetic Bytes</a></nav>
+<h1>Python Letters to My Future Self App</h1>
+<div>Build a time capsule in Python: write a letter today, pick a date, and the app lists it only when that day arrives.</div>
+</header>
+<main>
+<h3>Imports and setup</h3>
+<pre><code class="language-python">import tkinter as tk
+from tkinter import messagebox, ttk
+from datetime import datetime
+from pathlib import Path
+
+FILE_NAME = "future_letters.txt"</code></pre>
+<p>Everything here ships with standard Python. Tkinter draws the window, datetime understands calendar dates, and pathlib checks whether a file exists, so there is nothing extra to install on most computers.</p>
+<p>The constant FILE_NAME is the home of every letter: one plain text file that stays on your device after the program closes.</p>
+<h3>Building the window</h3>
+<pre><code class="language-python">class FutureLetterApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Letters to My Future Self")
+        self.root.geometry("520x480")
+        self.root.resizable(False, False)
+
+        tk.Label(root, text="Write a message to your future self:",
+                 font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=15, pady=(15, 5))
+
+        self.message_text = tk.Text(root, height=10, wrap="word", font=("Segoe UI", 10))
+        self.message_text.pack(fill="x", padx=15)
+
+        date_frame = tk.Frame(root)
+        date_frame.pack(fill="x", padx=15, pady=10)
+
+        tk.Label(date_frame, text="Unlock date (YYYY-MM-DD):",
+                 font=("Segoe UI", 10)).pack(side="left")
+
+        self.date_var = tk.StringVar()
+        entry = ttk.Entry(date_frame, textvariable=self.date_var, width=14)
+        entry.pack(side="left", padx=8)
+        entry.insert(0, datetime.today().strftime("%Y-%m-%d"))
+
+        tk.Button(root, text="Save Letter", command=self.save_letter,
+                  bg="#4CAF50", fg="white", font=("Segoe UI", 10, "bold"),
+                  padx=20, pady=6, relief="flat", cursor="hand2").pack(pady=5)
+
+        ttk.Separator(root, orient="horizontal").pack(fill="x", padx=15, pady=10)
+
+        tk.Label(root, text="Readable letters (unlocked):",
+                 font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=15)
+
+        list_frame = tk.Frame(root)
+        list_frame.pack(fill="both", expand=True, padx=15, pady=(5, 15))
+
+        scrollbar = tk.Scrollbar(list_frame)
+        scrollbar.pack(side="right", fill="y")
+
+        self.letters_box = tk.Listbox(list_frame, font=("Segoe UI", 9),
+                                      yscrollcommand=scrollbar.set)
+        self.letters_box.pack(side="left", fill="both", expand=True)
+        scrollbar.config(command=self.letters_box.yview)
+
+        self.refresh_letters()</code></pre>
+<p>This method runs once, when the app starts. It builds the screen from top to bottom: a label, a large text box for your letter, a date field already filled with today, a green save button, and a list with its own scrollbar.</p>
+<p>The pack method stacks each widget in order. The button receives the save method without parentheses, which means Tkinter will call it later, only when somebody clicks.</p>
+<h3>Saving a letter</h3>
+<pre><code class="language-python">class FutureLetterApp:
+    def save_letter(self):
+        message = self.message_text.get("1.0", "end").strip()
+        unlock_date = self.date_var.get().strip()
+
+        if not message:
+            messagebox.showwarning("Empty message", "Please write a message first.")
+            return
+
+        try:
+            datetime.strptime(unlock_date, "%Y-%m-%d")
+        except ValueError:
+            messagebox.showerror("Invalid date",
+                                 "Please enter the date in YYYY-MM-DD format.")
+            return
+
+        with open(FILE_NAME, "a", encoding="utf-8") as file:
+            file.write(f"{unlock_date}|{message}\n")
+
+        messagebox.showinfo("Saved",
+                            "Your letter is saved. "
+                            "It will be readable after the chosen date.")
+        self.message_text.delete("1.0", "end")
+        self.refresh_letters()</code></pre>
+<p>We are back inside the same class. Before anything is written, the app checks two things: the letter must not be empty, and the date must really exist. Because strptime reads the calendar, an impossible date such as the thirtieth of February is rejected.</p>
+<p>The file is opened in append mode, so a new letter is added to the end and older ones are never erased. A vertical bar separates the date from the message.</p>
+<h3>Unlocking letters</h3>
+<pre><code class="language-python">class FutureLetterApp:
+    def refresh_letters(self):
+        self.letters_box.delete(0, "end")
+        path = Path(FILE_NAME)
+        if not path.exists():
+            return
+
+        today = datetime.today().date()
+        with open(FILE_NAME, "r", encoding="utf-8") as file:
+            for line in file:
+                line = line.rstrip("\n")
+                if "|" not in line:
+                    continue
+                date_str, msg = line.split("|", 1)
+                try:
+                    unlock = datetime.strptime(date_str, "%Y-%m-%d").date()
+                except ValueError:
+                    continue
+                if unlock &lt;= today:
+                    preview = msg if len(msg) &lt;= 60 else msg[:57] + "..."
+                    self.letters_box.insert("end", f"[{date_str}] {preview}")</code></pre>
+<p>Here is the heart of the time capsule. The app reads the file line by line and shows a letter only when its date is today or earlier. Letters for the future stay hidden, and long ones are shortened to a neat preview.</p>
+<p>Be honest about the lock, though. The text file is not encrypted, so anyone who opens it can read ahead. And each line holds one letter, so if you press Enter inside a message, only its first line will appear in the list. Fixing that makes a great first challenge.</p>
+<h3>Starting the app</h3>
+<pre><code class="language-python">if __name__ == "__main__":
+    root = tk.Tk()
+    FutureLetterApp(root)
+    root.mainloop()</code></pre>
+<p>These last lines create the main window, hand it to our class, and start the event loop, which waits patiently for your clicks. Write one letter dated today and another dated next year, and see which one appears.</p>
+</main>
+<footer>
+<h2>Complete source code</h2>
+<div>This program opens a desktop window, so it does not run in Pyodide, the in-browser Python. Copy or download it, then run it with Python on your computer.</div>
+<p><button type="button" id="copy">Copy code</button><button type="button" id="save">Download future_letters.py</button></p>
+<pre id="full"><code>import tkinter as tk
+from tkinter import messagebox, ttk
+from datetime import datetime
+from pathlib import Path
+
+FILE_NAME = "future_letters.txt"
+
+
+class FutureLetterApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Letters to My Future Self")
+        self.root.geometry("520x480")
+        self.root.resizable(False, False)
+
+        tk.Label(root, text="Write a message to your future self:",
+                 font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=15, pady=(15, 5))
+
+        self.message_text = tk.Text(root, height=10, wrap="word", font=("Segoe UI", 10))
+        self.message_text.pack(fill="x", padx=15)
+
+        date_frame = tk.Frame(root)
+        date_frame.pack(fill="x", padx=15, pady=10)
+
+        tk.Label(date_frame, text="Unlock date (YYYY-MM-DD):",
+                 font=("Segoe UI", 10)).pack(side="left")
+
+        self.date_var = tk.StringVar()
+        entry = ttk.Entry(date_frame, textvariable=self.date_var, width=14)
+        entry.pack(side="left", padx=8)
+        entry.insert(0, datetime.today().strftime("%Y-%m-%d"))
+
+        tk.Button(root, text="Save Letter", command=self.save_letter,
+                  bg="#4CAF50", fg="white", font=("Segoe UI", 10, "bold"),
+                  padx=20, pady=6, relief="flat", cursor="hand2").pack(pady=5)
+
+        ttk.Separator(root, orient="horizontal").pack(fill="x", padx=15, pady=10)
+
+        tk.Label(root, text="Readable letters (unlocked):",
+                 font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=15)
+
+        list_frame = tk.Frame(root)
+        list_frame.pack(fill="both", expand=True, padx=15, pady=(5, 15))
+
+        scrollbar = tk.Scrollbar(list_frame)
+        scrollbar.pack(side="right", fill="y")
+
+        self.letters_box = tk.Listbox(list_frame, font=("Segoe UI", 9),
+                                      yscrollcommand=scrollbar.set)
+        self.letters_box.pack(side="left", fill="both", expand=True)
+        scrollbar.config(command=self.letters_box.yview)
+
+        self.refresh_letters()
+
+    def save_letter(self):
+        message = self.message_text.get("1.0", "end").strip()
+        unlock_date = self.date_var.get().strip()
+
+        if not message:
+            messagebox.showwarning("Empty message", "Please write a message first.")
+            return
+
+        try:
+            datetime.strptime(unlock_date, "%Y-%m-%d")
+        except ValueError:
+            messagebox.showerror("Invalid date",
+                                 "Please enter the date in YYYY-MM-DD format.")
+            return
+
+        with open(FILE_NAME, "a", encoding="utf-8") as file:
+            file.write(f"{unlock_date}|{message}\n")
+
+        messagebox.showinfo("Saved",
+                            "Your letter is saved. "
+                            "It will be readable after the chosen date.")
+        self.message_text.delete("1.0", "end")
+        self.refresh_letters()
+
+    def refresh_letters(self):
+        self.letters_box.delete(0, "end")
+        path = Path(FILE_NAME)
+        if not path.exists():
+            return
+
+        today = datetime.today().date()
+        with open(FILE_NAME, "r", encoding="utf-8") as file:
+            for line in file:
+                line = line.rstrip("\n")
+                if "|" not in line:
+                    continue
+                date_str, msg = line.split("|", 1)
+                try:
+                    unlock = datetime.strptime(date_str, "%Y-%m-%d").date()
+                except ValueError:
+                    continue
+                if unlock &lt;= today:
+                    preview = msg if len(msg) &lt;= 60 else msg[:57] + "..."
+                    self.letters_box.insert("end", f"[{date_str}] {preview}")
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    FutureLetterApp(root)
+    root.mainloop()
+</code></pre>
+<div><a href="https://www.youtube.com/@PoeticBytes?sub_confirmation=1">YouTube @PoeticBytes</a> &middot; &copy; 2026 Glenn Junsay Pansensoy</div>
+</footer>
+<script>
+(function(){
+var code=document.getElementById('full').textContent;
+var copy=document.getElementById('copy');
+copy.onclick=function(){navigator.clipboard.writeText(code).then(function(){copy.textContent='Copied';},function(){copy.textContent='Select the code to copy';});};
+document.getElementById('save').onclick=function(){
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([code],{type:'text/x-python'}));
+  a.download='future_letters.py';document.body.appendChild(a);a.click();a.remove();
+};
+})();
+</script>
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</body>
+</html>
