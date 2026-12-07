@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Tkinter Temperature Converter: Build It Line by Line | Poetic Bytes</title>
+<meta name="description" content="Build a Python Tkinter app that converts Celsius, Fahrenheit and Kelvin, with input checks and clear errors, explained line by line.">
+<meta name="author" content="Glenn Junsay Pansensoy">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-tkinter-temperature-converter.html">
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-tkinter-temperature-converter.html">
+<meta property="og:site_name" content="Poetic Bytes">
+<meta name="theme-color" content="#0B121C">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python Tkinter Temperature Converter: Build It Line by Line">
+<meta property="og:description" content="Build a Python Tkinter app that converts Celsius, Fahrenheit and Kelvin, with input checks and clear errors, explained line by line.">
+<style>
+body{background:#0B121C;color:#e6edf7;font-family:Georgia,serif;font-size:1.1rem;line-height:1.75;max-width:760px;margin:0 auto;padding:1.5rem 1rem 3rem;overflow-wrap:break-word}
+h1{line-height:1.3;color:#fff;font-size:clamp(1.5rem,6vw,2.1rem)}
+h2,h3{color:#FFD966;margin:2.2rem 0 .6rem}
+h3{font-size:1.15rem}
+a{color:#78B9E6}
+pre{background:#0F1C2F;border:1px solid #1F4060;border-radius:8px;padding:.9rem;white-space:pre-wrap;word-break:break-word;font-size:.82rem;line-height:1.55;margin:0 0 1rem}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:#0F1C2F;border-radius:4px;padding:.05em .3em;color:#cfe3ff}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+details.line-notes{border:1px solid #1F4060;border-radius:8px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.98rem}
+details.line-notes summary{cursor:pointer;color:#FFD966;font:600 .95rem system-ui,sans-serif}
+details.line-notes ul{padding-left:1.1rem;margin:.6rem 0 .2rem}
+details.line-notes li{margin:0 0 .55rem;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:0 0 1rem;font-size:.95rem}
+th,td{border:1px solid #1F4060;padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{color:#FFD966}
+button{font:600 .9rem system-ui,sans-serif;padding:.6rem 1.1rem;border-radius:999px;border:1px solid #78B9E6;background:transparent;color:#e6edf7;margin:0 .5rem .8rem 0}
+footer{margin-top:3rem;border-top:1px solid #1F4060;padding-top:1rem}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+<nav><a href="https://poetic-bytes.vercel.app/">Poetic Bytes</a></nav>
+<h1>Python Tkinter Temperature Converter: Build It Line by Line</h1>
+<div>Build a Python Tkinter app that converts Celsius, Fahrenheit and Kelvin, with input checks and clear errors, explained line by line.</div>
+</header>
+<main>
+<h2>What you will build</h2>
+<p>You will build a desktop program with a small window. The person types a temperature, chooses the unit to convert from and the unit to convert to, and presses Convert. The answer appears in a green message. If something is wrong, a red message explains the problem in plain words.</p>
+<p>It uses only the Python standard library, so there is nothing to install. The program has two halves: a few small functions that do the math and the checking, and a Tkinter class that draws the window and connects the buttons to those functions.</p>
+<h2>What you will learn</h2>
+<ul>
+<li>How to write small functions that each do one job, and how to return a value from them.</li>
+<li>How the Celsius, Fahrenheit and Kelvin formulas work, and why converting through Celsius keeps the code short.</li>
+<li>How to check what a person typed with try, except and raise, and how to give a friendly error message.</li>
+<li>Why a float can be nan or infinity, and how to reject both.</li>
+<li>How Tkinter builds a window from a frame, labels, an entry, drop-down lists and a button, arranged with grid.</li>
+<li>How a StringVar connects the program to the widgets, and how a button command calls a method.</li>
+<li>What <code>if __name__ == "__main__"</code> means and why programs use it.</li>
+</ul>
+<h2>Before you start</h2>
+<p>You need Python 3.8 or newer. Tkinter comes with the standard Python installers for Windows and macOS. On some Linux systems you install it separately, for example with <code>sudo apt install python3-tk</code>. Because this program opens a desktop window, it does not run in the in-browser Python on this site. Copy or download the source code at the bottom, save it as <code>temperature_converter.py</code>, and run it on your computer with <code>python temperature_converter.py</code>.</p>
+<h2>How the program is organized</h2>
+<ul>
+<li><strong>Constants</strong> (lines 11 to 14) hold the unit names, the symbols, absolute zero and the largest accepted number.</li>
+<li><strong>Math functions</strong> (lines 17 to 41) convert a value to Celsius, from Celsius, and combine the two steps.</li>
+<li><strong>Input functions</strong> (lines 44 to 62) check the typed text and format the answer.</li>
+<li><strong>The window class</strong> (lines 65 to 115) builds the widgets and handles the Convert button.</li>
+<li><strong>The start-up code</strong> (lines 118 to 125) creates the window and runs it.</li>
+</ul>
+<p>The functions at the top know nothing about windows. That is on purpose. They can be tested on their own, and the window only calls them.</p>
+<h2>The conversion math</h2>
+<p>There are three units, so there are six directions. Instead of writing six formulas, the program always goes through Celsius. First the starting value is turned into Celsius, then Celsius is turned into the target unit. That needs only four formulas.</p>
+<table>
+<tr><th>Conversion</th><th>Formula</th></tr>
+<tr><td>Fahrenheit to Celsius</td><td>C = (F − 32) × 5 / 9</td></tr>
+<tr><td>Kelvin to Celsius</td><td>C = K − 273.15</td></tr>
+<tr><td>Celsius to Fahrenheit</td><td>F = C × 9 / 5 + 32</td></tr>
+<tr><td>Celsius to Kelvin</td><td>K = C + 273.15</td></tr>
+</table>
+<p>Fahrenheit to Kelvin, for example, uses the first formula and then the fourth. Water freezes at 0 °C, 32 °F and 273.15 K, and boils at 100 °C, 212 °F and 373.15 K.</p>
+<h2>The code, part by part</h2>
+<h2>Part 1: Getting ready</h2>
+<h3>The docstring and the imports</h3>
+<pre><code class="language-python">&quot;&quot;&quot;Temperature Converter: a small Tkinter app.
+
+Converts between Celsius, Fahrenheit and Kelvin.
+Run it with:  python temperature_converter.py
+&quot;&quot;&quot;
+
+import math
+import tkinter as tk
+from tkinter import ttk</code></pre>
+<p>Every Python file can begin with a description of itself. After that come the imports: the ready-made tools that the program borrows from the standard library.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>&quot;&quot;&quot;Temperature Converter: a small Tkinter app.</code> Three double quotes start a docstring, which is a text that describes the file. Python ignores it when running, but people and tools read it.</li>
+<li><code>Run it with:  python temperature_converter.py</code> A reminder for the reader of the file: this is the command that starts the program.</li>
+<li><code>&quot;&quot;&quot;</code> Three more double quotes end the docstring.</li>
+<li><code>import math</code> Brings in the math module. The program uses it later to check that a number is a real, finite number.</li>
+<li><code>import tkinter as tk</code> Brings in Tkinter, Python&#x27;s built-in toolkit for windows and buttons. The short name tk saves typing.</li>
+<li><code>from tkinter import ttk</code> Brings in ttk, a set of newer, nicer-looking widgets that come with Tkinter. The word widget means any element in a window, such as a button or a label.</li>
+</ul>
+</details>
+<h3>The constants</h3>
+<pre><code class="language-python">UNITS = [&quot;Celsius&quot;, &quot;Fahrenheit&quot;, &quot;Kelvin&quot;]
+SYMBOLS = {&quot;Celsius&quot;: &quot;°C&quot;, &quot;Fahrenheit&quot;: &quot;°F&quot;, &quot;Kelvin&quot;: &quot;K&quot;}
+ABSOLUTE_ZERO_C = -273.15
+LARGEST_VALUE = 1_000_000_000_000</code></pre>
+<p>Constants are values that never change while the program runs. Giving them names and writing them in capital letters makes the code easier to read and easier to change.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>UNITS = [&quot;Celsius&quot;, &quot;Fahrenheit&quot;, &quot;Kelvin&quot;]</code> A list of the three unit names. The same list fills both drop-down menus, so the names are written only once.</li>
+<li><code>SYMBOLS = {&quot;Celsius&quot;: &quot;°C&quot;, &quot;Fahrenheit&quot;: &quot;°F&quot;, &quot;Kelvin&quot;: &quot;K&quot;}</code> A dictionary that connects each unit name to the symbol shown after the result. Kelvin has no degree sign.</li>
+<li><code>ABSOLUTE_ZERO_C = -273.15</code> Absolute zero in Celsius. Nothing in the universe can be colder, so lower values are impossible. The _C at the end reminds us the unit is Celsius.</li>
+<li><code>LARGEST_VALUE = 1_000_000_000_000</code> The biggest number the program accepts, one trillion. Python lets you add underscores inside a number to make it readable.</li>
+</ul>
+</details>
+<h2>Part 2: The conversion math</h2>
+<h3>Turning any unit into Celsius</h3>
+<pre><code class="language-python">def to_celsius(value, unit):
+    if unit == &quot;Celsius&quot;:
+        return value
+    if unit == &quot;Fahrenheit&quot;:
+        return (value - 32) * 5 / 9
+    if unit == &quot;Kelvin&quot;:
+        return value - 273.15
+    raise ValueError(&quot;Unknown unit: &quot; + unit)</code></pre>
+<p>The conversion works in two steps, with Celsius in the middle. This function does the first step: it takes a value in any unit and gives back Celsius.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>def to_celsius(value, unit):</code> Defines a function named to_celsius. It receives a number and the name of the unit that number is in.</li>
+<li><code>if unit == &quot;Celsius&quot;:</code> The double equals sign compares two values. If the unit is already Celsius, nothing needs to change.</li>
+<li><code>return value</code> Gives the number back unchanged. The word return ends the function and hands the answer to the caller.</li>
+<li><code>return (value - 32) * 5 / 9</code> The Fahrenheit to Celsius formula. Subtract 32, then multiply by five ninths. The brackets make Python subtract first.</li>
+<li><code>return value - 273.15</code> The Kelvin to Celsius formula. The two scales use the same size of degree, so only the zero point differs, by 273.15.</li>
+<li><code>raise ValueError(&quot;Unknown unit: &quot; + unit)</code> If the unit is none of the three, the function stops and raises an error. A normal run never gets here, but it protects the function from a typing mistake elsewhere.</li>
+</ul>
+</details>
+<h3>Turning Celsius into any unit</h3>
+<pre><code class="language-python">def from_celsius(celsius, unit):
+    if unit == &quot;Celsius&quot;:
+        return celsius
+    if unit == &quot;Fahrenheit&quot;:
+        return celsius * 9 / 5 + 32
+    if unit == &quot;Kelvin&quot;:
+        return celsius + 273.15
+    raise ValueError(&quot;Unknown unit: &quot; + unit)</code></pre>
+<p>The second step is the mirror of the first. It takes a Celsius value and turns it into the unit the person wants.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>def from_celsius(celsius, unit):</code> Defines the function for the second step.</li>
+<li><code>return celsius * 9 / 5 + 32</code> The Celsius to Fahrenheit formula. Multiply by nine fifths, then add 32.</li>
+<li><code>return celsius + 273.15</code> The Celsius to Kelvin formula. Add 273.15.</li>
+<li><code>raise ValueError(&quot;Unknown unit: &quot; + unit)</code> The same protection as before, for an unknown target unit.</li>
+</ul>
+</details>
+<h3>Putting the two steps together</h3>
+<pre><code class="language-python">def convert_temperature(value, source, target):
+    celsius = to_celsius(value, source)
+    if round(celsius, 2) &lt; ABSOLUTE_ZERO_C:
+        raise ValueError(&quot;That is below absolute zero, the lowest possible temperature.&quot;)
+    return round(from_celsius(celsius, target), 2) + 0.0</code></pre>
+<p>This function combines the two steps, checks that the temperature is physically possible, and rounds the answer.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>def convert_temperature(value, source, target):</code> Defines the main conversion function. It needs the number, the starting unit and the target unit.</li>
+<li><code>celsius = to_celsius(value, source)</code> Step one: convert to Celsius and keep the middle value in a variable.</li>
+<li><code>if round(celsius, 2) &lt; ABSOLUTE_ZERO_C:</code> Checks whether the temperature is below absolute zero. The round to two decimals avoids false alarms from tiny floating-point errors. Computers store decimals in binary, so a sum like 0.1 + 0.2 gives 0.30000000000000004, and a temperature exactly at absolute zero could come out a hair too low.</li>
+<li><code>raise ValueError(&quot;That is below absolute zero, the lowest possible temperature.&quot;)</code> Stops with a clear message that the screen will show to the person.</li>
+<li><code>return round(from_celsius(celsius, target), 2) + 0.0</code> Step two and the rounding in one line. The plus 0.0 turns a negative zero, which would print as -0.0, into a plain zero.</li>
+</ul>
+</details>
+<h2>Part 3: Reading and showing numbers</h2>
+<h3>Checking what the person typed</h3>
+<pre><code class="language-python">def parse_number(text):
+    text = text.strip()
+    if not text:
+        raise ValueError(&quot;Please enter a temperature value.&quot;)
+    try:
+        number = float(text)
+    except ValueError:
+        raise ValueError(&quot;Please enter a valid number.&quot;) from None
+    if not math.isfinite(number):
+        raise ValueError(&quot;Please enter a valid number.&quot;)
+    if abs(number) &gt; LARGEST_VALUE:
+        raise ValueError(&quot;That number is too large.&quot;)
+    return number</code></pre>
+<p>People can type anything into a text field, so the text must be checked before it is used. This function either returns a good number or raises an error with a friendly message.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>def parse_number(text):</code> Defines a function that turns typed text into a number.</li>
+<li><code>text = text.strip()</code> Removes spaces from both ends, so that a number typed with a space still works.</li>
+<li><code>if not text:</code> True when the text is empty. An empty string counts as false in Python, and not turns that into true.</li>
+<li><code>raise ValueError(&quot;Please enter a temperature value.&quot;)</code> The message for an empty field.</li>
+<li><code>number = float(text)</code> Tries to turn the text into a decimal number. Python&#x27;s float accepts forms like 12, -3.5 and 1e3.</li>
+<li><code>except ValueError:</code> Runs when float cannot understand the text, for example abc.</li>
+<li><code>raise ValueError(&quot;Please enter a valid number.&quot;) from None</code> Raises a new error with a friendly message. The words from None hide Python&#x27;s own technical message.</li>
+<li><code>if not math.isfinite(number):</code> float also accepts the words nan and inf, which stand for not a number and infinity. This check rejects both.</li>
+<li><code>if abs(number) &gt; LARGEST_VALUE:</code> abs gives the size of a number without its sign. Anything larger than one trillion is rejected, so the result can never become too big to show.</li>
+<li><code>return number</code> Gives back the checked number.</li>
+</ul>
+</details>
+<h3>Showing the number</h3>
+<pre><code class="language-python">def format_number(number):
+    if number == int(number):
+        return f&quot;{number:.1f}&quot;
+    return str(number)</code></pre>
+<p>A small function decides how a number appears on the screen.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>def format_number(number):</code> Defines the function that prepares a number for display.</li>
+<li><code>if number == int(number):</code> True when the number has no fractional part, such as 212.0. The function int cuts off the decimals.</li>
+<li><code>return f&quot;{number:.1f}&quot;</code> An f-string. The text in curly brackets is replaced by the number, and the .1f means one decimal place. So 212 is shown as 212.0.</li>
+<li><code>return str(number)</code> Any other number is turned into text as it is, for example 98.6 or 26.85.</li>
+</ul>
+</details>
+<h2>Part 4: Building the window</h2>
+<h3>The class and its variables</h3>
+<pre><code class="language-python">class TemperatureConverterApp:
+    def __init__(self, root):
+        self.root = root
+        root.title(&quot;Temperature Converter&quot;)
+        root.resizable(False, False)
+
+        self.value_var = tk.StringVar()
+        self.source_var = tk.StringVar(value=&quot;Celsius&quot;)
+        self.target_var = tk.StringVar(value=&quot;Fahrenheit&quot;)
+        self.message_var = tk.StringVar()</code></pre>
+<p>The window is built inside a class. A class groups the pieces of the window and the actions that belong to it. The first block creates the window settings and four variables that Tkinter watches.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>class TemperatureConverterApp:</code> Starts a class. A class is a blueprint, and later the program makes one window from it.</li>
+<li><code>def __init__(self, root):</code> The special method that runs automatically when the object is made. self means the object itself, and root is the main window.</li>
+<li><code>self.root = root</code> Keeps the window in the object so that other methods can use it later.</li>
+<li><code>root.title(&quot;Temperature Converter&quot;)</code> Sets the text in the title bar of the window.</li>
+<li><code>root.resizable(False, False)</code> Stops the person from changing the window size sideways or up and down. The layout was designed for one size.</li>
+<li><code>self.value_var = tk.StringVar()</code> A StringVar is a special variable that connects to a widget. When the person types in the field, the variable changes, and when the program changes the variable, the field changes.</li>
+<li><code>self.source_var = tk.StringVar(value=&quot;Celsius&quot;)</code> The variable behind the From drop-down, with Celsius as its starting value.</li>
+<li><code>self.target_var = tk.StringVar(value=&quot;Fahrenheit&quot;)</code> The variable behind the To drop-down, starting with Fahrenheit.</li>
+<li><code>self.message_var = tk.StringVar()</code> The text of the message area, starting empty.</li>
+</ul>
+</details>
+<h3>The frame and the temperature field</h3>
+<pre><code class="language-python">        frame = ttk.Frame(root, padding=20)
+        frame.grid(row=0, column=0)
+
+        ttk.Label(frame, text=&quot;Temperature&quot;).grid(row=0, column=0, sticky=&quot;w&quot;)
+        self.entry = ttk.Entry(frame, textvariable=self.value_var, width=30)
+        self.entry.grid(row=1, column=0, pady=(2, 10))</code></pre>
+<p>A frame is a container that holds the other widgets. The grid layout places each widget in a row and a column, a bit like cells in a table.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>frame = ttk.Frame(root, padding=20)</code> Creates a frame inside the window with 20 pixels of space around its content.</li>
+<li><code>frame.grid(row=0, column=0)</code> Places the frame in the first row and the first column of the window.</li>
+<li><code>ttk.Label(frame, text=&quot;Temperature&quot;).grid(row=0, column=0, sticky=&quot;w&quot;)</code> A label is a piece of fixed text. The sticky w option pushes it to the west, which means the left side, of its cell.</li>
+<li><code>self.entry = ttk.Entry(frame, textvariable=self.value_var, width=30)</code> An entry is a one-line text box. The textvariable option connects it to value_var. The width is measured in characters.</li>
+<li><code>self.entry.grid(row=1, column=0, pady=(2, 10))</code> Places the entry in the second row. The pady pair gives 2 pixels of space above it and 10 pixels below.</li>
+</ul>
+</details>
+<h3>The two drop-down lists</h3>
+<pre><code class="language-python">        ttk.Label(frame, text=&quot;From&quot;).grid(row=2, column=0, sticky=&quot;w&quot;)
+        ttk.Combobox(frame, textvariable=self.source_var, values=UNITS,
+                     state=&quot;readonly&quot;, width=28).grid(row=3, column=0, pady=(2, 10))
+
+        ttk.Label(frame, text=&quot;To&quot;).grid(row=4, column=0, sticky=&quot;w&quot;)
+        ttk.Combobox(frame, textvariable=self.target_var, values=UNITS,
+                     state=&quot;readonly&quot;, width=28).grid(row=5, column=0, pady=(2, 10))</code></pre>
+<p>Two read-only drop-down lists, called comboboxes, let the person choose the units. They are built in the same way, with different variables.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>ttk.Label(frame, text=&quot;From&quot;)</code> The label above the first list.</li>
+<li><code>ttk.Combobox(frame, textvariable=self.source_var, values=UNITS,</code> A combobox is a drop-down list. The values option gives the choices, which come from the UNITS list, and the textvariable keeps the chosen unit.</li>
+<li><code>state=&quot;readonly&quot;, width=28)</code> Readonly means the person can pick from the list but cannot type anything else. This removes a whole kind of mistake, because the unit is always valid.</li>
+<li><code>.grid(row=3, column=0, pady=(2, 10))</code> Places the list under its label. Because grid is called on the combobox directly, the program does not need to keep a name for it.</li>
+<li><code>ttk.Label(frame, text=&quot;To&quot;)</code> The label above the second list.</li>
+<li><code>textvariable=self.target_var</code> The second list is connected to the target variable.</li>
+</ul>
+</details>
+<h3>The button, the message area and the keyboard</h3>
+<pre><code class="language-python">        ttk.Button(frame, text=&quot;Convert&quot;, command=self.convert).grid(
+            row=6, column=0, pady=(10, 10), sticky=&quot;ew&quot;)
+
+        self.message = tk.Label(frame, textvariable=self.message_var, width=34, pady=8)
+        self.message.grid(row=7, column=0, sticky=&quot;ew&quot;)
+
+        root.bind(&quot;&lt;Return&gt;&quot;, lambda event: self.convert())
+        self.entry.focus()</code></pre>
+<p>The last part of the window is the Convert button, the colored message area and a shortcut that lets the person press Enter instead of clicking.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>ttk.Button(frame, text=&quot;Convert&quot;, command=self.convert)</code> A button. The command option names the method to run when the button is pressed. There are no brackets after self.convert, because we are handing over the method, not running it now.</li>
+<li><code>row=6, column=0, pady=(10, 10), sticky=&quot;ew&quot;)</code> The sticky ew option stretches the button from the east side to the west side, so it fills the width.</li>
+<li><code>self.message = tk.Label(frame, textvariable=self.message_var, width=34, pady=8)</code> A plain Tk label is used here, not a ttk label, because it is easy to change its colors. It shows whatever text is in message_var.</li>
+<li><code>self.message.grid(row=7, column=0, sticky=&quot;ew&quot;)</code> Places the message area under the button, stretched to the full width.</li>
+<li><code>root.bind(&quot;&lt;Return&gt;&quot;, lambda event: self.convert())</code> Binds the Enter key to the convert method. The lambda is a tiny function that ignores the key event it receives and calls convert.</li>
+<li><code>self.entry.focus()</code> Puts the cursor in the temperature field, so the person can start typing straight away.</li>
+</ul>
+</details>
+<h2>Part 5: What happens when you press Convert</h2>
+<h3>The convert method</h3>
+<pre><code class="language-python">    def convert(self):
+        try:
+            value = parse_number(self.value_var.get())
+            result = convert_temperature(value, self.source_var.get(), self.target_var.get())
+        except ValueError as error:
+            self.show(str(error), ok=False)
+            return
+        symbol = SYMBOLS[self.target_var.get()]
+        self.show(&quot;Result: &quot; + format_number(result) + &quot; &quot; + symbol, ok=True)</code></pre>
+<p>This method is the heart of the program. It reads the three inputs, converts, and then shows either an answer or an error.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>def convert(self):</code> Defines the method that the button and the Enter key call.</li>
+<li><code>try:</code> Starts a block where errors are expected and will be handled.</li>
+<li><code>value = parse_number(self.value_var.get())</code> Reads the typed text from the variable and checks it. If the text is bad, parse_number raises an error and the program jumps to the except block.</li>
+<li><code>result = convert_temperature(value, self.source_var.get(), self.target_var.get())</code> Reads the two chosen units and performs the conversion. It can also raise an error, for example for a value below absolute zero.</li>
+<li><code>except ValueError as error:</code> Catches any ValueError from the two lines above and keeps it in the variable named error.</li>
+<li><code>self.show(str(error), ok=False)</code> Shows the error message in the red style. Turning the error into text with str gives the friendly message that was written when it was raised.</li>
+<li><code>return</code> Leaves the method here, so the success lines below are skipped.</li>
+<li><code>symbol = SYMBOLS[self.target_var.get()]</code> Looks up the symbol of the target unit in the dictionary, for example °F.</li>
+<li><code>self.show(&quot;Result: &quot; + format_number(result) + &quot; &quot; + symbol, ok=True)</code> Builds the answer text, such as Result: 212.0 °F, and shows it in the green style.</li>
+</ul>
+</details>
+<h3>The show method</h3>
+<pre><code class="language-python">    def show(self, text, ok):
+        self.message_var.set(text)
+        if ok:
+            self.message.config(fg=&quot;#065f46&quot;, bg=&quot;#ecfdf5&quot;)
+        else:
+            self.message.config(fg=&quot;#991b1b&quot;, bg=&quot;#fef2f2&quot;)</code></pre>
+<p>One small method controls the message area, so the colors and the text are always changed together.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>def show(self, text, ok):</code> Defines the method. The ok flag tells it whether the message is good news or bad news.</li>
+<li><code>self.message_var.set(text)</code> Puts the new text into the message variable. The label updates by itself because it is connected to that variable.</li>
+<li><code>if ok:</code> True for a normal result.</li>
+<li><code>self.message.config(fg=&quot;#065f46&quot;, bg=&quot;#ecfdf5&quot;)</code> Dark green text on a pale green background. The fg option is the foreground, which is the text color, and bg is the background.</li>
+<li><code>else:</code> Used for an error.</li>
+<li><code>self.message.config(fg=&quot;#991b1b&quot;, bg=&quot;#fef2f2&quot;)</code> Dark red text on a pale red background.</li>
+</ul>
+</details>
+<h2>Part 6: Starting the program</h2>
+<h3>The main function and the entry point</h3>
+<pre><code class="language-python">def main():
+    root = tk.Tk()
+    TemperatureConverterApp(root)
+    root.mainloop()
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre>
+<p>The last lines create the real window and keep it open until the person closes it.</p>
+<details class="line-notes" open><summary>Line by line</summary>
+<ul>
+<li><code>def main():</code> Defines a function that starts the program.</li>
+<li><code>root = tk.Tk()</code> Creates the main window.</li>
+<li><code>TemperatureConverterApp(root)</code> Makes one object from the class, which builds all the widgets inside the window. The object is not stored, because nothing else needs it.</li>
+<li><code>root.mainloop()</code> Starts the event loop. The program now waits for clicks and key presses and runs the right method for each, until the window is closed.</li>
+<li><code>if __name__ == &quot;__main__&quot;:</code> True only when the file is run directly, not when another file imports it. This lets the functions be reused, and tested, without opening a window.</li>
+<li><code>main()</code> Starts the program.</li>
+</ul>
+</details>
+<h2>Worked examples</h2>
+<p>These results come from running the same functions. Use them to test your own copy.</p>
+<table>
+<tr><th>Typed</th><th>From</th><th>To</th><th>Message shown</th></tr>
+<tr><td>100</td><td>Celsius</td><td>Fahrenheit</td><td>Result: 212.0 °F</td></tr>
+<tr><td>0</td><td>Celsius</td><td>Fahrenheit</td><td>Result: 32.0 °F</td></tr>
+<tr><td>98.6</td><td>Fahrenheit</td><td>Celsius</td><td>Result: 37.0 °C</td></tr>
+<tr><td>300</td><td>Kelvin</td><td>Celsius</td><td>Result: 26.85 °C</td></tr>
+<tr><td>300</td><td>Kelvin</td><td>Fahrenheit</td><td>Result: 80.33 °F</td></tr>
+<tr><td>0</td><td>Kelvin</td><td>Celsius</td><td>Result: -273.15 °C</td></tr>
+<tr><td>-40</td><td>Celsius</td><td>Fahrenheit</td><td>Result: -40.0 °F</td></tr>
+<tr><td>37</td><td>Celsius</td><td>Kelvin</td><td>Result: 310.15 K</td></tr>
+<tr><td>212</td><td>Fahrenheit</td><td>Kelvin</td><td>Result: 373.15 K</td></tr>
+<tr><td>25.5</td><td>Celsius</td><td>Celsius</td><td>Result: 25.5 °C</td></tr>
+</table>
+<p>These inputs show the error messages:</p>
+<table>
+<tr><th>Typed</th><th>Message shown</th></tr>
+<tr><td>(empty)</td><td>Please enter a temperature value.</td></tr>
+<tr><td>abc</td><td>Please enter a valid number.</td></tr>
+<tr><td>nan or inf</td><td>Please enter a valid number.</td></tr>
+<tr><td>-500 with Celsius</td><td>That is below absolute zero, the lowest possible temperature.</td></tr>
+<tr><td>1e13</td><td>That number is too large.</td></tr>
+</table>
+<h2>Run it: a first walkthrough</h2>
+<ol>
+<li>Save the code as <code>temperature_converter.py</code> and run <code>python temperature_converter.py</code>.</li>
+<li>Press Convert with the field empty. The red message asks for a temperature value.</li>
+<li>Type 100 and press Convert. The green message shows 212.0 °F.</li>
+<li>Set From to Fahrenheit and To to Celsius, type 98.6, and press the Enter key instead of the button. You get 37.0 °C.</li>
+<li>Type abc and press Convert. The message asks for a valid number.</li>
+<li>Type -500 with Celsius selected. The message says that is below absolute zero.</li>
+<li>Choose Kelvin as the target unit. The result ends with K and has no degree sign.</li>
+</ol>
+<h2>Honest limits of this program</h2>
+<ul>
+<li>There are no automated tests. The math functions are easy to test, but the file does not include tests yet.</li>
+<li>The program accepts numbers in the form Python understands, with a dot as the decimal mark. A comma, as in 36,6, shows the invalid number message.</li>
+<li>Results are rounded to two decimal places, so very small differences are hidden.</li>
+<li>The Enter key is bound to the whole window, so it converts even when the focus is on a drop-down list.</li>
+<li>The messages are in English only, and the colored message area may not be announced by a screen reader.</li>
+<li>Only three units are supported.</li>
+</ul>
+<h2>Challenges to try</h2>
+<ol>
+<li>Add Rankine as a fourth unit. Its formulas are R = (C + 273.15) × 9 / 5 and C = R × 5 / 9 − 273.15.</li>
+<li>Add a Swap button that exchanges the From and To lists.</li>
+<li>Write tests with the <code>unittest</code> module for <code>convert_temperature</code> and <code>parse_number</code>, using the table of worked examples.</li>
+<li>Convert as the person types, by calling <code>self.value_var.trace_add("write", ...)</code>, and show nothing until the text is a valid number.</li>
+<li>Save the last chosen units to a small JSON file and load them when the program starts.</li>
+<li>Show the formula that was used under the result, for example F = C × 9 / 5 + 32.</li>
+</ol>
+</main>
+<footer>
+<h2>Complete source code</h2>
+<div>This program opens a desktop window, so it does not run in Pyodide, the in-browser Python. Copy or download it, then run it with Python on your computer.</div>
+<p><button type="button" id="copy">Copy code</button><button type="button" id="save">Download temperature_converter.py</button></p>
+<pre id="full"><code>&quot;&quot;&quot;Temperature Converter: a small Tkinter app.
+
+Converts between Celsius, Fahrenheit and Kelvin.
+Run it with:  python temperature_converter.py
+&quot;&quot;&quot;
+
+import math
+import tkinter as tk
+from tkinter import ttk
+
+UNITS = [&quot;Celsius&quot;, &quot;Fahrenheit&quot;, &quot;Kelvin&quot;]
+SYMBOLS = {&quot;Celsius&quot;: &quot;°C&quot;, &quot;Fahrenheit&quot;: &quot;°F&quot;, &quot;Kelvin&quot;: &quot;K&quot;}
+ABSOLUTE_ZERO_C = -273.15
+LARGEST_VALUE = 1_000_000_000_000
+
+
+def to_celsius(value, unit):
+    if unit == &quot;Celsius&quot;:
+        return value
+    if unit == &quot;Fahrenheit&quot;:
+        return (value - 32) * 5 / 9
+    if unit == &quot;Kelvin&quot;:
+        return value - 273.15
+    raise ValueError(&quot;Unknown unit: &quot; + unit)
+
+
+def from_celsius(celsius, unit):
+    if unit == &quot;Celsius&quot;:
+        return celsius
+    if unit == &quot;Fahrenheit&quot;:
+        return celsius * 9 / 5 + 32
+    if unit == &quot;Kelvin&quot;:
+        return celsius + 273.15
+    raise ValueError(&quot;Unknown unit: &quot; + unit)
+
+
+def convert_temperature(value, source, target):
+    celsius = to_celsius(value, source)
+    if round(celsius, 2) &lt; ABSOLUTE_ZERO_C:
+        raise ValueError(&quot;That is below absolute zero, the lowest possible temperature.&quot;)
+    return round(from_celsius(celsius, target), 2) + 0.0
+
+
+def parse_number(text):
+    text = text.strip()
+    if not text:
+        raise ValueError(&quot;Please enter a temperature value.&quot;)
+    try:
+        number = float(text)
+    except ValueError:
+        raise ValueError(&quot;Please enter a valid number.&quot;) from None
+    if not math.isfinite(number):
+        raise ValueError(&quot;Please enter a valid number.&quot;)
+    if abs(number) &gt; LARGEST_VALUE:
+        raise ValueError(&quot;That number is too large.&quot;)
+    return number
+
+
+def format_number(number):
+    if number == int(number):
+        return f&quot;{number:.1f}&quot;
+    return str(number)
+
+
+class TemperatureConverterApp:
+    def __init__(self, root):
+        self.root = root
+        root.title(&quot;Temperature Converter&quot;)
+        root.resizable(False, False)
+
+        self.value_var = tk.StringVar()
+        self.source_var = tk.StringVar(value=&quot;Celsius&quot;)
+        self.target_var = tk.StringVar(value=&quot;Fahrenheit&quot;)
+        self.message_var = tk.StringVar()
+
+        frame = ttk.Frame(root, padding=20)
+        frame.grid(row=0, column=0)
+
+        ttk.Label(frame, text=&quot;Temperature&quot;).grid(row=0, column=0, sticky=&quot;w&quot;)
+        self.entry = ttk.Entry(frame, textvariable=self.value_var, width=30)
+        self.entry.grid(row=1, column=0, pady=(2, 10))
+
+        ttk.Label(frame, text=&quot;From&quot;).grid(row=2, column=0, sticky=&quot;w&quot;)
+        ttk.Combobox(frame, textvariable=self.source_var, values=UNITS,
+                     state=&quot;readonly&quot;, width=28).grid(row=3, column=0, pady=(2, 10))
+
+        ttk.Label(frame, text=&quot;To&quot;).grid(row=4, column=0, sticky=&quot;w&quot;)
+        ttk.Combobox(frame, textvariable=self.target_var, values=UNITS,
+                     state=&quot;readonly&quot;, width=28).grid(row=5, column=0, pady=(2, 10))
+
+        ttk.Button(frame, text=&quot;Convert&quot;, command=self.convert).grid(
+            row=6, column=0, pady=(10, 10), sticky=&quot;ew&quot;)
+
+        self.message = tk.Label(frame, textvariable=self.message_var, width=34, pady=8)
+        self.message.grid(row=7, column=0, sticky=&quot;ew&quot;)
+
+        root.bind(&quot;&lt;Return&gt;&quot;, lambda event: self.convert())
+        self.entry.focus()
+
+    def convert(self):
+        try:
+            value = parse_number(self.value_var.get())
+            result = convert_temperature(value, self.source_var.get(), self.target_var.get())
+        except ValueError as error:
+            self.show(str(error), ok=False)
+            return
+        symbol = SYMBOLS[self.target_var.get()]
+        self.show(&quot;Result: &quot; + format_number(result) + &quot; &quot; + symbol, ok=True)
+
+    def show(self, text, ok):
+        self.message_var.set(text)
+        if ok:
+            self.message.config(fg=&quot;#065f46&quot;, bg=&quot;#ecfdf5&quot;)
+        else:
+            self.message.config(fg=&quot;#991b1b&quot;, bg=&quot;#fef2f2&quot;)
+
+
+def main():
+    root = tk.Tk()
+    TemperatureConverterApp(root)
+    root.mainloop()
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<div><a href="https://www.youtube.com/@PoeticBytes?sub_confirmation=1">YouTube @PoeticBytes</a> &middot; &copy; 2026 Glenn Junsay Pansensoy</div>
+</footer>
+<script type="text/x-python" id="video-demo" data-source="full">
+app = start(lambda root: TemperatureConverterApp(root))
+pump(0.5)
+say("Here is the finished program. It is a small window with a number field, two drop-down lists, a Convert button, and a message area at the bottom. It starts with Celsius to Fahrenheit already chosen.")
+app.value_var.set("100")
+click("Convert", "I type one hundred, the boiling point of water in Celsius, and press Convert. The green message shows two hundred twelve point zero degrees Fahrenheit.")
+app.value_var.set("98.6")
+app.source_var.set("Fahrenheit")
+app.target_var.set("Celsius")
+click("Convert", "Now normal body temperature. Ninety-eight point six Fahrenheit is exactly thirty-seven degrees Celsius.")
+app.value_var.set("300")
+app.source_var.set("Kelvin")
+app.target_var.set("Fahrenheit")
+click("Convert", "Three hundred Kelvin, about a warm room, is eighty point three three degrees Fahrenheit. Notice that Kelvin has no degree sign.")
+app.value_var.set("-40")
+app.source_var.set("Celsius")
+app.target_var.set("Fahrenheit")
+click("Convert", "Minus forty is the one temperature that is the same on both scales, so the answer is minus forty point zero.")
+app.value_var.set("")
+click("Convert", "What if the field is empty? The program does not crash. The red message asks for a temperature value.")
+app.value_var.set("abc")
+click("Convert", "Text that is not a number gets its own message, asking for a valid number.")
+app.value_var.set("-500")
+click("Convert", "And minus five hundred Celsius is impossible, because nothing can be colder than absolute zero. The program says so.")
+app.value_var.set("37")
+app.target_var.set("Kelvin")
+click("Convert", "To finish, thirty-seven degrees Celsius is three hundred ten point one five Kelvin. That is the finished converter. Now let's see how every part of it is written.")
+</script>
+<script>
+(function(){
+var code=document.getElementById('full').textContent;
+var copy=document.getElementById('copy');
+copy.onclick=function(){navigator.clipboard.writeText(code).then(function(){copy.textContent='Copied';},function(){copy.textContent='Select the code to copy';});};
+document.getElementById('save').onclick=function(){
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([code],{type:'text/x-python'}));
+  a.download='temperature_converter.py';document.body.appendChild(a);a.click();a.remove();
+};
+})();
+</script>
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</body>
+</html>
