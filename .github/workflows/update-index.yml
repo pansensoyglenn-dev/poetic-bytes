@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-index
+  cancel-in-progress: false
+
 jobs:
   update-index:
     runs-on: ubuntu-latest
@@ -28,5 +32,12 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           rm -f index.html.bak
           git add index.html
-          git diff --cached --quiet || git commit -m "Auto-update index.html: publish finished lessons"
-          git push
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+          else
+            git commit -m "Auto-update index.html: publish finished lessons"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              sleep 5
+            done
+          fi
