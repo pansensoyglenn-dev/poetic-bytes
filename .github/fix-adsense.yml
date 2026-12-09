@@ -1,0 +1,43 @@
+name: Fix AdSense
+on:
+  workflow_dispatch:
+    inputs:
+      write:
+        description: "true = save changes, false = dry run"
+        default: "false"
+      pub:
+        description: "Publisher ID every page must use"
+        default: "ca-pub-6428799122405621"
+      add_snippet:
+        description: "Add the AdSense script to pages that lack it"
+        default: "true"
+      strip_units:
+        description: "Remove old ad boxes that use another account's slot"
+        default: "false"
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fix AdSense
+        run: |
+          FLAGS=""
+          if [ "${{ inputs.write }}" = "true" ]; then FLAGS="$FLAGS --write"; fi
+          if [ "${{ inputs.add_snippet }}" = "true" ]; then FLAGS="$FLAGS --add-snippet"; fi
+          if [ "${{ inputs.strip_units }}" = "true" ]; then FLAGS="$FLAGS --strip-units"; fi
+          python scripts/fix_adsense.py --pub "${{ inputs.pub }}" $FLAGS | tee out.txt
+          cat out.txt >> "$GITHUB_STEP_SUMMARY"
+          rm -f out.txt
+      - name: Commit
+        if: inputs.write == 'true'
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Fix AdSense publisher ID everywhere"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 3; done
