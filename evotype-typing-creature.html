@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVOTYPE: Build a Typing Creature That Evolves (HTML, CSS and JavaScript Line by Line)</title>
+<meta name="description" content="Build EVOTYPE, a tiny browser game where a creature evolves as you type. Full source, a live demo, a line-by-line explanation, and a Python port you can run.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://poetic-bytes.vercel.app/evotype-typing-creature.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="EVOTYPE: Build a Typing Creature That Evolves">
+<meta property="og:description" content="Build EVOTYPE, a tiny browser game where a creature evolves as you type. Full source, a live demo, a line-by-line explanation, and a Python port you can run.">
+<meta property="og:url" content="https://poetic-bytes.vercel.app/evotype-typing-creature.html">
+<meta name="theme-color" content="#0B121C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EVOTYPE: Build a Typing Creature That Evolves (HTML, CSS and JavaScript Line by Line)","description":"Build EVOTYPE, a tiny browser game where a creature evolves as you type. Full source, a live demo, a line-by-line explanation, and a Python port you can run.","datePublished":"2026-12-09","dateModified":"2026-12-09","mainEntityOfPage":"https://poetic-bytes.vercel.app/evotype-typing-creature.html","inLanguage":"en","author":{"@type":"Person","name":"Glenn Junsay Pansensoy"},"publisher":{"@type":"Organization","name":"Poetic Bytes"}}</script>
+<style>
+:root{--bg:#0B121C;--card:#111b2a;--ink:#dbe4ef;--faint:#8da0b6;--gold:#FFD966;--blue:#4B8BBE;--border:#22324a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.75;font-size:1.05rem}
+header.site{border-bottom:1px solid var(--border);padding:.9rem 1rem}
+header.site .in{max-width:46rem;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+header.site a{color:var(--ink);text-decoration:none}
+.brand{font-family:Syne,system-ui,sans-serif;font-weight:700;color:var(--gold)!important}
+nav a{margin-left:1rem;font-size:.9rem;color:var(--faint)!important}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1{font-family:Syne,system-ui,sans-serif;font-size:2rem;line-height:1.2;margin:.4rem 0 .6rem;color:#fff}
+h2{font-family:Syne,system-ui,sans-serif;font-size:1.45rem;line-height:1.3;margin:2.4rem 0 .6rem;color:var(--gold);scroll-margin-top:1rem}
+a{color:var(--blue)}
+.meta{color:var(--faint);font-size:.9rem}
+.lead{font-size:1.15rem}
+code,kbd{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:#0f1a2b;border:1px solid var(--border);padding:.05em .35em;border-radius:4px;overflow-wrap:anywhere}
+.codebox{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:1rem 0;background:#08101a}
+.codebar{display:flex;justify-content:space-between;align-items:center;background:#0f1a2b;padding:.25rem .6rem;font-size:.75rem;color:var(--faint);font-family:"JetBrains Mono",monospace}
+.codebox pre{margin:0;padding:.8rem;overflow-x:auto;font-size:.82rem;line-height:1.55}
+.codebox pre code{background:none;border:0;padding:0;font-size:inherit;overflow-wrap:normal}
+button{font:inherit;cursor:pointer}
+.copy,#runBtn{background:#16253a;color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:.2rem .7rem;font-size:.8rem}
+#runBtn{background:var(--gold);color:#111;border:0;font-weight:600;padding:.4rem 1rem;font-size:.9rem}
+.runbar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.6rem 0;font-size:.85rem;color:var(--faint)}
+.output{background:#000;color:#9be29b;border-radius:8px;padding:.8rem;min-height:3rem;white-space:pre-wrap;font-family:"JetBrains Mono",monospace;font-size:.82rem;margin:0}
+.demo{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:1rem 0}
+.demo iframe{width:100%;height:560px;border:0;display:block;background:#0f172a}
+.note{background:#1a2438;border-left:3px solid var(--gold);padding:.6rem .9rem;border-radius:4px;font-size:.95rem}
+.toc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.8rem 1.2rem;margin:1.5rem 0}
+.toc summary{cursor:pointer;font-weight:600;color:var(--gold)}
+.toc ol{margin:.6rem 0 0;padding-left:1.2rem;columns:1}
+.toc li{margin:.2rem 0}
+li{margin:.35rem 0}
+.q{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.8rem 1rem;margin:1rem 0}
+.q label{display:block;padding:.25rem 0;cursor:pointer}
+.q .ok{color:#7ee08a}.q .bad{color:#ff8a8a}
+footer{border-top:1px solid var(--border);margin-top:3rem;padding:1.2rem 1rem;color:var(--faint);font-size:.85rem;text-align:center}
+footer a{color:var(--faint);margin:0 .4rem}
+@media(max-width:600px){h1{font-size:1.6rem}.demo iframe{height:620px}}
+</style>
+</head>
+<body>
+<header class="site"><div class="in"><a class="brand" href="index.html">Poetic Bytes</a><nav><a href="index.html">Lessons</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></div></header>
+<main>
+<article>
+<h1>EVOTYPE: Build a Typing Creature That Evolves</h1>
+<p class="meta">By Glenn Junsay Pansensoy · December 9, 2026 · JavaScript · Beginner to intermediate · about 25 minutes</p>
+<p class="lead">Press a key and a tiny egg wobbles across a black box. Press a hundred more and it grows legs, eyes and a name nobody gave it. This lesson shows you exactly how that works, one line at a time.</p>
+<p>EVOTYPE is a complete game in about 200 lines of plain HTML, CSS and JavaScript. By the end of this page you will understand every line, and you will be able to change the creature into your own game. I wrote the explanations the way I wish someone had written them for me: short, concrete and honest about the weak spots.</p>
+<details class="toc"><summary>What is on this page</summary><ol><li><a href="#what">What is EVOTYPE, and why build it?</a></li><li><a href="#demo">Try it first: the live creature</a></li><li><a href="#why">Why should programmers learn this?</a></li><li><a href="#structure">How is the program organized?</a></li><li><a href="#html-css">Line by line: the HTML and CSS</a></li><li><a href="#data">Line by line: constants and data</a></li><li><a href="#helpers">Line by line: the helper functions</a></li><li><a href="#creature">Line by line: the creature and its rules</a></li><li><a href="#save">Line by line: saving and loading</a></li><li><a href="#render">Line by line: drawing the creature</a></li><li><a href="#loop">Line by line: the game loop and the keyboard</a></li><li><a href="#python">The same rules in Python (run it here)</a></li><li><a href="#improve">How can I improve EVOTYPE?</a></li><li><a href="#mistakes">What mistakes should I watch for?</a></li><li><a href="#quiz">Quick check: test yourself</a></li><li><a href="#source">The complete source code</a></li><li><a href="#summary">What did I learn from this?</a></li></ol></details>
+<section id="what"><h2>What is EVOTYPE, and why build it?</h2>
+<p>I wanted a program that rewards you for doing something you already do all day: typing. EVOTYPE is that program. It shows a small creature inside a black box. Every key you press feeds it. Every few presses it has a chance to evolve into a bigger, stranger form.</p>
+<p>It starts as an egg that looks like a lowercase <code>o</code>. It becomes a hatchling, then a curious little face, then a creature with legs, then one with <code>@</code> eyes, and finally a form the code calls <strong>UNKNOWN LIFEFORM</strong>. The whole thing is drawn with plain text characters. There are no images, no canvas and no libraries.</p>
+<p>The game is small, but it contains almost every idea you need for real interactive programs: stored state, random numbers, a repeating loop, keyboard events, drawing the screen from data, and saving progress between visits. That is why I picked it as a lesson.</p>
+<p>One honest note. Poetic Bytes is mostly about Python, and this page is written in JavaScript, because a browser can only run JavaScript natively. The ideas are the same in any language, so near the end I include a Python version of the creature's rules that you can run on this page.</p>
+</section>
+<section id="demo"><h2>Try it first: the live creature</h2>
+<p>Click inside the box below, then type. Press any printable key to feed it. Press <kbd>R</kbd> to reset (this means you cannot feed it the letter r, which I explain later).</p>
+<div class="demo"><iframe title="EVOTYPE live demo" sandbox="allow-scripts allow-same-origin" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;title&gt;EVOTYPE&lt;/title&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: &quot;Courier New&quot;, Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      letter-spacing: 4px;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    #grid {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 12px 16px;
+      line-height: 1.15;
+      font-size: 15px;
+      white-space: pre;
+      min-width: 520px;
+      min-height: 260px;
+      user-select: none;
+    }
+
+    .status {
+      margin-top: 18px;
+      width: 520px;
+      font-size: 0.95rem;
+    }
+
+    .status div {
+      display: flex;
+      margin: 3px 0;
+    }
+
+    .status .label {
+      width: 80px;
+      color: #64748b;
+    }
+
+    .status .value {
+      font-weight: bold;
+      color: #e2e8f0;
+    }
+
+    .hint {
+      margin-top: 16px;
+      color: #475569;
+      font-size: 0.85rem;
+    }
+
+    button {
+      margin-top: 14px;
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #334155;
+      color: #e2e8f0;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;EVOTYPE&lt;/h1&gt;
+  &lt;div class=&quot;subtitle&quot;&gt;A creature that evolves from your typing&lt;/div&gt;
+
+  &lt;div id=&quot;grid&quot;&gt;&lt;/div&gt;
+
+  &lt;div class=&quot;status&quot;&gt;
+    &lt;div&gt;&lt;span class=&quot;label&quot;&gt;GENOME:&lt;/span&gt; &lt;span class=&quot;value&quot; id=&quot;genome&quot;&gt;—&lt;/span&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;span class=&quot;label&quot;&gt;STAGE:&lt;/span&gt;  &lt;span class=&quot;value&quot; id=&quot;stage&quot;&gt;—&lt;/span&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;span class=&quot;label&quot;&gt;ENERGY:&lt;/span&gt; &lt;span class=&quot;value&quot; id=&quot;energy&quot;&gt;—&lt;/span&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;span class=&quot;label&quot;&gt;KEYS:&lt;/span&gt;   &lt;span class=&quot;value&quot; id=&quot;keys&quot;&gt;—&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;hint&quot;&gt;Type anything to feed it · Press R to reset&lt;/div&gt;
+  &lt;button onclick=&quot;resetCreature()&quot;&gt;Reset Creature&lt;/button&gt;
+
+  &lt;script&gt;
+    const WIDTH  = 48;
+    const HEIGHT = 16;
+
+    const COLORS = [
+      &quot;#c084fc&quot;,
+      &quot;#22d3ee&quot;,
+      &quot;#4ade80&quot;,
+      &quot;#facc15&quot;,
+      &quot;#f87171&quot;,
+      &quot;#60a5fa&quot;,
+      &quot;#f8fafc&quot;,
+    ];
+
+    const STAGES = [
+      &quot;EGG&quot;,
+      &quot;HATCHLING&quot;,
+      &quot;CURIOUS&quot;,
+      &quot;ADAPTED&quot;,
+      &quot;EVOLVED&quot;,
+      &quot;ASCENDED&quot;,
+      &quot;UNKNOWN LIFEFORM&quot;,
+    ];
+
+    const SHAPES = {
+      0: [&quot;  o  &quot;],
+      1: [&quot; o-o &quot;],
+      2: [&quot;&lt;o-o&gt;&quot;],
+      3: [&quot;&lt;o-o&gt;&quot;, &quot; | | &quot;],
+      4: [&quot;&lt;o-o&gt;&quot;, &quot;/| |\\&quot;, &quot; \\_/ &quot;],
+      5: [&quot;&lt;@-@&gt;&quot;, &quot;/| |\\&quot;, &quot; \\_*_/&quot;],
+      6: [&quot;&lt;@-@&gt;&quot;, &quot;/|~|\\&quot;, &quot; \\*_*_/&quot;, &quot;  ~~~ &quot;],
+    };
+
+    const STORAGE_KEY = &quot;evotype-creature&quot;;
+
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function randInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+    function now() { return Date.now() / 1000; }
+
+    function makeGenome() {
+      const L = &quot;ABCDEFGHIJKLMNOPQRSTUVWXYZ&quot;;
+      return Array.from({ length: 4 }, () =&gt; L[randInt(0, 25)] + randInt(0, 9)).join(&quot;-&quot;);
+    }
+
+    function newCreature() {
+      return {
+        x: 18.0,
+        y: 6.0,
+        stage: 0,
+        energy: 25,
+        genome: makeGenome(),
+        speed: 0.14,
+        particles: [],
+        lastMove: now(),
+        pressed: 0,
+      };
+    }
+
+    function evolve(c) {
+      c.stage = Math.min(c.stage + 1, 6);
+      c.genome = makeGenome();
+      c.energy = Math.min(100, c.energy + 30);
+      c.speed = 0.07 + Math.random() * 0.13;
+      c.particles = [];
+    }
+
+    function move(c) {
+      c.x += [-1, 0, 1][randInt(0, 2)];
+      c.y += [-1, 0, 1][randInt(0, 2)];
+      c.x = clamp(c.x, 0, WIDTH - 6);
+      c.y = clamp(c.y, 0, HEIGHT - 5);
+
+      for (const p of c.particles) {
+        p.x += Math.random() * 1.6 - 0.8;
+        p.y += Math.random() * 1.6 - 0.8;
+        p.life -= 1;
+      }
+      c.particles = c.particles.filter(p =&gt; p.life &gt; 0);
+      c.energy = Math.max(0, c.energy - 1);
+    }
+
+    function feed(c) {
+      c.energy = Math.min(100, c.energy + 3);
+      c.particles.push({
+        x: c.x + randInt(-4, 4),
+        y: c.y + randInt(-3, 3),
+        life: randInt(8, 16),
+      });
+    }
+
+    function saveCreature(c) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
+      } catch (e) {}
+    }
+
+    function loadCreature() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        const base = newCreature();
+        const c = Object.assign(base, data);
+        c.particles = (data.particles || []).map(p =&gt; ({
+          x: Number(p.x) || 0,
+          y: Number(p.y) || 0,
+          life: Number(p.life) || 0,
+        }));
+        return c;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let creature = loadCreature() || newCreature();
+
+    function tick() {
+      if (now() - creature.lastMove &gt; creature.speed) {
+        move(creature);
+        creature.lastMove = now();
+        saveCreature(creature);
+      }
+    }
+
+    const gridEl   = document.getElementById(&quot;grid&quot;);
+    const genomeEl = document.getElementById(&quot;genome&quot;);
+    const stageEl  = document.getElementById(&quot;stage&quot;);
+    const energyEl = document.getElementById(&quot;energy&quot;);
+    const keysEl   = document.getElementById(&quot;keys&quot;);
+
+    const PARTICLE_CHARS = &quot;.*+:o&quot;;
+
+    function render(c) {
+      const grid = Array.from({ length: HEIGHT }, () =&gt; Array(WIDTH).fill(&quot; &quot;));
+
+      const shape = SHAPES[Math.min(c.stage, 6)];
+      const ox = Math.floor(c.x);
+      const oy = Math.floor(c.y);
+
+      shape.forEach((line, dy) =&gt; {
+        for (let dx = 0; dx &lt; line.length; dx++) {
+          const ch = line[dx];
+          if (ch === &quot; &quot;) continue;
+          const px = ox + dx;
+          const py = oy + dy;
+          if (px &gt;= 0 &amp;&amp; px &lt; WIDTH &amp;&amp; py &gt;= 0 &amp;&amp; py &lt; HEIGHT) {
+            grid[py][px] = ch;
+          }
+        }
+      });
+
+      for (const p of c.particles) {
+        const px = Math.floor(p.x);
+        const py = Math.floor(p.y);
+        if (px &gt;= 0 &amp;&amp; px &lt; WIDTH &amp;&amp; py &gt;= 0 &amp;&amp; py &lt; HEIGHT) {
+          grid[py][px] = PARTICLE_CHARS[Math.floor(Math.random() * PARTICLE_CHARS.length)];
+        }
+      }
+
+      gridEl.textContent = grid.map(row =&gt; row.join(&quot;&quot;)).join(&quot;\n&quot;);
+      gridEl.style.color = COLORS[c.stage % COLORS.length];
+
+      genomeEl.textContent = c.genome;
+      stageEl.textContent  = `${c.stage} — ${STAGES[Math.min(c.stage, 6)]}`;
+      energyEl.textContent = `${c.energy}/100`;
+      keysEl.textContent   = c.pressed;
+    }
+
+    function loop() {
+      tick();
+      render(creature);
+      setTimeout(loop, 80);
+    }
+
+    function handleKey(key) {
+      if (!key || !/^[\x20-\x7E]$/.test(key)) return;
+
+      creature.pressed += 1;
+      feed(creature);
+
+      if (creature.pressed % 10 === 0 &amp;&amp; Math.random() &lt; 0.55) {
+        evolve(creature);
+      }
+
+      saveCreature(creature);
+    }
+
+    document.addEventListener(&quot;keydown&quot;, (e) =&gt; {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === &quot;r&quot; || e.key === &quot;R&quot;) {
+        resetCreature();
+        return;
+      }
+
+      if (e.key.length === 1 &amp;&amp; /[\x20-\x7E]/.test(e.key)) {
+        e.preventDefault();
+        handleKey(e.key);
+      }
+    });
+
+    function resetCreature() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      creature = newCreature();
+      render(creature);
+    }
+
+    render(creature);
+    loop();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe></div>
+<p class="note">On an iPad or phone, the on-screen keyboard does not send key events to a page that has no text field. Use a hardware keyboard, or open the page on a computer. In the final section I show a small fix for touch screens.</p>
+<p>Watch the numbers under the box. <strong>KEYS</strong> counts your presses. <strong>ENERGY</strong> goes up when you type and drains while the creature walks. <strong>GENOME</strong> changes at every evolution. <strong>STAGE</strong> tells you how far along it is.</p>
+</section>
+<section id="why"><h2>Why should programmers learn this?</h2>
+<p>A typing game sounds like a toy, but the skills inside it carry over to almost everything you will build.</p>
+<ul>
+<li><strong>State.</strong> The creature is one object that remembers its position, stage, energy and genome. Nearly every app is a set of state plus rules that change it.</li>
+<li><strong>Events.</strong> The program does nothing until you press a key. Reacting to events is how websites, apps and games work.</li>
+<li><strong>Loops.</strong> A timer redraws the screen about twelve times a second. That is the heartbeat of every game and animation.</li>
+<li><strong>Randomness.</strong> Movement, evolution and the genome all use chance. Controlled randomness makes programs feel alive.</li>
+<li><strong>Separation of data and drawing.</strong> The creature's shapes are just data. One small function turns data into pixels, or here, characters.</li>
+<li><strong>Persistence.</strong> The game saves itself in the browser, so your creature is still there tomorrow.</li>
+</ul>
+<p>If you can read and change this file, you can read and change most beginner game code. That is the real goal of the lesson.</p>
+</section>
+<section id="structure"><h2>How is the program organized?</h2>
+<p>The file has three parts, and the order matters.</p>
+<p><strong>First, HTML.</strong> It creates the page elements: a title, a box for the creature, four status lines, a hint and a button. The elements have <code>id</code> names so the script can find them.</p>
+<p><strong>Second, CSS.</strong> The <code>&lt;style&gt;</code> block sets colors, fonts and layout. It makes the page dark, centers everything and keeps the creature's characters lined up in a grid.</p>
+<p><strong>Third, JavaScript.</strong> The script holds the data (shapes, colors, stage names), the rules (move, feed, evolve), the saving code, the drawing code and the input code.</p>
+<p>Inside the script, I think of four jobs. <em>Data</em> is what exists. <em>Logic</em> is how it changes. <em>Render</em> is how it looks. <em>Input</em> is how you affect it. Keeping those jobs in separate functions is the most useful habit in this file. When something breaks, you know which job to check.</p>
+</section>
+<section id="html-css"><h2>Line by line: the HTML and CSS</h2>
+<p>Here is the top of the page. I will go through the parts that matter.</p>
+<div class="codebox"><div class="codebar"><span>html</span><button class="copy" type="button">Copy</button></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title&gt;EVOTYPE&lt;/title&gt;</code></pre></div>
+<p><code>&lt;!DOCTYPE html&gt;</code> tells the browser this is a modern HTML page. <code>lang="en"</code> says the text is English, which helps screen readers. The <code>charset</code> line makes sure characters such as the em dash in the stage label display correctly. The <code>viewport</code> line stops phones from zooming the page out to a desktop width.</p>
+<div class="codebox"><div class="codebar"><span>css</span><button class="copy" type="button">Copy</button></div><pre><code>body {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: "Courier New", Courier, monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}</code></pre></div>
+<p>The body gets a dark blue background and light text. The font is monospace, which means every character has the same width. That matters a lot here, because the creature is drawn with characters on a grid. If letters had different widths, the creature would wobble and break apart.</p>
+<p><code>display: flex</code> with <code>flex-direction: column</code> stacks the items from top to bottom. <code>align-items: center</code> centers them left to right, and <code>justify-content: center</code> centers the stack up and down. <code>min-height: 100vh</code> makes the body at least as tall as the window so that centering works.</p>
+<div class="codebox"><div class="codebar"><span>css</span><button class="copy" type="button">Copy</button></div><pre><code>#grid {
+  background: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 12px 16px;
+  line-height: 1.15;
+  font-size: 15px;
+  white-space: pre;
+  min-width: 520px;
+  min-height: 260px;
+  user-select: none;
+}</code></pre></div>
+<p>This is the creature's box. The key line is <code>white-space: pre</code>. Normally HTML squashes extra spaces and ignores line breaks. With <code>pre</code>, every space and every new line is kept exactly as the script wrote it. Without this line the creature would collapse into one messy line.</p>
+<p><code>line-height: 1.15</code> keeps the rows close together. <code>user-select: none</code> stops you from highlighting the creature by accident while you type.</p>
+<p>One weakness: <code>min-width: 520px</code> is wider than many phone screens. On a small device the page will scroll sideways. Changing it to <code>max-width: 100%</code> fixes that, and I list it again in the improvements section.</p>
+<p>The <code>.status</code> rules use flex rows with a fixed-width gray label and a bold value. The <code>button:hover</code> rule changes the button color when the pointer is over it. These are cosmetic, but good examples of small, readable CSS.</p>
+</section>
+<section id="data"><h2>Line by line: constants and data</h2>
+<p>The script starts with the facts the rest of the code relies on.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>const WIDTH  = 48;
+const HEIGHT = 16;</code></pre></div>
+<p>The world is 48 characters wide and 16 rows tall. I use <code>const</code> because these numbers should never change while the program runs. Putting them at the top means I can resize the world by editing two lines instead of hunting through the file.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>const COLORS = [
+  "#c084fc", "#22d3ee", "#4ade80", "#facc15",
+  "#f87171", "#60a5fa", "#f8fafc",
+];</code></pre></div>
+<p>Seven colors, one for each stage. Later the code picks <code>COLORS[stage]</code>, so the creature changes color every time it evolves. The trailing comma after the last item is allowed in JavaScript and makes it easier to add more.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>const STAGES = [
+  "EGG", "HATCHLING", "CURIOUS", "ADAPTED",
+  "EVOLVED", "ASCENDED", "UNKNOWN LIFEFORM",
+];</code></pre></div>
+<p>The names of the seven stages. Stage 0 is the egg and stage 6 is the final form. Because arrays count from zero, the stage number is also the position in the list.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>const SHAPES = {
+  0: ["  o  "],
+  1: [" o-o "],
+  2: ["&lt;o-o&gt;"],
+  3: ["&lt;o-o&gt;", " | | "],
+  4: ["&lt;o-o&gt;", "/| |\\", " \\_/ "],
+  5: ["&lt;@-@&gt;", "/| |\\", " \\_*_/"],
+  6: ["&lt;@-@&gt;", "/|~|\\", " \\*_*_/", "  ~~~ "],
+};</code></pre></div>
+<p>This object is the heart of the art. Each key is a stage number, and each value is a list of text rows. A higher stage has more rows, so the creature literally grows taller.</p>
+<p>Notice the double backslashes. In a JavaScript string, a backslash starts an escape code such as <code>\n</code> for a new line. To draw one real backslash, you must write two. So <code>"/| |\\"</code> displays as <code>/| |\</code>. Forgetting this is one of the most common bugs when drawing ASCII art in code.</p>
+<p>Also notice that the shapes are data, not drawing instructions. To add a new stage, I only add a new entry. I do not touch the rendering code.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>const STORAGE_KEY = "evotype-creature";</code></pre></div>
+<p>The name under which the creature is saved in the browser. Using one named constant avoids typing the same string in three places and misspelling it in one.</p>
+</section>
+<section id="helpers"><h2>Line by line: the helper functions</h2>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function randInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function now() { return Date.now() / 1000; }</code></pre></div>
+<p>Three tiny tools that the rest of the code uses constantly.</p>
+<p><strong><code>clamp</code></strong> forces a number to stay inside a range. <code>Math.min(hi, v)</code> caps the value at the top. <code>Math.max(lo, ...)</code> then raises it to at least the bottom. The creature uses it so it can never walk outside the box.</p>
+<p><strong><code>randInt</code></strong> returns a whole number between <code>a</code> and <code>b</code>, including both ends. <code>Math.random()</code> gives a decimal from 0 up to (but not including) 1. Multiplying by <code>(b - a + 1)</code> stretches it to the right size. <code>Math.floor</code> rounds down, and adding <code>a</code> shifts it into place. For example, <code>randInt(0, 9)</code> returns 0 through 9.</p>
+<p><strong><code>now</code></strong> returns the current time in seconds. <code>Date.now()</code> is in milliseconds, so dividing by 1000 gives seconds. I like seconds because the creature's speed is a small number of seconds, such as 0.14.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>function makeGenome() {
+  const L = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  return Array.from({ length: 4 }, () =&gt; L[randInt(0, 25)] + randInt(0, 9)).join("-");
+}</code></pre></div>
+<p>This builds a code such as <code>K2-M0-C8-D5</code>. <code>Array.from({ length: 4 }, fn)</code> creates a list of four items by calling the function four times. Each call picks a random letter by using a random position from 0 to 25, then adds a random digit. Finally <code>.join("-")</code> glues the four pieces together with dashes.</p>
+<p>The genome does not change how the creature behaves. It is a fun label, like a serial number, that gives every evolution a feeling of being new.</p>
+</section>
+<section id="creature"><h2>Line by line: the creature and its rules</h2>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>function newCreature() {
+  return {
+    x: 18.0, y: 6.0,
+    stage: 0,
+    energy: 25,
+    genome: makeGenome(),
+    speed: 0.14,
+    particles: [],
+    lastMove: now(),
+    pressed: 0,
+  };
+}</code></pre></div>
+<p>A function that returns a brand new creature object. Everything the game needs to remember lives in this one object: where it is (<code>x</code>, <code>y</code>), how evolved it is (<code>stage</code>), its <code>energy</code>, its <code>genome</code>, how often it moves (<code>speed</code>, in seconds), the little sparkles around it (<code>particles</code>), when it last moved (<code>lastMove</code>) and how many keys you have pressed (<code>pressed</code>).</p>
+<p>Because the state is one object, saving the game is easy: save the object. That design choice pays off in the next section.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>function evolve(c) {
+  c.stage = Math.min(c.stage + 1, 6);
+  c.genome = makeGenome();
+  c.energy = Math.min(100, c.energy + 30);
+  c.speed = 0.07 + Math.random() * 0.13;
+  c.particles = [];
+}</code></pre></div>
+<p><code>evolve</code> takes a creature <code>c</code> and changes it directly. The stage goes up by one but is capped at 6 with <code>Math.min</code>. A new genome is made. Energy rises by 30 but never above 100. The speed is set to a random value between 0.07 and 0.20 seconds, so every evolved creature has its own pace. The sparkles are cleared for a fresh start.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>function move(c) {
+  c.x += [-1, 0, 1][randInt(0, 2)];
+  c.y += [-1, 0, 1][randInt(0, 2)];
+  c.x = clamp(c.x, 0, WIDTH - 6);
+  c.y = clamp(c.y, 0, HEIGHT - 5);
+  ...
+  c.energy = Math.max(0, c.energy - 1);
+}</code></pre></div>
+<p>This is a <em>random walk</em>. Each step the creature adds -1, 0 or +1 to x and the same to y. The expression <code>[-1, 0, 1][randInt(0, 2)]</code> builds a three-item list and picks one item by a random position. Then <code>clamp</code> keeps it inside the box. The limits <code>WIDTH - 6</code> and <code>HEIGHT - 5</code> leave room for the creature's own size, so its body does not hang off the edge.</p>
+<p>The lines I replaced with <code>...</code> move the sparkles. Each sparkle drifts a random amount up to 0.8 in each direction, loses one point of life, and the list is then filtered so that only sparkles with life left remain. Last, the creature burns one energy point per step, never going below zero.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>function feed(c) {
+  c.energy = Math.min(100, c.energy + 3);
+  c.particles.push({ x: c.x + randInt(-4, 4), y: c.y + randInt(-3, 3), life: randInt(8, 16) });
+}</code></pre></div>
+<p>Feeding adds 3 energy and creates one new sparkle near the creature. Each sparkle is a tiny object with a position and a lifetime of 8 to 16 steps. Type quickly and you will see a cloud of sparkles appear around it.</p>
+<p>One thing I want you to notice: <strong>energy never affects anything</strong>. It is only displayed. That is a real gap in the game, and it is a good first thing to improve. I suggest ideas below.</p>
+</section>
+<section id="save"><h2>Line by line: saving and loading</h2>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>function saveCreature(c) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
+  } catch (e) {}
+}</code></pre></div>
+<p><code>localStorage</code> is a small storage space the browser gives each website. It can only hold text, so <code>JSON.stringify</code> converts the creature object into a text string first. The <code>try/catch</code> wrapper matters. Storage can be blocked in private windows or when the disk is full, and without the wrapper one failure would crash the whole game. Here, a failed save is quietly ignored and the game keeps running.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>function loadCreature() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    const base = newCreature();
+    const c = Object.assign(base, data);
+    c.particles = (data.particles || []).map(p =&gt; ({
+      x: Number(p.x) || 0, y: Number(p.y) || 0, life: Number(p.life) || 0,
+    }));
+    return c;
+  } catch (e) {
+    return null;
+  }
+}</code></pre></div>
+<p>Loading reverses the process. If nothing was saved, the function returns <code>null</code>. Otherwise <code>JSON.parse</code> turns the text back into an object.</p>
+<p>The clever part is <code>Object.assign(base, data)</code>. It starts with a fresh default creature and copies the saved values on top. If an older save is missing a field, such as <code>pressed</code>, the default fills the gap. This keeps old saves working when you add new features.</p>
+<p>Then the sparkles are cleaned. Saved data comes from outside the program, so the code does not trust it. <code>Number(p.x) || 0</code> turns each value into a number and falls back to 0 if it is not valid. That small habit, checking data that comes from outside, prevents a lot of strange bugs.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>let creature = loadCreature() || newCreature();</code></pre></div>
+<p>The <code>||</code> operator means "use the left side if it exists, otherwise the right side". So the game uses the saved creature when there is one and a fresh egg when there is not.</p>
+</section>
+<section id="render"><h2>Line by line: drawing the creature</h2>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>function render(c) {
+  const grid = Array.from({ length: HEIGHT }, () =&gt; Array(WIDTH).fill(" "));</code></pre></div>
+<p>Rendering begins by building an empty screen: a list of 16 rows, where each row is a list of 48 spaces. Think of it as a blank sheet of graph paper. The creature is not drawn on the page yet. It is drawn into this list first.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>  const shape = SHAPES[Math.min(c.stage, 6)];
+  const ox = Math.floor(c.x);
+  const oy = Math.floor(c.y);
+
+  shape.forEach((line, dy) =&gt; {
+    for (let dx = 0; dx &lt; line.length; dx++) {
+      const ch = line[dx];
+      if (ch === " ") continue;
+      const px = ox + dx;
+      const py = oy + dy;
+      if (px &gt;= 0 &amp;&amp; px &lt; WIDTH &amp;&amp; py &gt;= 0 &amp;&amp; py &lt; HEIGHT) {
+        grid[py][px] = ch;
+      }
+    }
+  });</code></pre></div>
+<p>It looks up the shape for the current stage, then rounds the creature's position down to whole cells with <code>Math.floor</code>. The outer <code>forEach</code> visits each row of the shape, and <code>dy</code> is the row number. The inner loop visits each character in that row, and <code>dx</code> is the column number.</p>
+<p>Spaces are skipped with <code>continue</code>, so the creature's empty gaps do not erase anything behind it. For every real character the code works out its screen position (<code>px</code>, <code>py</code>) and writes it into the grid. The bounds check on the last line makes sure nothing is written outside the screen. Interesting detail: the widest shape is seven characters, and the creature can stand at x = 42, so a character can fall past column 47 and is simply cut off instead of causing an error. That check is what makes it safe.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>  for (const p of c.particles) {
+    const px = Math.floor(p.x);
+    const py = Math.floor(p.y);
+    if (px &gt;= 0 &amp;&amp; px &lt; WIDTH &amp;&amp; py &gt;= 0 &amp;&amp; py &lt; HEIGHT) {
+      grid[py][px] = PARTICLE_CHARS[Math.floor(Math.random() * PARTICLE_CHARS.length)];
+    }
+  }</code></pre></div>
+<p>Sparkles are drawn after the creature, so they appear on top of it. Each one picks a random character from <code>".*+:o"</code> every frame. That is why the sparkles flicker: the same sparkle looks different in each frame.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>  gridEl.textContent = grid.map(row =&gt; row.join("")).join("\n");
+  gridEl.style.color = COLORS[c.stage % COLORS.length];
+
+  genomeEl.textContent = c.genome;
+  stageEl.textContent  = `${c.stage} — ${STAGES[Math.min(c.stage, 6)]}`;
+  energyEl.textContent = `${c.energy}/100`;
+  keysEl.textContent   = c.pressed;
+}</code></pre></div>
+<p>Finally the grid becomes text. Each row is joined into one string, and the rows are joined with new-line characters. That one big string is placed in the box with <code>textContent</code>, which is also the safe choice because it never treats the text as HTML. The color is picked from the list, and <code>% COLORS.length</code> wraps the number around so it can never run off the end. The four status lines are updated with a template string, where <code>${...}</code> inserts a value into the text.</p>
+</section>
+<section id="loop"><h2>Line by line: the game loop and the keyboard</h2>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>function tick() {
+  if (now() - creature.lastMove &gt; creature.speed) {
+    move(creature);
+    creature.lastMove = now();
+    saveCreature(creature);
+  }
+}
+
+function loop() {
+  tick();
+  render(creature);
+  setTimeout(loop, 80);
+}</code></pre></div>
+<p>This is the heartbeat. <code>loop</code> runs one update, draws the screen, then asks the browser to call it again in 80 milliseconds. That is about 12 frames per second, which is plenty for text.</p>
+<p><code>tick</code> decides whether the creature should move on this frame. It compares the time since the last move with the creature's <code>speed</code>. A fast creature (0.07 seconds) moves almost every frame. A slow one (0.14 seconds) moves every other frame. The creature moves on its own time, not on every redraw, and that idea, separating game time from frame time, appears in every serious game engine.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>function handleKey(key) {
+  if (!key || !/^[\x20-\x7E]$/.test(key)) return;
+
+  creature.pressed += 1;
+  feed(creature);
+
+  if (creature.pressed % 10 === 0 &amp;&amp; Math.random() &lt; 0.55) {
+    evolve(creature);
+  }
+  saveCreature(creature);
+}</code></pre></div>
+<p>This is where typing becomes growth. The first line rejects anything that is not a single printable character. The pattern <code>[\x20-\x7E]</code> covers the space bar up to the tilde, which is every normal keyboard symbol. Keys such as Shift or Enter are ignored.</p>
+<p>Then the counter goes up and the creature is fed. The evolution rule is the most important line in the game: <code>pressed % 10 === 0</code> is true only on every tenth key, and <code>Math.random() &lt; 0.55</code> gives a 55 percent chance. So at each multiple of ten there is a coin flip that lands on evolve a little more than half the time.</p>
+<p>How long does it take to reach the final form? Each attempt costs ten keys and succeeds 55 percent of the time, so one evolution needs about 18 keys on average, and six evolutions need about 109. I simulated it in Python 2,000 times and the average came out at 108, which matches. You can change 0.55 to tune the difficulty.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>document.addEventListener("keydown", (e) =&gt; {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+  if (e.key === "r" || e.key === "R") {
+    resetCreature();
+    return;
+  }
+  if (e.key.length === 1 &amp;&amp; /[\x20-\x7E]/.test(e.key)) {
+    e.preventDefault();
+    handleKey(e.key);
+  }
+});</code></pre></div>
+<p>This listens for every key press on the whole page. Shortcuts that use Ctrl, Cmd or Alt are ignored, so copy and paste still work. The letter R is checked first and resets the creature, which is why you cannot feed it an R. <code>e.key.length === 1</code> filters out names such as "Enter" or "ArrowUp". <code>e.preventDefault()</code> stops the browser from doing its normal thing, such as scrolling when you press the space bar.</p>
+<div class="codebox"><div class="codebar"><span>javascript</span><button class="copy" type="button">Copy</button></div><pre><code>function resetCreature() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  creature = newCreature();
+  render(creature);
+}
+
+render(creature);
+loop();</code></pre></div>
+<p>Reset deletes the saved data, makes a new egg and redraws at once. The last two lines start everything: draw once so the screen is never empty, then begin the loop.</p>
+</section>
+<section id="python"><h2>The same rules in Python (run it here)</h2>
+<p>Since this site teaches Python, here is the creature's logic rewritten in Python. I left out the drawing, because the rules are the interesting part. The code below plays the game by simulating key presses, prints each evolution, and then measures how many keys it takes on average.</p>
+<p>Compare it with the JavaScript. A JavaScript object becomes a Python dictionary. <code>Math.random()</code> becomes <code>random.random()</code>. <code>Math.min</code> and <code>Math.max</code> become <code>min</code> and <code>max</code>. The structure is almost identical, which shows that the skill is in the thinking, not in the language.</p>
+<div class="runner" id="runner">
+<div class="codebox"><div class="codebar"><span>python</span><button class="copy" type="button">Copy</button></div><pre><code>import random
+
+WIDTH, HEIGHT = 48, 16
+STAGES = ["EGG", "HATCHLING", "CURIOUS", "ADAPTED", "EVOLVED", "ASCENDED", "UNKNOWN LIFEFORM"]
+
+def clamp(v, lo, hi):
+    return max(lo, min(hi, v))
+
+def make_genome():
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    return "-".join(random.choice(letters) + str(random.randint(0, 9)) for _ in range(4))
+
+def new_creature():
+    return {"x": 18, "y": 6, "stage": 0, "energy": 25,
+            "genome": make_genome(), "speed": 0.14, "pressed": 0}
+
+def evolve(c):
+    c["stage"] = min(c["stage"] + 1, 6)
+    c["genome"] = make_genome()
+    c["energy"] = min(100, c["energy"] + 30)
+    c["speed"] = 0.07 + random.random() * 0.13
+
+def press_key(c):
+    c["pressed"] += 1
+    c["energy"] = min(100, c["energy"] + 3)
+    if c["pressed"] % 10 == 0 and random.random() &lt; 0.55:
+        evolve(c)
+
+def move(c):
+    c["x"] = clamp(c["x"] + random.choice([-1, 0, 1]), 0, WIDTH - 6)
+    c["y"] = clamp(c["y"] + random.choice([-1, 0, 1]), 0, HEIGHT - 5)
+    c["energy"] = max(0, c["energy"] - 1)
+
+random.seed(7)
+pet = new_creature()
+print("Start:", STAGES[pet["stage"]], pet["genome"])
+last = 0
+while pet["stage"] &lt; 6:
+    press_key(pet)
+    if pet["stage"] != last:
+        last = pet["stage"]
+        print(f"key {pet['pressed']:&gt;3}: stage {last} - {STAGES[last]} ({pet['genome']})")
+
+for _ in range(10):
+    move(pet)
+print("After 10 moves it is at", (pet["x"], pet["y"]))
+
+def keys_to_finish():
+    c = new_creature()
+    while c["stage"] &lt; 6:
+        press_key(c)
+    return c["pressed"]
+
+runs = [keys_to_finish() for _ in range(2000)]
+print("Average keys to reach stage 6:", round(sum(runs) / len(runs)))</code></pre></div>
+<div class="runbar"><button id="runBtn" type="button">Run Python</button><span id="runStatus">First run downloads Python (about 10 MB).</span></div>
+<pre class="output" id="runOut" aria-live="polite"></pre>
+</div>
+<p>The seed line, <code>random.seed(7)</code>, makes the first part of the output the same every time so you can compare your results. Delete it and the numbers will change on every run, as they do in the real game.</p>
+</section>
+<section id="improve"><h2>How can I improve EVOTYPE?</h2>
+<p>The best way to learn is to break and extend it. Here are ideas, from easy to harder.</p>
+<ul>
+<li><strong>Fix the phone layout.</strong> Change <code>min-width: 520px</code> on <code>#grid</code> to <code>max-width: 100%</code>, and give <code>.status</code> the same treatment.</li>
+<li><strong>Make energy matter.</strong> Slow the creature down when energy is low, or stop evolution at zero energy.</li>
+<li><strong>Support touch screens.</strong> Add a hidden <code>&lt;input&gt;</code> that gets focus on tap, then listen to its <code>input</code> event instead of <code>keydown</code>.</li>
+<li><strong>Use a better timer.</strong> Replace <code>setTimeout</code> with <code>requestAnimationFrame</code> for smoother, battery-friendly animation.</li>
+<li><strong>Add stages.</strong> Add entries to <code>SHAPES</code>, <code>COLORS</code> and <code>STAGES</code>, then raise the <code>6</code> limits. Better: replace the number 6 with <code>STAGES.length - 1</code> so it updates itself.</li>
+<li><strong>Reward typing speed.</strong> Record the time between keys and give a bonus for a fast rhythm.</li>
+<li><strong>Free the letter R.</strong> Use <kbd>Escape</kbd> to reset instead.</li>
+</ul>
+<p>Each change touches only one part of the program, which proves the data, logic, render and input split was worth it.</p>
+</section>
+<section id="mistakes"><h2>What mistakes should I watch for?</h2>
+<ul>
+<li><strong>Single backslashes in strings.</strong> Writing <code>"/| |\"</code> (one backslash before the closing quote) breaks the string. Use <code>\\</code> for each one you want to see.</li>
+<li><strong>Proportional fonts.</strong> If you remove the monospace font, the creature will not line up.</li>
+<li><strong>Forgetting <code>white-space: pre</code>.</strong> All the rows will run together.</li>
+<li><strong>Trusting saved data.</strong> Always clean what you load, as <code>loadCreature</code> does.</li>
+<li><strong>Changing the world size without checking the shapes.</strong> The <code>- 6</code> and <code>- 5</code> in <code>move</code> depend on how big the creature is.</li>
+<li><strong>Testing in a private window.</strong> Saving may silently fail there, and the creature will reset every visit.</li>
+</ul>
+</section>
+<section id="quiz"><h2>Quick check: test yourself</h2><p>Pick an answer to see the explanation.</p><div id="quiz"><div class="q" data-ans="1"><p><strong>1. Which line makes the creature's rows stay as separate lines instead of collapsing?</strong></p><label><input type="radio" name="q0" value="0"> display: flex</label><label><input type="radio" name="q0" value="1"> white-space: pre</label><label><input type="radio" name="q0" value="2"> line-height: 1.15</label><p class="why" hidden>white-space: pre keeps spaces and line breaks exactly as written.</p></div><div class="q" data-ans="1"><p><strong>2. About how many key presses does it take, on average, to reach the final stage?</strong></p><label><input type="radio" name="q1" value="0"> About 20</label><label><input type="radio" name="q1" value="1"> About 109</label><label><input type="radio" name="q1" value="2"> About 600</label><p class="why" hidden>Each evolution needs about 18 keys on average, so six need about 109.</p></div><div class="q" data-ans="1"><p><strong>3. Why does loadCreature start from newCreature() and copy the saved data on top?</strong></p><label><input type="radio" name="q2" value="0"> It makes loading faster</label><label><input type="radio" name="q2" value="1"> So missing fields get default values</label><label><input type="radio" name="q2" value="2"> Because localStorage cannot store objects</label><p class="why" hidden>Object.assign fills any field missing from an old save with a default.</p></div></div></section>
+<section id="source"><h2>The complete source code</h2>
+<p>Here is the whole file in one piece. Save it as <code>evotype.html</code> and open it in any browser. It needs no internet connection and no installation.</p>
+<div class="codebox"><div class="codebar"><span>html</span><button class="copy" type="button">Copy</button></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title&gt;EVOTYPE&lt;/title&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      letter-spacing: 4px;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    #grid {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 12px 16px;
+      line-height: 1.15;
+      font-size: 15px;
+      white-space: pre;
+      min-width: 520px;
+      min-height: 260px;
+      user-select: none;
+    }
+
+    .status {
+      margin-top: 18px;
+      width: 520px;
+      font-size: 0.95rem;
+    }
+
+    .status div {
+      display: flex;
+      margin: 3px 0;
+    }
+
+    .status .label {
+      width: 80px;
+      color: #64748b;
+    }
+
+    .status .value {
+      font-weight: bold;
+      color: #e2e8f0;
+    }
+
+    .hint {
+      margin-top: 16px;
+      color: #475569;
+      font-size: 0.85rem;
+    }
+
+    button {
+      margin-top: 14px;
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #334155;
+      color: #e2e8f0;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;EVOTYPE&lt;/h1&gt;
+  &lt;div class="subtitle"&gt;A creature that evolves from your typing&lt;/div&gt;
+
+  &lt;div id="grid"&gt;&lt;/div&gt;
+
+  &lt;div class="status"&gt;
+    &lt;div&gt;&lt;span class="label"&gt;GENOME:&lt;/span&gt; &lt;span class="value" id="genome"&gt;—&lt;/span&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;span class="label"&gt;STAGE:&lt;/span&gt;  &lt;span class="value" id="stage"&gt;—&lt;/span&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;span class="label"&gt;ENERGY:&lt;/span&gt; &lt;span class="value" id="energy"&gt;—&lt;/span&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;span class="label"&gt;KEYS:&lt;/span&gt;   &lt;span class="value" id="keys"&gt;—&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class="hint"&gt;Type anything to feed it · Press R to reset&lt;/div&gt;
+  &lt;button onclick="resetCreature()"&gt;Reset Creature&lt;/button&gt;
+
+  &lt;script&gt;
+    const WIDTH  = 48;
+    const HEIGHT = 16;
+
+    const COLORS = [
+      "#c084fc",
+      "#22d3ee",
+      "#4ade80",
+      "#facc15",
+      "#f87171",
+      "#60a5fa",
+      "#f8fafc",
+    ];
+
+    const STAGES = [
+      "EGG",
+      "HATCHLING",
+      "CURIOUS",
+      "ADAPTED",
+      "EVOLVED",
+      "ASCENDED",
+      "UNKNOWN LIFEFORM",
+    ];
+
+    const SHAPES = {
+      0: ["  o  "],
+      1: [" o-o "],
+      2: ["&lt;o-o&gt;"],
+      3: ["&lt;o-o&gt;", " | | "],
+      4: ["&lt;o-o&gt;", "/| |\\", " \\_/ "],
+      5: ["&lt;@-@&gt;", "/| |\\", " \\_*_/"],
+      6: ["&lt;@-@&gt;", "/|~|\\", " \\*_*_/", "  ~~~ "],
+    };
+
+    const STORAGE_KEY = "evotype-creature";
+
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function randInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+    function now() { return Date.now() / 1000; }
+
+    function makeGenome() {
+      const L = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      return Array.from({ length: 4 }, () =&gt; L[randInt(0, 25)] + randInt(0, 9)).join("-");
+    }
+
+    function newCreature() {
+      return {
+        x: 18.0,
+        y: 6.0,
+        stage: 0,
+        energy: 25,
+        genome: makeGenome(),
+        speed: 0.14,
+        particles: [],
+        lastMove: now(),
+        pressed: 0,
+      };
+    }
+
+    function evolve(c) {
+      c.stage = Math.min(c.stage + 1, 6);
+      c.genome = makeGenome();
+      c.energy = Math.min(100, c.energy + 30);
+      c.speed = 0.07 + Math.random() * 0.13;
+      c.particles = [];
+    }
+
+    function move(c) {
+      c.x += [-1, 0, 1][randInt(0, 2)];
+      c.y += [-1, 0, 1][randInt(0, 2)];
+      c.x = clamp(c.x, 0, WIDTH - 6);
+      c.y = clamp(c.y, 0, HEIGHT - 5);
+
+      for (const p of c.particles) {
+        p.x += Math.random() * 1.6 - 0.8;
+        p.y += Math.random() * 1.6 - 0.8;
+        p.life -= 1;
+      }
+      c.particles = c.particles.filter(p =&gt; p.life &gt; 0);
+      c.energy = Math.max(0, c.energy - 1);
+    }
+
+    function feed(c) {
+      c.energy = Math.min(100, c.energy + 3);
+      c.particles.push({
+        x: c.x + randInt(-4, 4),
+        y: c.y + randInt(-3, 3),
+        life: randInt(8, 16),
+      });
+    }
+
+    function saveCreature(c) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
+      } catch (e) {}
+    }
+
+    function loadCreature() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        const base = newCreature();
+        const c = Object.assign(base, data);
+        c.particles = (data.particles || []).map(p =&gt; ({
+          x: Number(p.x) || 0,
+          y: Number(p.y) || 0,
+          life: Number(p.life) || 0,
+        }));
+        return c;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let creature = loadCreature() || newCreature();
+
+    function tick() {
+      if (now() - creature.lastMove &gt; creature.speed) {
+        move(creature);
+        creature.lastMove = now();
+        saveCreature(creature);
+      }
+    }
+
+    const gridEl   = document.getElementById("grid");
+    const genomeEl = document.getElementById("genome");
+    const stageEl  = document.getElementById("stage");
+    const energyEl = document.getElementById("energy");
+    const keysEl   = document.getElementById("keys");
+
+    const PARTICLE_CHARS = ".*+:o";
+
+    function render(c) {
+      const grid = Array.from({ length: HEIGHT }, () =&gt; Array(WIDTH).fill(" "));
+
+      const shape = SHAPES[Math.min(c.stage, 6)];
+      const ox = Math.floor(c.x);
+      const oy = Math.floor(c.y);
+
+      shape.forEach((line, dy) =&gt; {
+        for (let dx = 0; dx &lt; line.length; dx++) {
+          const ch = line[dx];
+          if (ch === " ") continue;
+          const px = ox + dx;
+          const py = oy + dy;
+          if (px &gt;= 0 &amp;&amp; px &lt; WIDTH &amp;&amp; py &gt;= 0 &amp;&amp; py &lt; HEIGHT) {
+            grid[py][px] = ch;
+          }
+        }
+      });
+
+      for (const p of c.particles) {
+        const px = Math.floor(p.x);
+        const py = Math.floor(p.y);
+        if (px &gt;= 0 &amp;&amp; px &lt; WIDTH &amp;&amp; py &gt;= 0 &amp;&amp; py &lt; HEIGHT) {
+          grid[py][px] = PARTICLE_CHARS[Math.floor(Math.random() * PARTICLE_CHARS.length)];
+        }
+      }
+
+      gridEl.textContent = grid.map(row =&gt; row.join("")).join("\n");
+      gridEl.style.color = COLORS[c.stage % COLORS.length];
+
+      genomeEl.textContent = c.genome;
+      stageEl.textContent  = `${c.stage} — ${STAGES[Math.min(c.stage, 6)]}`;
+      energyEl.textContent = `${c.energy}/100`;
+      keysEl.textContent   = c.pressed;
+    }
+
+    function loop() {
+      tick();
+      render(creature);
+      setTimeout(loop, 80);
+    }
+
+    function handleKey(key) {
+      if (!key || !/^[\x20-\x7E]$/.test(key)) return;
+
+      creature.pressed += 1;
+      feed(creature);
+
+      if (creature.pressed % 10 === 0 &amp;&amp; Math.random() &lt; 0.55) {
+        evolve(creature);
+      }
+
+      saveCreature(creature);
+    }
+
+    document.addEventListener("keydown", (e) =&gt; {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === "r" || e.key === "R") {
+        resetCreature();
+        return;
+      }
+
+      if (e.key.length === 1 &amp;&amp; /[\x20-\x7E]/.test(e.key)) {
+        e.preventDefault();
+        handleKey(e.key);
+      }
+    });
+
+    function resetCreature() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      creature = newCreature();
+      render(creature);
+    }
+
+    render(creature);
+    loop();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+</section>
+<section id="summary"><h2>What did I learn from this?</h2>
+<p>EVOTYPE is about 200 lines, and it taught me that a small program can still contain every important idea: data, rules, drawing, input, timing and saving. The creature is just an object. The shapes are just text. The evolution is just a counter and a coin flip. Nothing in it is magic, and that is exactly why it is a good place to learn.</p>
+<p>My advice is to change one number, reload the page and watch what happens. Then change a shape. Then add a stage. When you can predict the result before you reload, you understand the code.</p>
+<p>If you build your own version, I would love to see it. You can reach me through the contact page.</p>
+</section>
+</article>
+</main>
+<footer>
+<p><a href="index.html">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="cookies.html">Cookies</a><a href="about.html">About</a><a href="contact.html">Contact</a></p>
+<p>© 2026 Poetic Bytes · Glenn Junsay Pansensoy</p>
+</footer>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.closest('.codebox').querySelector('pre').textContent;
+    function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,function(){})}else{done()}
+  });
+});
+document.querySelectorAll('#quiz .q').forEach(function(q){
+  q.addEventListener('change',function(e){
+    var ans=q.getAttribute('data-ans');
+    var why=q.querySelector('.why');
+    var ok=e.target.value===ans;
+    why.hidden=false;
+    why.className='why '+(ok?'ok':'bad');
+    why.textContent=(ok?'Correct. ':'Not quite. ')+why.textContent.replace(/^(Correct\. |Not quite\. )/,'');
+  });
+});
+var pyodideP=null;
+function loadPy(){
+  if(pyodideP)return pyodideP;
+  pyodideP=new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+    s.onload=function(){loadPyodide().then(res,rej)};
+    s.onerror=function(){rej(new Error('Could not load Python. Check your connection.'))};
+    document.head.appendChild(s);
+  });
+  return pyodideP;
+}
+var btn=document.getElementById('runBtn');
+if(btn){btn.addEventListener('click',function(){
+  var out=document.getElementById('runOut'),st=document.getElementById('runStatus');
+  var code=document.querySelector('#runner pre code').textContent;
+  out.textContent='';btn.disabled=true;st.textContent='Loading Python...';
+  loadPy().then(function(py){
+    py.setStdout({batched:function(l){out.textContent+=l+'\n'}});
+    py.setStderr({batched:function(l){out.textContent+=l+'\n'}});
+    st.textContent='Running...';
+    return py.runPythonAsync(code);
+  }).then(function(){st.textContent='Done.'}).catch(function(e){out.textContent+=String(e);st.textContent='Error.'}).then(function(){btn.disabled=false});
+});}
+</script>
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</body>
+</html>
