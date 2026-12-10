@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build a Flask App That Measures the Height of a Mountain (Trigonometry Line by Line)</title>
+<meta name="description" content="Build a Flask web app that calculates the height of a mountain from angles and distances. Two trigonometry methods, line-by-line code, a live Python demo and tests.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://poetic-bytes.vercel.app/flask-mountain-height.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Build a Flask App That Measures the Height of a Mountain">
+<meta property="og:description" content="Build a Flask web app that calculates the height of a mountain from angles and distances. Two trigonometry methods, line-by-line code, a live Python demo and tests.">
+<meta property="og:url" content="https://poetic-bytes.vercel.app/flask-mountain-height.html">
+<meta name="theme-color" content="#0B121C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Build a Flask App That Measures the Height of a Mountain (Trigonometry Line by Line)","description":"Build a Flask web app that calculates the height of a mountain from angles and distances. Two trigonometry methods, line-by-line code, a live Python demo and tests.","datePublished":"2026-12-10","dateModified":"2026-12-10","mainEntityOfPage":"https://poetic-bytes.vercel.app/flask-mountain-height.html","inLanguage":"en","author":{"@type":"Person","name":"Glenn Junsay Pansensoy"},"publisher":{"@type":"Organization","name":"Poetic Bytes"}}</script>
+<style>
+:root{--bg:#0B121C;--card:#111b2a;--ink:#dbe4ef;--faint:#8da0b6;--gold:#FFD966;--blue:#4B8BBE;--border:#22324a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.75;font-size:1.05rem}
+header.site{border-bottom:1px solid var(--border);padding:.9rem 1rem}
+header.site .in{max-width:46rem;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+header.site a{color:var(--ink);text-decoration:none}
+.brand{font-family:Syne,system-ui,sans-serif;font-weight:700;color:var(--gold)!important}
+nav a{margin-left:1rem;font-size:.9rem;color:var(--faint)!important}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1{font-family:Syne,system-ui,sans-serif;font-size:2rem;line-height:1.2;margin:.4rem 0 .6rem;color:#fff}
+h2{font-family:Syne,system-ui,sans-serif;font-size:1.45rem;line-height:1.3;margin:2.4rem 0 .6rem;color:var(--gold);scroll-margin-top:1rem}
+a{color:var(--blue)}
+.meta{color:var(--faint);font-size:.9rem}
+.lead{font-size:1.15rem}
+code,kbd{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:#0f1a2b;border:1px solid var(--border);padding:.05em .35em;border-radius:4px;overflow-wrap:anywhere}
+.code-container{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:1rem 0;background:#08101a}
+.code-header{display:flex;justify-content:space-between;align-items:center;background:#0f1a2b;padding:.25rem .6rem;font-size:.75rem;color:var(--faint);font-family:"JetBrains Mono",monospace}
+.code-container pre{margin:0;padding:.8rem;overflow-x:auto;font-size:.82rem;line-height:1.55}
+.code-container pre code{background:none;border:0;padding:0;font-size:inherit;overflow-wrap:normal}
+button{font:inherit;cursor:pointer}
+.copy,#runBtn{background:#16253a;color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:.2rem .7rem;font-size:.8rem}
+#runBtn{background:var(--gold);color:#111;border:0;font-weight:600;padding:.4rem 1rem;font-size:.9rem}
+.runbar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.6rem 0;font-size:.85rem;color:var(--faint)}
+.output{background:#000;color:#9be29b;border-radius:8px;padding:.8rem;min-height:3rem;white-space:pre-wrap;font-family:"JetBrains Mono",monospace;font-size:.82rem;margin:0}
+.demo{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:1rem 0}
+.demo iframe{width:100%;height:560px;border:0;display:block;background:#0f172a}
+.note{background:#1a2438;border-left:3px solid var(--gold);padding:.6rem .9rem;border-radius:4px;font-size:.95rem}
+.toc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.8rem 1.2rem;margin:1.5rem 0}
+.toc summary{cursor:pointer;font-weight:600;color:var(--gold)}
+.toc ol{margin:.6rem 0 0;padding-left:1.2rem;columns:1}
+.toc li{margin:.2rem 0}
+li{margin:.35rem 0}
+.q{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.8rem 1rem;margin:1rem 0}
+.q label{display:block;padding:.25rem 0;cursor:pointer}
+.q .ok{color:#7ee08a}.q .bad{color:#ff8a8a}
+footer{border-top:1px solid var(--border);margin-top:3rem;padding:1.2rem 1rem;color:var(--faint);font-size:.85rem;text-align:center}
+footer a{color:var(--faint);margin:0 .4rem}
+@media(max-width:600px){h1{font-size:1.6rem}.demo iframe{height:620px}}
+</style>
+</head>
+<body>
+<header class="site"><div class="in"><a class="brand" href="index.html">Poetic Bytes</a><nav><a href="index.html">Lessons</a><a href="contact.html">Contact</a></nav></div></header>
+<main>
+<p class="meta">By Glenn Junsay Pansensoy · Poetic Bytes · Python, Flask and trigonometry</p>
+<h1>Build a Flask App That Measures the Height of a Mountain</h1>
+<p class="lead">You cannot hold a tape measure up against a mountain. But you can stand on the ground, point a phone at the summit, read an angle, and let a little trigonometry do the rest. In this lesson we turn that idea into a real web application with Python and Flask, and we go through every file, every function and every important line.</p>
+<details class="toc"><summary>In this lesson</summary><ol>
+<li><a href="#idea">The idea: a triangle you cannot touch</a></li>
+<li><a href="#one">Method one: one angle and a distance</a></li>
+<li><a href="#two">Method two: two angles and a baseline</a></li>
+<li><a href="#layout">Project layout and setup</a></li>
+<li><a href="#trig">trig.py, line by line</a></li>
+<li><a href="#app">app.py, line by line</a></li>
+<li><a href="#template">The HTML template, line by line</a></li>
+<li><a href="#run">Running the app</a></li>
+<li><a href="#try">Try the math in your browser</a></li>
+<li><a href="#test">Testing without a browser</a></li>
+<li><a href="#error">Why real measurements are never exact</a></li>
+<li><a href="#improve">How to improve the app</a></li>
+<li><a href="#quiz">Quick quiz</a></li>
+<li><a href="#full">Full source</a></li></ol></details>
+
+<section id="idea"><h2>The idea: a triangle you cannot touch</h2>
+<p>Surveyors measured tall things long before satellites existed, and they used one tool again and again: the right triangle. A right triangle has one square corner. If you know one more angle and one side, every other side is fixed. You cannot choose them freely, because geometry has already decided them.</p>
+<p>Now picture a mountain. Imagine a straight vertical line from the summit down to the ground. That line is the height we want. Imagine a flat line along the ground from the foot of the mountain to where you stand. That is the distance. Join your eye to the summit with a third line. You now have a right triangle, with the square corner at the foot of the mountain, and the angle at your eye is the one you can measure.</p>
+<p>The key relationship is the <strong>tangent</strong>. For the angle at your eye, tangent equals the side opposite the angle divided by the side next to it. The opposite side is the height of the mountain above your eye. The next side is the flat distance. So <code>tan(angle) = rise / distance</code>, which means <code>rise = distance × tan(angle)</code>. One multiplication gives you the height.</p>
+<p>In this lesson we build two calculators around that fact, put them behind a small web form with Flask, and make sure bad input never crashes the page. Along the way you will learn how a Flask route works, how a form sends data to Python, how Jinja templates fill in values, and how to separate maths from web code so each part can be tested alone.</p></section>
+
+<section id="one"><h2>Method one: one angle and a distance</h2>
+<p>Suppose you stand 1,200 metres from the foot of a mountain on flat ground and measure an angle of 30 degrees up to the summit. The rise is 1200 × tan(30°). The tangent of 30 degrees is about 0.5774, so the rise is about 692.8 metres.</p>
+<p>That is the height above your eyes, not above the ground. Your eyes are about 1.6 metres above the ground, so we add that: 694.4 metres. The app lets you change the eye height, because a person on a rooftop or a tripod sees from higher up.</p>
+<p>This method is simple, but it has a practical problem. How do you know the flat distance to the foot of the mountain? The foot is usually hidden inside forest and foothills, and you cannot walk there with a measuring tape. That is why we need a second method.</p></section>
+
+<section id="two"><h2>Method two: two angles and a baseline</h2>
+<p>The second method avoids measuring the distance to the mountain at all. Instead you measure an angle from the first spot, walk straight towards the mountain for a distance you can measure, such as 500 metres, and measure the angle again. The peak looks higher from the closer spot, so the second angle is larger.</p>
+<p>Call the unknown rise <code>h</code> and the unknown distance from the closer spot to the foot <code>x</code>. From the near spot, <code>tan(B) = h / x</code>, so <code>x = h / tan(B)</code>. From the far spot, the distance is <code>x + baseline</code>, so <code>tan(A) = h / (x + baseline)</code>. Substitute the first into the second and you get <code>h = baseline × tan(A) × tan(B) / (tan(B) − tan(A))</code>.</p>
+<p>With A = 20°, B = 35° and a baseline of 500 metres, the rise is about 379.0 metres, and adding 1.6 metres of eye height gives 380.6 metres. Notice what happened: we found a height without ever knowing how far away the mountain was. The unknown distance cancelled out of the formula.</p>
+<p class="note">The formula only makes sense when B is larger than A. If B were equal to A, we would divide by zero. If B were smaller, the answer would come out negative. Our code checks for this and explains it to the user instead of showing a strange number.</p></section>
+
+<section id="layout"><h2>Project layout and setup</h2>
+<p>Create a folder called <code>mountain</code> with this shape:</p>
+<div class="code-container"><div class="code-header"><span>folder layout</span><button class="copy" type="button">Copy</button></div><pre><code class="language-text">mountain/
+  app.py
+  trig.py
+  templates/
+    index.html</code></pre></div>
+<p>Flask looks for HTML templates in a folder named exactly <code>templates</code>, next to your app file. The name is a convention, not a suggestion, so spell it carefully. We keep the maths in <code>trig.py</code> and the web code in <code>app.py</code>. This split matters: the maths file never imports Flask, so you can test it, reuse it in a command-line script, or run it in a browser, as we do later in this lesson.</p>
+<p>Install Flask in a virtual environment, then you are ready:</p>
+<div class="code-container"><div class="code-header"><span>bash</span><button class="copy" type="button">Copy</button></div><pre><code class="language-bash">python -m venv venv
+source venv/bin/activate
+pip install flask</code></pre></div>
+<p>On Windows, activate with <code>venv\Scripts\activate</code> instead of the <code>source</code> line.</p></section>
+
+<section id="trig"><h2>trig.py, line by line</h2>
+<p>We start with the maths, because it does not depend on anything else.</p>
+<div class="code-container"><div class="code-header"><span>python · trig.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-pyfrag">import math
+
+
+class MeasurementError(ValueError):
+    &quot;&quot;&quot;Raised when the numbers cannot describe a real mountain.&quot;&quot;&quot;</code></pre></div>
+<p><code>import math</code> gives us <code>tan</code> and <code>radians</code>. We define our own error class, <code>MeasurementError</code>, that inherits from <code>ValueError</code>. A custom class lets the web code catch our deliberate complaints, such as "angle too large", without also hiding genuine bugs like a typo in a variable name.</p>
+<div class="code-container"><div class="code-header"><span>python · trig.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-pyfrag">def check_angle(name, degrees):
+    if not 0 &lt; degrees &lt; 90:
+        raise MeasurementError(f&quot;{name} must be between 0 and 90 degrees.&quot;)
+
+
+def check_length(name, metres):
+    if metres &lt;= 0:
+        raise MeasurementError(f&quot;{name} must be greater than zero.&quot;)</code></pre></div>
+<p>These two helpers guard every input. <code>0 &lt; degrees &lt; 90</code> is a chained comparison, which Python reads as "greater than zero and less than ninety". It is exclusive on both ends: zero degrees means looking at the horizon, and ninety means looking straight up, where the tangent explodes towards infinity. Passing the label in <code>name</code> lets the message say which field was wrong. The f-string inserts the label into the sentence.</p>
+<div class="code-container"><div class="code-header"><span>python · trig.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-pyfrag">def height_one_angle(distance_m, angle_deg, eye_m=1.6):
+    check_length(&quot;Distance&quot;, distance_m)
+    check_angle(&quot;Angle&quot;, angle_deg)
+    check_length(&quot;Eye height&quot;, eye_m)
+    rise = distance_m * math.tan(math.radians(angle_deg))
+    return rise + eye_m</code></pre></div>
+<p>The first three lines validate. Then comes the important line. Python's <code>math.tan</code> expects <strong>radians</strong>, not degrees, so we convert with <code>math.radians</code> first. Forgetting this conversion is the most common bug in trigonometry code: <code>math.tan(30)</code> returns about −6.4, which is the tangent of 30 radians, nothing like 0.577. The default <code>eye_m=1.6</code> means callers may leave eye height out.</p>
+<div class="code-container"><div class="code-header"><span>python · trig.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-pyfrag">def height_two_angles(angle_far_deg, angle_near_deg, baseline_m, eye_m=1.6):
+    check_angle(&quot;Far angle&quot;, angle_far_deg)
+    check_angle(&quot;Near angle&quot;, angle_near_deg)
+    check_length(&quot;Baseline&quot;, baseline_m)
+    check_length(&quot;Eye height&quot;, eye_m)
+    if angle_near_deg &lt;= angle_far_deg:
+        raise MeasurementError(
+            &quot;The near angle must be larger than the far angle, because the peak looks higher as you walk closer.&quot;)
+    t_far = math.tan(math.radians(angle_far_deg))
+    t_near = math.tan(math.radians(angle_near_deg))
+    rise = baseline_m * t_far * t_near / (t_near - t_far)
+    return rise + eye_m</code></pre></div>
+<p>The validation is the same, plus the ordering rule from the previous section. We compute the two tangents once and store them as <code>t_far</code> and <code>t_near</code>, which makes the formula line readable: it is exactly <code>baseline × tan(A) × tan(B) / (tan(B) − tan(A))</code>. Because the earlier check guarantees <code>t_near &gt; t_far</code>, the denominator can never be zero.</p></section>
+
+<section id="app"><h2>app.py, line by line</h2>
+<div class="code-container"><div class="code-header"><span>python · app.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-flask">from flask import Flask, render_template, request, jsonify
+
+from trig import height_one_angle, height_two_angles, MeasurementError
+
+app = Flask(__name__)</code></pre></div>
+<p>We import three things from Flask. <code>render_template</code> fills an HTML file with values. <code>request</code> is a special object that holds whatever the browser just sent. <code>jsonify</code> turns a Python dictionary into a JSON response. Then we import our own maths. <code>Flask(__name__)</code> creates the application; passing <code>__name__</code> tells Flask where this file lives so it can find the <code>templates</code> folder next to it.</p>
+<div class="code-container"><div class="code-header"><span>python · app.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-flask">def read_number(form, key):
+    raw = (form.get(key) or &quot;&quot;).strip()
+    if raw == &quot;&quot;:
+        raise MeasurementError(f&quot;Please fill in: {key.replace(&#x27;_&#x27;, &#x27; &#x27;)}.&quot;)
+    try:
+        return float(raw)
+    except ValueError:
+        raise MeasurementError(f&quot;&#x27;{raw}&#x27; is not a number.&quot;)</code></pre></div>
+<p>Everything a browser sends in a form is text, even if the user typed digits. This helper turns one field into a number safely. <code>form.get(key)</code> returns <code>None</code> if the field is missing, so <code>or ""</code> swaps that for an empty string, and <code>.strip()</code> removes stray spaces. An empty field raises a friendly error, and <code>key.replace('_', ' ')</code> turns a name such as <code>far_angle</code> into "far angle" for the message. Otherwise we try <code>float(raw)</code>. If the user typed "abc", Python raises <code>ValueError</code>, and we convert that into our own <code>MeasurementError</code> with a clear sentence.</p>
+<div class="code-container"><div class="code-header"><span>python · app.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-flask">def calculate(data):
+    mode = data.get(&quot;mode&quot;, &quot;one&quot;)
+    eye = read_number(data, &quot;eye&quot;) if data.get(&quot;eye&quot;) else 1.6
+    if mode == &quot;one&quot;:
+        h = height_one_angle(read_number(data, &quot;distance&quot;), read_number(data, &quot;angle&quot;), eye)
+    elif mode == &quot;two&quot;:
+        h = height_two_angles(read_number(data, &quot;far_angle&quot;), read_number(data, &quot;near_angle&quot;),
+                              read_number(data, &quot;baseline&quot;), eye)
+    else:
+        raise MeasurementError(&quot;Unknown method.&quot;)
+    return round(h, 1)</code></pre></div>
+<p>This function is the bridge between web data and maths. It picks the method from the <code>mode</code> field, defaulting to <code>"one"</code>. The eye line reads the optional field: if the user typed something, parse it, otherwise use 1.6. Each branch reads the needed numbers and calls the matching maths function. Both the HTML form and the JSON route will share this one function, which means the rules live in exactly one place. Finally, <code>round(h, 1)</code> keeps one decimal place, which is honest, since field measurements are never that precise.</p>
+<div class="code-container"><div class="code-header"><span>python · app.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-flask">@app.route(&quot;/&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def index():
+    result, error = None, None
+    values = request.form if request.method == &quot;POST&quot; else {}
+    if request.method == &quot;POST&quot;:
+        try:
+            result = calculate(request.form)
+        except MeasurementError as e:
+            error = str(e)
+    return render_template(&quot;index.html&quot;, result=result, error=error, v=values)</code></pre></div>
+<p>The <code>@app.route</code> line is a decorator. It tells Flask: when someone visits the address <code>/</code>, call the function underneath. By default routes accept only GET, which is a normal page visit. We add POST because a submitted form uses POST.</p>
+<p>Inside, we start with no result and no error. <code>values</code> holds what the user typed so the form can show it again after submitting, instead of clearing every field. On a plain visit the form is empty, so we use an empty dictionary. On POST we try to calculate. If our maths or helpers raise <code>MeasurementError</code>, the <code>except</code> block saves the message in <code>error</code>. Last, <code>render_template</code> loads <code>templates/index.html</code> and passes the three values into it. Notice that the page always renders, with either a result, an error, or neither.</p>
+<div class="code-container"><div class="code-header"><span>python · app.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-flask">@app.route(&quot;/api/height&quot;, methods=[&quot;POST&quot;])
+def api_height():
+    data = request.get_json(silent=True) or {}
+    try:
+        return jsonify(height_m=calculate({k: str(v) for k, v in data.items()}))
+    except MeasurementError as e:
+        return jsonify(error=str(e)), 400
+
+
+if __name__ == &quot;__main__&quot;:
+    app.run(debug=True)</code></pre></div>
+<p>The second route is a small API for other programs, such as a phone app. <code>get_json(silent=True)</code> returns <code>None</code> instead of raising an error when the body is not valid JSON, and <code>or {}</code> turns that into an empty dictionary. JSON numbers arrive as numbers, but <code>calculate</code> expects text from a form, so the dictionary comprehension converts every value with <code>str(v)</code>. On success we return <code>{"height_m": 694.4}</code>. On failure we return the message with status code 400, which means "bad request" and lets the caller tell success from failure without reading the text.</p>
+<p>The last two lines run the development server only when you start this file directly. <code>debug=True</code> reloads the app when you save changes and shows detailed errors. It must never be turned on for a public website, because the debug page can reveal your code.</p></section>
+
+<section id="template"><h2>The HTML template, line by line</h2>
+<p>Jinja is the template language Flask uses. Anything inside double curly braces is a value to print. Anything inside curly-percent tags is logic. The full file is in the source section at the end, so here we look at the interesting parts.</p>
+<div class="code-container"><div class="code-header"><span>html · templates/index.html</span><button class="copy" type="button">Copy</button></div><pre><code class="language-html">&lt;form method=&quot;post&quot;&gt;
+  &lt;label&gt;Method
+    &lt;select name=&quot;mode&quot; id=&quot;mode&quot;&gt;
+      &lt;option value=&quot;one&quot; {% if v.get(&#x27;mode&#x27;, &#x27;one&#x27;) == &#x27;one&#x27; %}selected{% endif %}&gt;One angle and a distance&lt;/option&gt;
+      &lt;option value=&quot;two&quot; {% if v.get(&#x27;mode&#x27;) == &#x27;two&#x27; %}selected{% endif %}&gt;Two angles and a baseline&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/label&gt;</code></pre></div>
+<p><code>method="post"</code> sends the form data in the request body, to the same address the page came from. Each input's <code>name</code> attribute is the key that arrives in <code>request.form</code>, so these names must match what <code>app.py</code> reads. The <code>{% if %}</code> test adds the word <code>selected</code> to whichever option the user chose before, so the menu keeps its position after calculating.</p>
+<div class="code-container"><div class="code-header"><span>html · templates/index.html</span><button class="copy" type="button">Copy</button></div><pre><code class="language-html">&lt;label&gt;Distance to the mountain (m) &lt;input name=&quot;distance&quot; value=&quot;{{ v.get(&#x27;distance&#x27;, &#x27;&#x27;) }}&quot;&gt;&lt;/label&gt;</code></pre></div>
+<p>Here <code>{{ v.get('distance', '') }}</code> prints the number the user typed earlier, or an empty string on a fresh page. Jinja escapes special characters automatically, so someone typing <code>&lt;script&gt;</code> into the box cannot inject code into your page.</p>
+<div class="code-container"><div class="code-header"><span>html · templates/index.html</span><button class="copy" type="button">Copy</button></div><pre><code class="language-html">{% if result is not none %}&lt;div class=&quot;result&quot;&gt;The summit is about &lt;strong&gt;{{ result }} m&lt;/strong&gt; above your starting level.&lt;/div&gt;{% endif %}
+{% if error %}&lt;div class=&quot;error&quot;&gt;{{ error }}&lt;/div&gt;{% endif %}</code></pre></div>
+<p>These two blocks show the answer or the error. We check <code>result is not none</code> instead of just <code>if result</code>, because a result of zero would be false in a plain test, even though it is a valid number. A small script at the bottom of the file hides the fields that do not belong to the selected method.</p></section>
+
+<section id="run"><h2>Running the app</h2>
+<p>From inside the <code>mountain</code> folder, with your virtual environment active:</p>
+<div class="code-container"><div class="code-header"><span>bash</span><button class="copy" type="button">Copy</button></div><pre><code class="language-bash">python app.py</code></pre></div>
+<p>Flask prints a local address, normally <code>http://127.0.0.1:5000</code>. Open it, choose "One angle and a distance", enter 1200 and 30, and press Calculate. You should see 694.4 m. Switch to two angles, enter 20, 35 and 500, and you should see 380.6 m. Then try typing letters into a field, or swapping the two angles, and watch the friendly error appear instead of a crash.</p></section>
+
+<section id="try"><h2>Try the math in your browser</h2>
+<p>Flask needs a server, but our <code>trig.py</code> does not, which is exactly why we kept it separate. The code below is the whole maths file plus a short demo. Press Run to execute it with real Python in your browser.</p>
+<div class="code-container" id="pycode"><div class="code-header"><span>python</span><button class="copy" type="button">Copy</button></div><pre><code class="language-python">import math
+
+
+class MeasurementError(ValueError):
+    &quot;&quot;&quot;Raised when the numbers cannot describe a real mountain.&quot;&quot;&quot;
+
+
+def check_angle(name, degrees):
+    if not 0 &lt; degrees &lt; 90:
+        raise MeasurementError(f&quot;{name} must be between 0 and 90 degrees.&quot;)
+
+
+def check_length(name, metres):
+    if metres &lt;= 0:
+        raise MeasurementError(f&quot;{name} must be greater than zero.&quot;)
+
+
+def height_one_angle(distance_m, angle_deg, eye_m=1.6):
+    &quot;&quot;&quot;Height from ONE angle and the flat distance to the foot of the mountain.&quot;&quot;&quot;
+    check_length(&quot;Distance&quot;, distance_m)
+    check_angle(&quot;Angle&quot;, angle_deg)
+    check_length(&quot;Eye height&quot;, eye_m)
+    rise = distance_m * math.tan(math.radians(angle_deg))
+    return rise + eye_m
+
+
+def height_two_angles(angle_far_deg, angle_near_deg, baseline_m, eye_m=1.6):
+    &quot;&quot;&quot;Height from TWO angles taken along one straight line, when you cannot
+    measure the distance to the mountain itself, only how far you walked.&quot;&quot;&quot;
+    check_angle(&quot;Far angle&quot;, angle_far_deg)
+    check_angle(&quot;Near angle&quot;, angle_near_deg)
+    check_length(&quot;Baseline&quot;, baseline_m)
+    check_length(&quot;Eye height&quot;, eye_m)
+    if angle_near_deg &lt;= angle_far_deg:
+        raise MeasurementError(
+            &quot;The near angle must be larger than the far angle, because the peak looks higher as you walk closer.&quot;)
+    t_far = math.tan(math.radians(angle_far_deg))
+    t_near = math.tan(math.radians(angle_near_deg))
+    rise = baseline_m * t_far * t_near / (t_near - t_far)
+    return rise + eye_m
+
+
+print(&quot;One angle:  1200 m away, summit at 30 degrees -&gt;&quot;, round(height_one_angle(1200, 30), 1), &quot;m&quot;)
+print(&quot;Two angles: 20 and 35 degrees, walked 500 m   -&gt;&quot;, round(height_two_angles(20, 35, 500), 1), &quot;m&quot;)
+try:
+    height_two_angles(35, 20, 500)
+except MeasurementError as err:
+    print(&quot;Caught:&quot;, err)</code></pre></div>
+<div class="runner" id="runner">
+<div class="runbar"><button id="runBtn" type="button">Run Python</button><span id="runStatus">First run downloads Python (about 10 MB).</span></div>
+<pre class="output" id="runOut" aria-live="polite"></pre>
+</div>
+<p>You should see 694.4 metres, then 380.6 metres, and finally the error message for swapped angles. Edit the numbers and run again to experiment.</p></section>
+
+<section id="test"><h2>Testing without a browser</h2>
+<p>Flask gives you a test client that behaves like a browser but runs inside Python, with no server needed. This script posts to both routes and checks the answers:</p>
+<div class="code-container"><div class="code-header"><span>python · test_app.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-python">from app import app
+
+client = app.test_client()
+
+reply = client.post(&quot;/&quot;, data={&quot;mode&quot;: &quot;one&quot;, &quot;distance&quot;: &quot;1200&quot;, &quot;angle&quot;: &quot;30&quot;})
+print(reply.status_code, b&quot;694.4&quot; in reply.data)
+
+reply = client.post(&quot;/api/height&quot;, json={&quot;mode&quot;: &quot;two&quot;, &quot;far_angle&quot;: 20, &quot;near_angle&quot;: 35, &quot;baseline&quot;: 500})
+print(reply.get_json())
+
+reply = client.post(&quot;/api/height&quot;, json={&quot;mode&quot;: &quot;one&quot;, &quot;distance&quot;: 1200, &quot;angle&quot;: 95})
+print(reply.status_code, reply.get_json())</code></pre></div>
+<p>The first call checks the HTML page contains 694.4. The second sends JSON and prints <code>{'height_m': 380.6}</code>. The third sends an impossible angle and prints status 400 together with the error message. Running checks like these after every change is how you stop old features breaking when you add new ones.</p></section>
+
+<section id="error"><h2>Why real measurements are never exact</h2>
+<p>A calculator that prints 694.4 looks very sure of itself. In reality, the answer is only as good as the angle you measured. Look at the tangent near 30 degrees: an error of just one degree changes the answer by roughly 40 metres at a distance of 1,200 metres. Phone clinometer apps are rarely better than about a degree, so treat the output as an estimate.</p>
+<p>The two-angle method can be even more sensitive, because it subtracts two tangents that may be close together. If your two angles differ by only a degree or two, a tiny reading error produces a very large change. For better results, walk far enough that the angles differ clearly, and take several readings and average them.</p>
+<p>Two other assumptions are hiding in our formulas. First, the ground between you and the mountain is treated as level, so the result is the height above where you stood, not above sea level. Second, we ignore the curve of the Earth and the bending of light, which only starts to matter over tens of kilometres. For a hill or mountain a few kilometres away, those effects are negligible compared with your measuring error.</p></section>
+
+<section id="improve"><h2>How to improve the app</h2>
+<ul>
+<li><strong>Show the working.</strong> Return the tangent values and the intermediate rise so students can check each step.</li>
+<li><strong>Add an elevation field.</strong> Let the user type their own altitude and report an approximate height above sea level.</li>
+<li><strong>Average several readings.</strong> Accept three angles, discard the odd one out, and report the spread as an error margin.</li>
+<li><strong>Draw the triangle.</strong> An inline SVG that updates with the numbers makes the geometry visible.</li>
+<li><strong>Deploy it.</strong> Put the project on a Python host. Remember to turn <code>debug</code> off, and to use a production server such as gunicorn.</li>
+</ul></section>
+
+<section id="quiz"><h2>Quick quiz</h2>
+<div class="quiz-list">
+<div class="q" data-ans="b"><p><strong>1.</strong> Why do we call <code>math.radians</code> before <code>math.tan</code>?</p>
+<label><input type="radio" name="q1" value="a"> To make the number smaller</label>
+<label><input type="radio" name="q1" value="b"> Because math.tan expects radians, not degrees</label>
+<label><input type="radio" name="q1" value="c"> Because Flask requires it</label>
+<p class="why" hidden>Correct. Python's trigonometry functions work in radians.</p></div>
+<div class="q" data-ans="c"><p><strong>2.</strong> In the two-angle method, which angle must be larger?</p>
+<label><input type="radio" name="q2" value="a"> The far angle</label>
+<label><input type="radio" name="q2" value="b"> They must be equal</label>
+<label><input type="radio" name="q2" value="c"> The near angle</label>
+<p class="why" hidden>Correct. The peak looks higher as you walk closer, and equal angles would divide by zero.</p></div>
+<div class="q" data-ans="a"><p><strong>3.</strong> Why keep the maths in trig.py instead of app.py?</p>
+<label><input type="radio" name="q3" value="a"> So it can be tested and reused without Flask</label>
+<label><input type="radio" name="q3" value="b"> Because Flask cannot do maths</label>
+<label><input type="radio" name="q3" value="c"> To make the app slower</label>
+<p class="why" hidden>Correct. Separating logic from web code makes each part easier to test.</p></div>
+</div></section>
+
+<section id="full"><h2>Full source</h2>
+<p>These are the complete files, so you can copy them into your project. The first block is <code>trig.py</code>, the second <code>app.py</code>, and the third the template.</p>
+<div class="code-container"><div class="code-header"><span>python · trig.py</span><button class="copy" type="button">Copy</button></div><pre id="fullSourcePre"><code class="language-python">import math
+
+
+class MeasurementError(ValueError):
+    &quot;&quot;&quot;Raised when the numbers cannot describe a real mountain.&quot;&quot;&quot;
+
+
+def check_angle(name, degrees):
+    if not 0 &lt; degrees &lt; 90:
+        raise MeasurementError(f&quot;{name} must be between 0 and 90 degrees.&quot;)
+
+
+def check_length(name, metres):
+    if metres &lt;= 0:
+        raise MeasurementError(f&quot;{name} must be greater than zero.&quot;)
+
+
+def height_one_angle(distance_m, angle_deg, eye_m=1.6):
+    &quot;&quot;&quot;Height from ONE angle and the flat distance to the foot of the mountain.&quot;&quot;&quot;
+    check_length(&quot;Distance&quot;, distance_m)
+    check_angle(&quot;Angle&quot;, angle_deg)
+    check_length(&quot;Eye height&quot;, eye_m)
+    rise = distance_m * math.tan(math.radians(angle_deg))
+    return rise + eye_m
+
+
+def height_two_angles(angle_far_deg, angle_near_deg, baseline_m, eye_m=1.6):
+    &quot;&quot;&quot;Height from TWO angles taken along one straight line, when you cannot
+    measure the distance to the mountain itself, only how far you walked.&quot;&quot;&quot;
+    check_angle(&quot;Far angle&quot;, angle_far_deg)
+    check_angle(&quot;Near angle&quot;, angle_near_deg)
+    check_length(&quot;Baseline&quot;, baseline_m)
+    check_length(&quot;Eye height&quot;, eye_m)
+    if angle_near_deg &lt;= angle_far_deg:
+        raise MeasurementError(
+            &quot;The near angle must be larger than the far angle, because the peak looks higher as you walk closer.&quot;)
+    t_far = math.tan(math.radians(angle_far_deg))
+    t_near = math.tan(math.radians(angle_near_deg))
+    rise = baseline_m * t_far * t_near / (t_near - t_far)
+    return rise + eye_m</code></pre></div>
+<div class="code-container"><div class="code-header"><span>python · app.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-flask">from flask import Flask, render_template, request, jsonify
+
+from trig import height_one_angle, height_two_angles, MeasurementError
+
+app = Flask(__name__)
+
+
+def read_number(form, key):
+    raw = (form.get(key) or &quot;&quot;).strip()
+    if raw == &quot;&quot;:
+        raise MeasurementError(f&quot;Please fill in: {key.replace(&#x27;_&#x27;, &#x27; &#x27;)}.&quot;)
+    try:
+        return float(raw)
+    except ValueError:
+        raise MeasurementError(f&quot;&#x27;{raw}&#x27; is not a number.&quot;)
+
+
+def calculate(data):
+    mode = data.get(&quot;mode&quot;, &quot;one&quot;)
+    eye = read_number(data, &quot;eye&quot;) if data.get(&quot;eye&quot;) else 1.6
+    if mode == &quot;one&quot;:
+        h = height_one_angle(read_number(data, &quot;distance&quot;), read_number(data, &quot;angle&quot;), eye)
+    elif mode == &quot;two&quot;:
+        h = height_two_angles(read_number(data, &quot;far_angle&quot;), read_number(data, &quot;near_angle&quot;),
+                              read_number(data, &quot;baseline&quot;), eye)
+    else:
+        raise MeasurementError(&quot;Unknown method.&quot;)
+    return round(h, 1)
+
+
+@app.route(&quot;/&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def index():
+    result, error = None, None
+    values = request.form if request.method == &quot;POST&quot; else {}
+    if request.method == &quot;POST&quot;:
+        try:
+            result = calculate(request.form)
+        except MeasurementError as e:
+            error = str(e)
+    return render_template(&quot;index.html&quot;, result=result, error=error, v=values)
+
+
+@app.route(&quot;/api/height&quot;, methods=[&quot;POST&quot;])
+def api_height():
+    data = request.get_json(silent=True) or {}
+    try:
+        return jsonify(height_m=calculate({k: str(v) for k, v in data.items()}))
+    except MeasurementError as e:
+        return jsonify(error=str(e)), 400
+
+
+if __name__ == &quot;__main__&quot;:
+    app.run(debug=True)</code></pre></div>
+<div class="code-container"><div class="code-header"><span>html · templates/index.html</span><button class="copy" type="button">Copy</button></div><pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;Mountain Height Calculator&lt;/title&gt;
+&lt;style&gt;
+  body { font-family: system-ui, sans-serif; max-width: 30rem; margin: 2rem auto; padding: 0 1rem; }
+  label { display: block; margin-top: .8rem; }
+  input, select, button { font: inherit; padding: .4rem; width: 100%; box-sizing: border-box; }
+  .result { background: #e8f5e9; padding: 1rem; border-radius: 8px; margin-top: 1rem; }
+  .error { background: #ffebee; padding: 1rem; border-radius: 8px; margin-top: 1rem; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;How tall is the mountain?&lt;/h1&gt;
+&lt;form method=&quot;post&quot;&gt;
+  &lt;label&gt;Method
+    &lt;select name=&quot;mode&quot; id=&quot;mode&quot;&gt;
+      &lt;option value=&quot;one&quot; {% if v.get(&#x27;mode&#x27;, &#x27;one&#x27;) == &#x27;one&#x27; %}selected{% endif %}&gt;One angle and a distance&lt;/option&gt;
+      &lt;option value=&quot;two&quot; {% if v.get(&#x27;mode&#x27;) == &#x27;two&#x27; %}selected{% endif %}&gt;Two angles and a baseline&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/label&gt;
+  &lt;div id=&quot;one&quot;&gt;
+    &lt;label&gt;Distance to the mountain (m) &lt;input name=&quot;distance&quot; value=&quot;{{ v.get(&#x27;distance&#x27;, &#x27;&#x27;) }}&quot;&gt;&lt;/label&gt;
+    &lt;label&gt;Angle to the summit (degrees) &lt;input name=&quot;angle&quot; value=&quot;{{ v.get(&#x27;angle&#x27;, &#x27;&#x27;) }}&quot;&gt;&lt;/label&gt;
+  &lt;/div&gt;
+  &lt;div id=&quot;two&quot;&gt;
+    &lt;label&gt;Far angle (degrees) &lt;input name=&quot;far_angle&quot; value=&quot;{{ v.get(&#x27;far_angle&#x27;, &#x27;&#x27;) }}&quot;&gt;&lt;/label&gt;
+    &lt;label&gt;Near angle (degrees) &lt;input name=&quot;near_angle&quot; value=&quot;{{ v.get(&#x27;near_angle&#x27;, &#x27;&#x27;) }}&quot;&gt;&lt;/label&gt;
+    &lt;label&gt;Distance walked between the two (m) &lt;input name=&quot;baseline&quot; value=&quot;{{ v.get(&#x27;baseline&#x27;, &#x27;&#x27;) }}&quot;&gt;&lt;/label&gt;
+  &lt;/div&gt;
+  &lt;label&gt;Your eye height (m) &lt;input name=&quot;eye&quot; placeholder=&quot;1.6&quot; value=&quot;{{ v.get(&#x27;eye&#x27;, &#x27;&#x27;) }}&quot;&gt;&lt;/label&gt;
+  &lt;button type=&quot;submit&quot; style=&quot;margin-top:1rem&quot;&gt;Calculate&lt;/button&gt;
+&lt;/form&gt;
+{% if result is not none %}&lt;div class=&quot;result&quot;&gt;The summit is about &lt;strong&gt;{{ result }} m&lt;/strong&gt; above your starting level.&lt;/div&gt;{% endif %}
+{% if error %}&lt;div class=&quot;error&quot;&gt;{{ error }}&lt;/div&gt;{% endif %}
+&lt;script&gt;
+  var mode = document.getElementById(&quot;mode&quot;);
+  function show() {
+    document.getElementById(&quot;one&quot;).style.display = mode.value === &quot;one&quot; ? &quot;block&quot; : &quot;none&quot;;
+    document.getElementById(&quot;two&quot;).style.display = mode.value === &quot;two&quot; ? &quot;block&quot; : &quot;none&quot;;
+  }
+  mode.addEventListener(&quot;change&quot;, show);
+  show();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+</section>
+</main>
+<footer>
+<p><a href="index.html">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a><a href="sitemap.html">Sitemap</a></p>
+<p>© 2026 Poetic Bytes · Glenn Junsay Pansensoy</p>
+</footer>
+<script>
+function copyText(text, onDone){
+  function fallback(){
+    var ta=document.createElement('textarea');
+    ta.value=text;
+    ta.setAttribute('readonly','');
+    ta.style.position='fixed';
+    ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{document.execCommand('copy')}catch(e){}
+    document.body.removeChild(ta);
+    onDone();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(onDone,fallback);
+  }else{
+    fallback();
+  }
+}
+document.querySelectorAll('.copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.closest('.code-container').querySelector('pre').textContent;
+    copyText(t,function(){
+      b.textContent='Copied';
+      setTimeout(function(){b.textContent='Copy'},1500);
+    });
+  });
+});
+document.querySelectorAll('#quiz .q').forEach(function(q){
+  q.addEventListener('change',function(e){
+    var ans=q.getAttribute('data-ans');
+    var why=q.querySelector('.why');
+    var ok=e.target.value===ans;
+    why.hidden=false;
+    why.className='why '+(ok?'ok':'bad');
+    why.textContent=(ok?'Correct. ':'Not quite. ')+why.textContent.replace(/^(Correct\. |Not quite\. )/,'');
+  });
+});
+var pyodideP=null;
+function loadPy(){
+  if(pyodideP)return pyodideP;
+  pyodideP=new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+    s.onload=function(){loadPyodide().then(res,rej)};
+    s.onerror=function(){rej(new Error('Could not load Python. Check your connection.'))};
+    document.head.appendChild(s);
+  });
+  return pyodideP;
+}
+var btn=document.getElementById('runBtn');
+if(btn){btn.addEventListener('click',function(){
+  var out=document.getElementById('runOut'),st=document.getElementById('runStatus');
+  var code=document.querySelector('#pycode code').textContent;
+  out.textContent='';btn.disabled=true;st.textContent='Loading Python...';
+  loadPy().then(function(py){
+    py.setStdout({batched:function(l){out.textContent+=l+'\n'}});
+    py.setStderr({batched:function(l){out.textContent+=l+'\n'}});
+    st.textContent='Running...';
+    return py.runPythonAsync(code);
+  }).then(function(){st.textContent='Done.'}).catch(function(e){out.textContent+=String(e);st.textContent='Error.'}).then(function(){btn.disabled=false});
+});}
+</script>
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</body>
+</html>
