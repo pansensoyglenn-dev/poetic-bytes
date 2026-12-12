@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build a Flask Compound Interest Calculator in Python (Line by Line)</title>
+<meta name="description" content="Turn a console compound interest script into a Flask web app with a form, error handling and a year-by-year growth table. Every function and line explained.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://poetic-bytes.vercel.app/flask-compound-interest-calculator.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Build a Flask Compound Interest Calculator">
+<meta property="og:description" content="Turn a console compound interest script into a Flask web app with a form, error handling and a year-by-year growth table. Every function and line explained.">
+<meta property="og:url" content="https://poetic-bytes.vercel.app/flask-compound-interest-calculator.html">
+<meta name="theme-color" content="#0B121C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Build a Flask Compound Interest Calculator in Python (Line by Line)","description":"Turn a console compound interest script into a Flask web app with a form, error handling and a year-by-year growth table. Every function and line explained.","datePublished":"2026-12-10","dateModified":"2026-12-10","mainEntityOfPage":"https://poetic-bytes.vercel.app/flask-compound-interest-calculator.html","inLanguage":"en","author":{"@type":"Person","name":"Glenn Junsay Pansensoy"},"publisher":{"@type":"Organization","name":"Poetic Bytes"}}</script>
+<style>
+:root{--bg:#0B121C;--card:#111b2a;--ink:#dbe4ef;--faint:#8da0b6;--gold:#FFD966;--blue:#4B8BBE;--border:#22324a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.75;font-size:1.05rem}
+header.site{border-bottom:1px solid var(--border);padding:.9rem 1rem}
+header.site .in{max-width:46rem;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+header.site a{color:var(--ink);text-decoration:none}
+.brand{font-family:Syne,system-ui,sans-serif;font-weight:700;color:var(--gold)!important}
+nav a{margin-left:1rem;font-size:.9rem;color:var(--faint)!important}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1{font-family:Syne,system-ui,sans-serif;font-size:2rem;line-height:1.2;margin:.4rem 0 .6rem;color:#fff}
+h2{font-family:Syne,system-ui,sans-serif;font-size:1.45rem;line-height:1.3;margin:2.4rem 0 .6rem;color:var(--gold);scroll-margin-top:1rem}
+a{color:var(--blue)}
+.meta{color:var(--faint);font-size:.9rem}
+.lead{font-size:1.15rem}
+code,kbd{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:#0f1a2b;border:1px solid var(--border);padding:.05em .35em;border-radius:4px;overflow-wrap:anywhere}
+.code-container{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:1rem 0;background:#08101a}
+.code-header{display:flex;justify-content:space-between;align-items:center;background:#0f1a2b;padding:.25rem .6rem;font-size:.75rem;color:var(--faint);font-family:"JetBrains Mono",monospace}
+.code-container pre{margin:0;padding:.8rem;overflow-x:auto;font-size:.82rem;line-height:1.55}
+.code-container pre code{background:none;border:0;padding:0;font-size:inherit;overflow-wrap:normal}
+button{font:inherit;cursor:pointer}
+.copy,#runBtn{background:#16253a;color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:.2rem .7rem;font-size:.8rem}
+#runBtn{background:var(--gold);color:#111;border:0;font-weight:600;padding:.4rem 1rem;font-size:.9rem}
+.runbar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.6rem 0;font-size:.85rem;color:var(--faint)}
+.output{background:#000;color:#9be29b;border-radius:8px;padding:.8rem;min-height:3rem;white-space:pre-wrap;font-family:"JetBrains Mono",monospace;font-size:.82rem;margin:0}
+.demo{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:1rem 0}
+.demo iframe{width:100%;height:560px;border:0;display:block;background:#0f172a}
+.note{background:#1a2438;border-left:3px solid var(--gold);padding:.6rem .9rem;border-radius:4px;font-size:.95rem}
+.toc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.8rem 1.2rem;margin:1.5rem 0}
+.toc summary{cursor:pointer;font-weight:600;color:var(--gold)}
+.toc ol{margin:.6rem 0 0;padding-left:1.2rem;columns:1}
+.toc li{margin:.2rem 0}
+li{margin:.35rem 0}
+.q{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.8rem 1rem;margin:1rem 0}
+.q label{display:block;padding:.25rem 0;cursor:pointer}
+.q .ok{color:#7ee08a}.q .bad{color:#ff8a8a}
+footer{border-top:1px solid var(--border);margin-top:3rem;padding:1.2rem 1rem;color:var(--faint);font-size:.85rem;text-align:center}
+footer a{color:var(--faint);margin:0 .4rem}
+@media(max-width:600px){h1{font-size:1.6rem}.demo iframe{height:620px}}
+</style>
+</head>
+<body>
+<header class="site"><div class="in"><a class="brand" href="index.html">Poetic Bytes</a><nav><a href="index.html">Lessons</a><a href="contact.html">Contact</a></nav></div></header>
+<main>
+<p class="meta">By Glenn Junsay Pansensoy · Poetic Bytes · Python, Flask and money maths</p>
+<h1>Build a Flask Compound Interest Calculator, Line by Line</h1>
+<p class="lead">Money that earns interest, then earns interest on its own interest, grows faster than most people expect. In this lesson we take a short console script that calculates compound interest and turn it into a real Flask web application, with a form, friendly error messages and a year-by-year growth table. Then we explain every function and every important line, so that you understand not only what the code does but why it was written that way.</p>
+<details class="toc"><summary>In this lesson</summary><ol>
+<li><a href="#what">What compound interest is</a></li>
+<li><a href="#hand">A worked example by hand</a></li>
+<li><a href="#convert">From console script to web app</a></li>
+<li><a href="#layout">Project layout and setup</a></li>
+<li><a href="#fin">finance.py, line by line</a></li>
+<li><a href="#app">app.py, line by line</a></li>
+<li><a href="#template">The HTML template, line by line</a></li>
+<li><a href="#run">Running the app</a></li>
+<li><a href="#try">Try the maths in your browser</a></li>
+<li><a href="#compare">How the compounding frequency changes the result</a></li>
+<li><a href="#test">Testing without a browser</a></li>
+<li><a href="#mistakes">Common mistakes</a></li>
+<li><a href="#improve">How to improve the app</a></li>
+<li><a href="#quiz">Quick quiz</a></li>
+<li><a href="#full">Full source</a></li></ol></details>
+
+<section id="what"><h2>What compound interest is</h2>
+<p>Imagine you put 10,000 into a savings account that pays 6 percent a year. With <strong>simple interest</strong>, the bank pays 6 percent of the original 10,000 every year, which is 600. After ten years you have earned 6,000 and your balance is 16,000. The interest never earns anything itself.</p>
+<p>With <strong>compound interest</strong>, the interest that has already been paid is added to the balance, and the next payment is calculated on the bigger balance. In year two you earn 6 percent of 10,600, not of 10,000. The extra amount is small at first, but it grows every year, and over long periods it becomes the main part of the story.</p>
+<p>The standard formula is <code>A = P × (1 + r/n)^(n×t)</code>. Here <code>P</code> is the principal, the money you start with. <code>r</code> is the annual rate written as a decimal, so 6 percent is 0.06. <code>n</code> is how many times a year the interest is added, called the compounding frequency. <code>t</code> is the number of years. <code>A</code> is the final amount. The interest earned is <code>A − P</code>.</p>
+<p>Read the formula from the inside out. Dividing the annual rate by <code>n</code> gives the rate for one compounding period. Adding 1 turns that rate into a growth factor, for example 1.005 means "grow by half a percent". Multiplying <code>n</code> by <code>t</code> gives the total number of periods, and raising the factor to that power applies the growth once for every period. Our whole program rests on that one line of maths.</p></section>
+
+<section id="hand"><h2>A worked example by hand</h2>
+<p>Take a principal of 10,000, an annual rate of 6 percent, 10 years, compounded monthly. The rate per period is 6 / 100 / 12 = 0.005. The number of periods is 12 × 10 = 120. The growth factor is 1.005, and 1.005 raised to the power 120 is about 1.8194. Multiply by 10,000 and the final amount is about <strong>18,193.97</strong>, so the interest earned is about <strong>8,193.97</strong>. Compare that with the 6,000 that simple interest would have given: the extra 2,193.97 is the reward for letting interest earn interest.</p>
+<p>A useful rule of thumb connects to this. The "rule of 72" says that dividing 72 by the annual rate in percent gives the number of years it takes money to double. For 6 percent, 72 / 6 = 12 years. The exact figure for monthly compounding at 6 percent is about 11.6 years, so the shortcut is close. Our program will let you check this kind of claim with any numbers you like.</p></section>
+
+<section id="convert"><h2>From console script to web app</h2>
+<p>The original program is a console script. It asks questions with <code>input()</code>, prints answers with <code>print()</code>, and repeats a question until the person types something valid. Here is the shape of it:</p>
+<div class="code-container"><div class="code-header"><span>python · the original console script</span><button class="copy" type="button">Copy</button></div><pre><code class="language-pyfrag">def compound_interest(principal, annual_rate, years, compounds_per_year):
+    &quot;&quot;&quot;Return (final_amount, interest_earned).&quot;&quot;&quot;
+    rate_per_period = annual_rate / 100 / compounds_per_year
+    periods = compounds_per_year * years
+    final_amount = principal * (1 + rate_per_period) ** periods
+    return final_amount, final_amount - principal
+
+
+def ask_float(prompt, minimum=0.0):
+    while True:
+        try:
+            value = float(input(prompt))
+            if value &lt; minimum:
+                print(f&quot;Please enter a number greater than or equal to {minimum}.&quot;)
+                continue
+            return value
+        except ValueError:
+            print(&quot;Invalid input. Please enter a number.&quot;)
+
+
+def main():
+    principal = ask_float(&quot;Principal amount: &quot;, 0)
+    ...
+    print(f&quot;Final amount:     {final_amount:,.2f}&quot;)</code></pre></div>
+<p>A console program and a web program do the same job, but they talk to the user in a different way. Converting one into the other means changing three things and keeping everything else.</p>
+<ul>
+<li><strong>Input moves from <code>input()</code> to a form.</strong> A web page cannot stop and wait for typing in the middle of a function. Instead, the browser sends all the values at once in a single request, and Flask hands them to us as text.</li>
+<li><strong>Output moves from <code>print()</code> to a template.</strong> Instead of printing lines, the program passes numbers to an HTML template, which lays them out as a table.</li>
+<li><strong>Repeating questions becomes an error message.</strong> A <code>while True</code> loop that keeps asking makes no sense on the web. If a value is wrong, we show an error next to the form and the person fixes it and presses the button again.</li>
+</ul>
+<p>The function <code>compound_interest</code> stays exactly as it was. That is the point of having kept the maths in its own function: it does not care whether the numbers come from a keyboard or a web form. In our version it is unchanged, and I checked it against the original on a thousand random inputs to confirm that the answers are identical.</p></section>
+
+<section id="layout"><h2>Project layout and setup</h2>
+<div class="code-container"><div class="code-header"><span>folder layout</span><button class="copy" type="button">Copy</button></div><pre><code class="language-text">compound_app/
+  finance.py
+  app.py
+  templates/
+    index.html</code></pre></div>
+<p>Three small files, each with one job. <code>finance.py</code> holds the maths and the checking of inputs. <code>app.py</code> connects it to the web. <code>templates/index.html</code> is the page. Flask looks for a folder called exactly <code>templates</code> next to your app file, so spell it carefully. Because <code>finance.py</code> never imports Flask, you can test it alone and run it in a browser, as we do later.</p>
+<div class="code-container"><div class="code-header"><span>terminal</span><button class="copy" type="button">Copy</button></div><pre><code class="language-bash">python -m venv venv
+source venv/bin/activate
+pip install flask</code></pre></div>
+<p>On Windows, activate with <code>venv\Scripts\activate</code> instead of the <code>source</code> line.</p></section>
+
+<section id="fin"><h2>finance.py, line by line</h2>
+<div class="code-container"><div class="code-header"><span>python · finance.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-pyfrag">class InputError(ValueError):
+    &quot;&quot;&quot;Raised when a typed value is missing, not a number, or out of range.&quot;&quot;&quot;</code></pre></div>
+<p><code>InputError</code> is our own kind of mistake. It inherits from <code>ValueError</code>, so it behaves like any normal error, but because it has its own name the web code can catch exactly the problems a person could cause, and let real bugs in our own code stay visible. The text in triple quotes right under the class line is a docstring, a short description that Python tools and editors can show.</p>
+<div class="code-container"><div class="code-header"><span>python · finance.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-pyfrag">def compound_interest(principal, annual_rate, years, compounds_per_year):
+    &quot;&quot;&quot;Return (final_amount, interest_earned).&quot;&quot;&quot;
+    rate_per_period = annual_rate / 100 / compounds_per_year
+    periods = compounds_per_year * years
+    final_amount = principal * (1 + rate_per_period) ** periods
+    return final_amount, final_amount - principal</code></pre></div>
+<p>This is the heart of the program, and it is the same function as in the console version. Line one of the body, <code>rate_per_period = annual_rate / 100 / compounds_per_year</code>, converts a percentage such as 6 into the decimal 0.06 and then splits it across the periods. Line two, <code>periods = compounds_per_year * years</code>, counts how many times interest will be added. Line three applies the formula: <code>(1 + rate_per_period) ** periods</code> raises the growth factor to the number of periods, and multiplying by <code>principal</code> gives the final amount. The last line returns two values at once, the final amount and the interest, which is simply the final amount minus the principal. Python packs the two values into a tuple, and the caller can unpack them into two names.</p>
+<div class="code-container"><div class="code-header"><span>python · finance.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-pyfrag">def yearly_balances(principal, annual_rate, years, compounds_per_year):
+    &quot;&quot;&quot;Return [(1, balance_after_year_1), (2, balance_after_year_2), ...].&quot;&quot;&quot;
+    rows = []
+    for year in range(1, years + 1):
+        balance, _ = compound_interest(principal, annual_rate, year, compounds_per_year)
+        rows.append((year, balance))
+    return rows</code></pre></div>
+<p>The console version built its growth table inside <code>main</code> with a <code>for</code> loop and printed each row. Here we move that loop into its own function that <em>returns</em> the rows instead of printing them, because a web page needs data, not printed text. The loop goes through years 1 to <code>years</code>. The expression <code>range(1, years + 1)</code> needs the <code>+ 1</code> because <code>range</code> stops before its end value. Each pass calls <code>compound_interest</code> for that many years and keeps only the balance, ignoring the second returned value with the underscore name <code>_</code>, a convention that means "I do not need this one". Each row is a pair of year and balance. Note that every year is calculated from the original principal, which is accurate and simple, and avoids small errors adding up.</p>
+<div class="code-container"><div class="code-header"><span>python · finance.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-pyfrag">def read_number(raw, label, minimum=0.0, maximum=None, whole=False):
+    &quot;&quot;&quot;Turn the text from a form box into a checked number, or raise InputError with a friendly message.&quot;&quot;&quot;
+    text = (raw or &quot;&quot;).strip().replace(&quot;,&quot;, &quot;&quot;)
+    if text == &quot;&quot;:
+        raise InputError(f&quot;Please fill in: {label}.&quot;)
+    try:
+        value = int(text) if whole else float(text)
+    except ValueError:
+        kind = &quot;a whole number&quot; if whole else &quot;a number&quot;
+        raise InputError(f&quot;{label}: &#x27;{raw.strip()}&#x27; is not {kind}.&quot;)
+    if value != value or value in (float(&quot;inf&quot;), float(&quot;-inf&quot;)):
+        raise InputError(f&quot;{label}: please enter a real number.&quot;)
+    if value &lt; minimum:
+        kind = &quot;whole number&quot; if whole else &quot;number&quot;
+        raise InputError(f&quot;{label}: please enter a {kind} greater than or equal to {minimum:g}.&quot;)
+    if maximum is not None and value &gt; maximum:
+        raise InputError(f&quot;{label}: the largest value allowed is {maximum:g}.&quot;)
+    return value</code></pre></div>
+<p>This function replaces both <code>ask_float</code> and <code>ask_int</code>. A form box gives us text, so we must turn it into a number and check it. First, <code>(raw or "").strip()</code> handles a missing field, where <code>raw</code> would be <code>None</code>, and removes spaces. We also remove commas, so a person can type 10,000 and not get an error. An empty box raises a message that names the field. Then the <code>try</code> block converts the text: <code>int(text)</code> when <code>whole</code> is true, because years must be a whole number, and <code>float(text)</code> otherwise. If the text is not a number, Python raises <code>ValueError</code> and we turn it into our own friendly <code>InputError</code>.</p>
+<p>The next check, <code>value != value</code>, looks strange but is a real trick: the special float value NaN ("not a number") is the only value that is not equal to itself, so this line catches the text "nan". The next part catches infinity, which Python accepts from text such as "1e999". Both would break the maths later. Then come the minimum and the maximum. The console script had only a minimum, but a web page is open to anyone, and a huge number of years would make the calculation overflow, so we also set upper limits in <code>app.py</code>. The <code>:g</code> in the messages prints numbers neatly, for example 1 instead of 1.0.</p></section>
+
+<section id="app"><h2>app.py, line by line</h2>
+<div class="code-container"><div class="code-header"><span>python · app.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-flask">from flask import Flask, render_template, request, jsonify
+
+from finance import compound_interest, yearly_balances, read_number, InputError
+
+app = Flask(__name__)
+
+FREQUENCIES = [(1, &quot;Yearly&quot;), (2, &quot;Twice a year&quot;), (4, &quot;Quarterly&quot;), (12, &quot;Monthly&quot;), (52, &quot;Weekly&quot;), (365, &quot;Daily&quot;)]
+
+
+def calculate(data):
+    principal = read_number(data.get(&quot;principal&quot;), &quot;Principal amount&quot;, 0, 1_000_000_000_000)
+    annual_rate = read_number(data.get(&quot;annual_rate&quot;), &quot;Annual interest rate (%)&quot;, 0, 100)
+    years = read_number(data.get(&quot;years&quot;), &quot;Number of years&quot;, 1, 100, whole=True)
+    compounds = read_number(data.get(&quot;compounds&quot;), &quot;Compounds per year&quot;, 1, 365, whole=True)
+    final_amount, interest = compound_interest(principal, annual_rate, years, compounds)
+    rows = yearly_balances(principal, annual_rate, years, compounds)
+    return {&quot;final_amount&quot;: final_amount, &quot;interest&quot;: interest, &quot;rows&quot;: rows,
+            &quot;principal&quot;: principal, &quot;rate&quot;: annual_rate, &quot;years&quot;: years, &quot;compounds&quot;: compounds}
+
+
+@app.route(&quot;/&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def index():
+    result, error = None, None
+    values = request.form if request.method == &quot;POST&quot; else {&quot;compounds&quot;: &quot;12&quot;}
+    if request.method == &quot;POST&quot;:
+        try:
+            result = calculate(request.form)
+        except InputError as e:
+            error = str(e)
+    return render_template(&quot;index.html&quot;, result=result, error=error, v=values, frequencies=FREQUENCIES)
+
+
+@app.route(&quot;/api/compound&quot;, methods=[&quot;POST&quot;])
+def api_compound():
+    data = request.get_json(silent=True) or {}
+    try:
+        r = calculate({k: str(v) for k, v in data.items()})
+    except InputError as e:
+        return jsonify(error=str(e)), 400
+    return jsonify(final_amount=round(r[&quot;final_amount&quot;], 2), interest=round(r[&quot;interest&quot;], 2),
+                   yearly=[{&quot;year&quot;: y, &quot;balance&quot;: round(b, 2)} for y, b in r[&quot;rows&quot;]])
+
+
+if __name__ == &quot;__main__&quot;:
+    app.run(debug=True)</code></pre></div>
+<p>The imports bring in what we need from Flask: <code>Flask</code> to create the app, <code>render_template</code> to fill the HTML page with values, <code>request</code> to read what the browser sent, and <code>jsonify</code> for the JSON route. <code>app = Flask(__name__)</code> creates the application and tells Flask where to look for the <code>templates</code> folder. <code>FREQUENCIES</code> is a list of pairs, a number and a name, that we will use to build the drop-down menu. Keeping it in one list means that adding "semi-monthly" later takes one line.</p>
+<p>The function <code>calculate</code> is the bridge between the web and the maths, and both routes share it. Each of the four lines reads one value with <code>read_number</code>, giving the label that will appear in an error message, the minimum, the maximum, and, for years and compounds, <code>whole=True</code>. The maximums are 1 trillion for the principal, 100 percent for the rate, 100 years and 365 compounds a year. They keep every calculation safely inside what a float can hold. After the inputs are valid we call <code>compound_interest</code> for the totals and <code>yearly_balances</code> for the table, and return everything in one dictionary. The inputs go back in too, so the template can show them if it wants.</p>
+<p>The decorator <code>@app.route("/", methods=["GET", "POST"])</code> says that the address <code>/</code> runs the function <code>index</code> below it, and that it accepts both a normal page visit (GET) and a form submission (POST). Inside, we start with no result and no error. On the first visit we fill the form with <code>{"compounds": "12"}</code> so that "Monthly" is already selected; after a submission we use <code>request.form</code>, so the boxes keep what the person typed. On POST we try <code>calculate</code>, and if it raises <code>InputError</code> the <code>except</code> block saves the message. The last line renders the template with whatever we have.</p>
+<p>The second route, <code>/api/compound</code>, is for other programs, such as a mobile app. It reads JSON, converts every value to text with <code>str(v)</code> so that <code>calculate</code> can treat it the same way as form data, and returns the answers rounded to two decimals. If the input is wrong, it returns the message with status code 400, the standard code for a bad request. The final two lines start Flask's development server when you run the file directly. Never leave <code>debug=True</code> on a public site, because the debug page can expose your code.</p></section>
+
+<section id="template"><h2>The HTML template, line by line</h2>
+<p>Flask templates use a language called Jinja. Double curly braces print a value, and curly-percent tags control logic such as loops and conditions. The file is short enough to show whole:</p>
+<div class="code-container"><div class="code-header"><span>html · templates/index.html</span><button class="copy" type="button">Copy</button></div><pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;Compound Interest Calculator&lt;/title&gt;
+&lt;style&gt;
+  body { font-family: system-ui, sans-serif; max-width: 36rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  label { display: block; margin-top: .8rem; }
+  input, select, button { font: inherit; padding: .45rem; width: 100%; box-sizing: border-box; }
+  button { margin-top: 1rem; }
+  .error { background: #ffebee; padding: 1rem; border-radius: 8px; margin-top: 1rem; }
+  .result { background: #e8f5e9; padding: 1rem; border-radius: 8px; margin-top: 1rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  td, th { padding: .3rem .5rem; border-bottom: 1px solid #ddd; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  .bar { height: .6rem; background: #2e7d32; border-radius: 3px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Compound Interest Calculator&lt;/h1&gt;
+&lt;form method=&quot;post&quot;&gt;
+  &lt;label&gt;Principal amount &lt;input name=&quot;principal&quot; inputmode=&quot;decimal&quot; value=&quot;{{ v.get(&#x27;principal&#x27;, &#x27;&#x27;) }}&quot; placeholder=&quot;10000&quot;&gt;&lt;/label&gt;
+  &lt;label&gt;Annual interest rate (%) &lt;input name=&quot;annual_rate&quot; inputmode=&quot;decimal&quot; value=&quot;{{ v.get(&#x27;annual_rate&#x27;, &#x27;&#x27;) }}&quot; placeholder=&quot;6&quot;&gt;&lt;/label&gt;
+  &lt;label&gt;Number of years &lt;input name=&quot;years&quot; inputmode=&quot;numeric&quot; value=&quot;{{ v.get(&#x27;years&#x27;, &#x27;&#x27;) }}&quot; placeholder=&quot;10&quot;&gt;&lt;/label&gt;
+  &lt;label&gt;Compounded
+    &lt;select name=&quot;compounds&quot;&gt;
+      {% for n, name in frequencies %}
+      &lt;option value=&quot;{{ n }}&quot; {% if v.get(&#x27;compounds&#x27;) == n|string %}selected{% endif %}&gt;{{ name }} ({{ n }})&lt;/option&gt;
+      {% endfor %}
+    &lt;/select&gt;
+  &lt;/label&gt;
+  &lt;button type=&quot;submit&quot;&gt;Calculate&lt;/button&gt;
+&lt;/form&gt;
+{% if error %}&lt;div class=&quot;error&quot;&gt;{{ error }}&lt;/div&gt;{% endif %}
+{% if result %}
+&lt;div class=&quot;result&quot;&gt;
+  &lt;p&gt;&lt;strong&gt;Final amount:&lt;/strong&gt; {{ &quot;{:,.2f}&quot;.format(result.final_amount) }}&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;Interest earned:&lt;/strong&gt; {{ &quot;{:,.2f}&quot;.format(result.interest) }}&lt;/p&gt;
+&lt;/div&gt;
+&lt;table&gt;
+  &lt;tr&gt;&lt;th&gt;Year&lt;/th&gt;&lt;th&gt;Balance&lt;/th&gt;&lt;th&gt;&lt;/th&gt;&lt;/tr&gt;
+  {% for year, balance in result.rows %}
+  &lt;tr&gt;
+    &lt;td&gt;{{ year }}&lt;/td&gt;
+    &lt;td&gt;{{ &quot;{:,.2f}&quot;.format(balance) }}&lt;/td&gt;
+    &lt;td style=&quot;width:35%&quot;&gt;&lt;div class=&quot;bar&quot; style=&quot;width: {{ (balance / result.final_amount * 100)|round(1) if result.final_amount else 0 }}%&quot;&gt;&lt;/div&gt;&lt;/td&gt;
+  &lt;/tr&gt;
+  {% endfor %}
+&lt;/table&gt;
+{% endif %}
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<p>The form uses <code>method="post"</code>, so the values travel in the request body, and each box's <code>name</code> is the key that <code>app.py</code> reads, so the names must match exactly. The attribute <code>inputmode="decimal"</code> asks phones to show a number keypad. Each <code>value="{{ v.get('principal', '') }}"</code> prints what the person typed before, or nothing on the first visit, so a small mistake never forces them to retype everything. Jinja escapes special characters automatically, which means typing HTML into a box cannot damage your page.</p>
+<p>The drop-down menu is built with a <code>for</code> loop over <code>frequencies</code>. For each pair it prints an <code>option</code>, and the <code>{% if v.get('compounds') == n|string %}selected{% endif %}</code> part adds the word <code>selected</code> to the one that matches the earlier choice. The <code>|string</code> filter turns the number into text first, because form values are always text and Jinja does not treat 12 and "12" as equal.</p>
+<p>The results appear only when <code>result</code> exists, and the error appears only when there is one. Numbers are formatted with <code>"{:,.2f}".format(...)</code>, the same format the console script used in its f-strings: a thousands separator and two decimals. The loop over <code>result.rows</code> prints one table row per year, and each row has a green bar whose width is the balance as a percentage of the final amount. The <code>if result.final_amount else 0</code> part avoids dividing by zero when the principal is zero.</p></section>
+
+<section id="run"><h2>Running the app</h2>
+<p>From inside the <code>compound_app</code> folder with the virtual environment active:</p>
+<div class="code-container"><div class="code-header"><span>terminal</span><button class="copy" type="button">Copy</button></div><pre><code class="language-bash">python app.py</code></pre></div>
+<p>Open the address Flask prints, usually <code>http://127.0.0.1:5000</code>. Enter 10000, 6, 10 and choose Monthly. You should see a final amount of 18,193.97 and interest of 8,193.97, followed by a table of ten rows. Now try to break it: leave a box empty, type letters, type 2.5 for the years, or type a rate of 500. Each should give a clear message and never a crash.</p></section>
+
+<section id="try"><h2>Try the maths in your browser</h2>
+<p>Flask needs a server, but <code>finance.py</code> does not. The code below is the whole file plus a short demo, and the button runs it with real Python in your browser.</p>
+<div class="code-container" id="pycode"><div class="code-header"><span>python · demo</span><button class="copy" type="button">Copy</button></div><pre><code class="language-python">class InputError(ValueError):
+    &quot;&quot;&quot;Raised when a typed value is missing, not a number, or out of range.&quot;&quot;&quot;
+
+
+def compound_interest(principal, annual_rate, years, compounds_per_year):
+    &quot;&quot;&quot;Return (final_amount, interest_earned).&quot;&quot;&quot;
+    rate_per_period = annual_rate / 100 / compounds_per_year
+    periods = compounds_per_year * years
+    final_amount = principal * (1 + rate_per_period) ** periods
+    return final_amount, final_amount - principal
+
+
+def yearly_balances(principal, annual_rate, years, compounds_per_year):
+    &quot;&quot;&quot;Return [(1, balance_after_year_1), (2, balance_after_year_2), ...].&quot;&quot;&quot;
+    rows = []
+    for year in range(1, years + 1):
+        balance, _ = compound_interest(principal, annual_rate, year, compounds_per_year)
+        rows.append((year, balance))
+    return rows
+
+
+def read_number(raw, label, minimum=0.0, maximum=None, whole=False):
+    &quot;&quot;&quot;Turn the text from a form box into a checked number, or raise InputError with a friendly message.&quot;&quot;&quot;
+    text = (raw or &quot;&quot;).strip().replace(&quot;,&quot;, &quot;&quot;)
+    if text == &quot;&quot;:
+        raise InputError(f&quot;Please fill in: {label}.&quot;)
+    try:
+        value = int(text) if whole else float(text)
+    except ValueError:
+        kind = &quot;a whole number&quot; if whole else &quot;a number&quot;
+        raise InputError(f&quot;{label}: &#x27;{raw.strip()}&#x27; is not {kind}.&quot;)
+    if value != value or value in (float(&quot;inf&quot;), float(&quot;-inf&quot;)):
+        raise InputError(f&quot;{label}: please enter a real number.&quot;)
+    if value &lt; minimum:
+        kind = &quot;whole number&quot; if whole else &quot;number&quot;
+        raise InputError(f&quot;{label}: please enter a {kind} greater than or equal to {minimum:g}.&quot;)
+    if maximum is not None and value &gt; maximum:
+        raise InputError(f&quot;{label}: the largest value allowed is {maximum:g}.&quot;)
+    return value
+
+
+print(&quot;10,000 at 6% for 10 years, compounded monthly&quot;)
+final, interest = compound_interest(10000, 6, 10, 12)
+print(&quot;Final amount:    &quot;, f&quot;{final:,.2f}&quot;)
+print(&quot;Interest earned: &quot;, f&quot;{interest:,.2f}&quot;)
+print()
+for year, balance in yearly_balances(10000, 6, 5, 12):
+    print(f&quot;Year {year}: {balance:&gt;12,.2f}&quot;)
+print()
+try:
+    read_number(&quot;twelve&quot;, &quot;Number of years&quot;, 1, 100, whole=True)
+except InputError as err:
+    print(&quot;Caught:&quot;, err)</code></pre></div>
+<div class="runner" id="runner">
+<div class="runbar"><button id="runBtn" type="button">Run Python</button><span id="runStatus">First run downloads Python (about 10 MB).</span></div>
+<pre class="output" id="runOut" aria-live="polite"></pre>
+</div>
+<p>You should see the 10-year result and the first five rows of the table:</p>
+<table class="ex"><thead><tr><th>Year</th><th>Balance</th></tr></thead><tbody><tr><td>1</td><td>10,616.78</td></tr><tr><td>2</td><td>11,271.60</td></tr><tr><td>3</td><td>11,966.81</td></tr><tr><td>4</td><td>12,704.89</td></tr><tr><td>5</td><td>13,488.50</td></tr></tbody></table>
+<p>Change the numbers in the demo and run it again to experiment.</p></section>
+
+<section id="compare"><h2>How the compounding frequency changes the result</h2>
+<p>Does it matter how often interest is added? These are real results from the program for 10,000 at 6 percent for 10 years:</p>
+<table class="ex"><thead><tr><th>Method</th><th>Final amount</th><th>Interest earned</th></tr></thead><tbody><tr><td>Simple interest (no compounding)</td><td>16,000.00</td><td>6,000.00</td></tr><tr><td>Yearly (1)</td><td>17,908.48</td><td>7,908.48</td></tr><tr><td>Quarterly (4)</td><td>18,140.18</td><td>8,140.18</td></tr><tr><td>Monthly (12)</td><td>18,193.97</td><td>8,193.97</td></tr><tr><td>Weekly (52)</td><td>18,214.89</td><td>8,214.89</td></tr><tr><td>Daily (365)</td><td>18,220.29</td><td>8,220.29</td></tr></tbody></table>
+<p>The biggest jump is from simple interest to yearly compounding. After that, more frequent compounding helps only a little: going from monthly to daily adds only about 26.32 on 10,000. This is the idea behind the number <em>e</em> in mathematics, because as the frequency grows without limit, the result approaches a ceiling. So when a bank advertises daily compounding, the real difference from monthly is small. The rate and the number of years matter far more than the frequency.</p></section>
+
+<section id="test"><h2>Testing without a browser</h2>
+<p>Flask includes a test client that behaves like a browser but runs inside Python:</p>
+<div class="code-container"><div class="code-header"><span>python · test_app.py</span><button class="copy" type="button">Copy</button></div><pre><code class="language-flask">from app import app
+
+client = app.test_client()
+
+reply = client.post(&quot;/&quot;, data={&quot;principal&quot;: &quot;10000&quot;, &quot;annual_rate&quot;: &quot;6&quot;, &quot;years&quot;: &quot;10&quot;, &quot;compounds&quot;: &quot;12&quot;})
+print(reply.status_code, b&quot;18,193.97&quot; in reply.data)
+
+reply = client.post(&quot;/api/compound&quot;, json={&quot;principal&quot;: 10000, &quot;annual_rate&quot;: 6, &quot;years&quot;: 3, &quot;compounds&quot;: 12})
+print(reply.get_json())
+
+reply = client.post(&quot;/api/compound&quot;, json={&quot;principal&quot;: &quot;abc&quot;, &quot;annual_rate&quot;: 6, &quot;years&quot;: 3, &quot;compounds&quot;: 12})
+print(reply.status_code, reply.get_json())
+
+reply = client.post(&quot;/api/compound&quot;, json={&quot;principal&quot;: 1000, &quot;annual_rate&quot;: 5, &quot;years&quot;: 2.5, &quot;compounds&quot;: 12})
+print(reply.status_code, reply.get_json())</code></pre></div>
+<p>The first call posts the form and checks that the page contains the number 18,193.97. The second sends JSON and prints the answers for three years. The third and fourth send bad input, text for the principal and 2.5 for the years, and each should print status 400 with a message. Checks like these let you change the program later without wondering what you broke.</p></section>
+
+<section id="mistakes"><h2>Common mistakes</h2>
+<ul>
+<li><strong>Using the rate as 6 instead of 0.06.</strong> The program divides by 100 for you, so type 6 for six percent.</li>
+<li><strong>Forgetting to divide the rate by the number of periods.</strong> Without <code>/ compounds_per_year</code>, monthly compounding would apply the full annual rate twelve times a year.</li>
+<li><strong>Mixing up years and periods.</strong> The exponent is <code>compounds_per_year * years</code>, not just years.</li>
+<li><strong>Leaving <code>+ 1</code> out of <code>range(1, years + 1)</code>.</strong> The table would miss the final year.</li>
+<li><strong>Trusting a float to the last digit.</strong> Floats are approximate. For a calculator that shows two decimals this is fine, but a real accounting system should use Python's <code>decimal</code> module.</li>
+<li><strong>Forgetting that this ignores inflation and tax.</strong> A balance that grows by 6 percent while prices rise by 4 percent has grown much less in real terms.</li>
+</ul></section>
+
+<section id="improve"><h2>How to improve the app</h2>
+<ul>
+<li><strong>Regular deposits.</strong> Add a monthly contribution field, since most people save by adding money regularly, not by depositing once.</li>
+<li><strong>A currency symbol.</strong> Add a drop-down for pesos, dollars or euros and show it before the amounts.</li>
+<li><strong>Inflation.</strong> Add an inflation rate and show the balance in today's money beside the nominal balance.</li>
+<li><strong>A chart.</strong> Draw the growth as an inline SVG line chart, so people can see the curve bending upward.</li>
+<li><strong>Export.</strong> Add a link that downloads the table as a CSV file.</li>
+</ul></section>
+
+<section id="quiz"><h2>Quick quiz</h2>
+<div id="quiz">
+<div class="q" data-ans="b"><p><strong>1.</strong> In the formula, what does dividing the annual rate by compounds_per_year give you?</p>
+<label><input type="radio" name="q1" value="a"> The total interest</label>
+<label><input type="radio" name="q1" value="b"> The rate for one compounding period</label>
+<label><input type="radio" name="q1" value="c"> The number of years</label>
+<p class="why" hidden>Correct. The annual rate is split evenly across the periods in one year.</p></div>
+<div class="q" data-ans="c"><p><strong>2.</strong> Why did the web version replace the while True loops with an exception?</p>
+<label><input type="radio" name="q2" value="a"> Loops are not allowed in Flask</label>
+<label><input type="radio" name="q2" value="b"> Exceptions run faster</label>
+<label><input type="radio" name="q2" value="c"> A web page cannot wait for typing, so it shows an error and the person tries again</label>
+<p class="why" hidden>Correct. The browser sends all values at once, so a wrong value becomes an error message.</p></div>
+<div class="q" data-ans="a"><p><strong>3.</strong> Why does the table loop use range(1, years + 1)?</p>
+<label><input type="radio" name="q3" value="a"> range stops before its end value, so + 1 includes the last year</label>
+<label><input type="radio" name="q3" value="b"> To skip the first year</label>
+<label><input type="radio" name="q3" value="c"> It makes the loop faster</label>
+<p class="why" hidden>Correct. Without the + 1 the final year would be missing.</p></div>
+</div></section>
+
+<section id="full"><h2>Full source</h2>
+<p>This is the complete <code>finance.py</code>, the same file the "Run Python" button uses. The files <code>app.py</code>, <code>templates/index.html</code> and the test script appear in full above.</p>
+<div class="code-container"><div class="code-header"><span>python · finance.py</span><button class="copy" type="button">Copy</button></div><pre id="fullSourcePre"><code class="language-python">class InputError(ValueError):
+    &quot;&quot;&quot;Raised when a typed value is missing, not a number, or out of range.&quot;&quot;&quot;
+
+
+def compound_interest(principal, annual_rate, years, compounds_per_year):
+    &quot;&quot;&quot;Return (final_amount, interest_earned).&quot;&quot;&quot;
+    rate_per_period = annual_rate / 100 / compounds_per_year
+    periods = compounds_per_year * years
+    final_amount = principal * (1 + rate_per_period) ** periods
+    return final_amount, final_amount - principal
+
+
+def yearly_balances(principal, annual_rate, years, compounds_per_year):
+    &quot;&quot;&quot;Return [(1, balance_after_year_1), (2, balance_after_year_2), ...].&quot;&quot;&quot;
+    rows = []
+    for year in range(1, years + 1):
+        balance, _ = compound_interest(principal, annual_rate, year, compounds_per_year)
+        rows.append((year, balance))
+    return rows
+
+
+def read_number(raw, label, minimum=0.0, maximum=None, whole=False):
+    &quot;&quot;&quot;Turn the text from a form box into a checked number, or raise InputError with a friendly message.&quot;&quot;&quot;
+    text = (raw or &quot;&quot;).strip().replace(&quot;,&quot;, &quot;&quot;)
+    if text == &quot;&quot;:
+        raise InputError(f&quot;Please fill in: {label}.&quot;)
+    try:
+        value = int(text) if whole else float(text)
+    except ValueError:
+        kind = &quot;a whole number&quot; if whole else &quot;a number&quot;
+        raise InputError(f&quot;{label}: &#x27;{raw.strip()}&#x27; is not {kind}.&quot;)
+    if value != value or value in (float(&quot;inf&quot;), float(&quot;-inf&quot;)):
+        raise InputError(f&quot;{label}: please enter a real number.&quot;)
+    if value &lt; minimum:
+        kind = &quot;whole number&quot; if whole else &quot;number&quot;
+        raise InputError(f&quot;{label}: please enter a {kind} greater than or equal to {minimum:g}.&quot;)
+    if maximum is not None and value &gt; maximum:
+        raise InputError(f&quot;{label}: the largest value allowed is {maximum:g}.&quot;)
+    return value</code></pre></div>
+</section>
+</main>
+<footer>
+<p><a href="index.html">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a><a href="sitemap.html">Sitemap</a></p>
+<p>© 2026 Poetic Bytes · Glenn Junsay Pansensoy</p>
+</footer>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.closest('.code-container').querySelector('pre').textContent;
+    function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,function(){})}else{done()}
+  });
+});
+document.querySelectorAll('#quiz .q').forEach(function(q){
+  q.addEventListener('change',function(e){
+    var ans=q.getAttribute('data-ans');
+    var why=q.querySelector('.why');
+    var ok=e.target.value===ans;
+    why.hidden=false;
+    why.className='why '+(ok?'ok':'bad');
+    why.textContent=(ok?'Correct. ':'Not quite. ')+why.textContent.replace(/^(Correct\. |Not quite\. )/,'');
+  });
+});
+var pyodideP=null;
+function loadPy(){
+  if(pyodideP)return pyodideP;
+  pyodideP=new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+    s.onload=function(){loadPyodide().then(res,rej)};
+    s.onerror=function(){rej(new Error('Could not load Python. Check your connection.'))};
+    document.head.appendChild(s);
+  });
+  return pyodideP;
+}
+var btn=document.getElementById('runBtn');
+if(btn){btn.addEventListener('click',function(){
+  var out=document.getElementById('runOut'),st=document.getElementById('runStatus');
+  var code=document.querySelector('#pycode code').textContent;
+  out.textContent='';btn.disabled=true;st.textContent='Loading Python...';
+  loadPy().then(function(py){
+    py.setStdout({batched:function(l){out.textContent+=l+'\n'}});
+    py.setStderr({batched:function(l){out.textContent+=l+'\n'}});
+    st.textContent='Running...';
+    return py.runPythonAsync(code);
+  }).then(function(){st.textContent='Done.'}).catch(function(e){out.textContent+=String(e);st.textContent='Error.'}).then(function(){btn.disabled=false});
+});}
+</script>
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</body>
+</html>
