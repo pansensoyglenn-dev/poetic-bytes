@@ -1,0 +1,49 @@
+name: Fix SEO & Sitemap Issues
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview changes without modifying files"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  fix-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run SEO fix script
+        id: run_fix
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python scripts/fix_seo_issues.py --dry-run
+          else
+            python scripts/fix_seo_issues.py
+          fi
+
+      - name: Create Pull Request with fixes
+        if: ${{ inputs.dry_run == 'false' }}
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "fix(seo): update meta tags, canonicals, titles, nav links, and sitemap"
+          title: "Fix SEO & Sitemap Issues"
+          body: |
+            Automated fixes from `scripts/fix_seo_issues.py`:
+            - Added missing `robots` meta tags and self-referencing `canonical` links
+            - Cleaned duplicate `"in Python"` title phrasing
+            - Added navigation links to low-link pages
+            - Removed non-canonical/excluded URLs from `sitemap.xml`
+          branch: fix/seo-audit-issues
+          delete-branch: true
