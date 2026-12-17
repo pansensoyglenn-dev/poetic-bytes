@@ -1,0 +1,33 @@
+name: SEO & Indexability Audit
+
+on:
+  schedule:
+    # Runs every Monday at 02:00 UTC
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Run indexability & content audit
+        run: python scripts/audit_pages.py --sitemap https://poetic-bytes.vercel.app/sitemap.xml
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seo-audit-report
+          path: audit_report.csv
