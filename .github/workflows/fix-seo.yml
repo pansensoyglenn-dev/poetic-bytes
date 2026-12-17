@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   fix-seo:
@@ -25,7 +24,6 @@ jobs:
           python-version: "3.12"
 
       - name: Run SEO fix script
-        id: run_fix
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python scripts/fix_seo_issues.py --dry-run
@@ -33,17 +31,15 @@ jobs:
             python scripts/fix_seo_issues.py
           fi
 
-      - name: Create Pull Request with fixes
-        if: ${{ inputs.dry_run == 'false' }}
-        uses: peter-evans/create-pull-request@v6
-        with:
-          commit-message: "fix(seo): update meta tags, canonicals, titles, nav links, and sitemap"
-          title: "Fix SEO & Sitemap Issues"
-          body: |
-            Automated fixes from `scripts/fix_seo_issues.py`:
-            - Added missing `robots` meta tags and self-referencing `canonical` links
-            - Cleaned duplicate `"in Python"` title phrasing
-            - Added navigation links to low-link pages
-            - Removed non-canonical/excluded URLs from `sitemap.xml`
-          branch: fix/seo-audit-issues
-          delete-branch: true
+      - name: Commit and push fixes to main
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "fix(seo): update meta tags, canonicals, nav links, and sitemap"
+            git push
+          fi
