@@ -1,0 +1,39 @@
+name: Inject Adcash
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview only (no commit)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  inject:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dry run
+        if: ${{ inputs.dry_run }}
+        run: python inject_adcash.py --dry-run
+
+      - name: Inject Adcash
+        if: ${{ !inputs.dry_run }}
+        run: python inject_adcash.py
+
+      - name: Commit changes
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Add Adcash Autotag to all pages"
+          git push
