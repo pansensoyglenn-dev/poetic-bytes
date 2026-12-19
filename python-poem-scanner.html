@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build a Poem Scanner in Python: Count Syllables and Find the Rhyme Scheme | Poetic Bytes</title>
+<meta name="description" content="Build a small Python program that counts the syllables in each line of a poem and works out its rhyme scheme, step by step, with every example run and explained one by one.">
+<meta name="author" content="Glenn Junsay Pansensoy">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-poem-scanner.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Build a Poem Scanner in Python: Count Syllables and Find the Rhyme Scheme">
+<meta property="og:description" content="Build a small Python program that counts the syllables in each line of a poem and works out its rhyme scheme, step by step, with every example run and explained one by one.">
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-poem-scanner.html">
+<style>
+body{background:#0b0f17;color:#e6edf7;font-family:Georgia,serif;font-size:1.1rem;line-height:1.75;max-width:760px;margin:0 auto;padding:1.5rem 1rem 3rem;overflow-wrap:break-word}
+h1{line-height:1.3;color:#fff;font-size:clamp(1.5rem,6vw,2.1rem)}
+h3{color:#e8c77a;margin:2.2rem 0 .6rem}
+a{color:#74b9e8}
+pre{background:#111a28;border:1px solid #8B5E34;border-radius:8px;padding:.9rem;white-space:pre-wrap;word-break:break-word;font-size:.85rem;line-height:1.55;margin:0}
+.bar{display:flex;gap:.5rem;margin:.5rem 0}
+.bar button{font:600 .9rem system-ui,sans-serif;padding:.55rem 1.1rem;border-radius:999px;border:1px solid #74b9e8;background:transparent;color:#e6edf7}
+.bar .run{background:#2b6cb0;border-color:#2b6cb0}
+.out{background:#000;color:#8ee59a;border-radius:8px;padding:.8rem;white-space:pre-wrap;font:.82rem/1.5 monospace;margin:0 0 .8rem}
+footer{margin-top:3rem;border-top:1px solid #253649;padding-top:1rem;font-size:.85rem;text-align:center}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+</head>
+<body data-walkthrough>
+<header>
+<h1>Build a Poem Scanner in Python: Count Syllables and Find the Rhyme Scheme</h1>
+<div>Build a small Python program that counts the syllables in each line of a poem and works out its rhyme scheme, step by step, with every example run and explained one by one.</div>
+</header>
+<main>
+<p>In this lesson I build a Poem Scanner, a small program that reads a poem, counts the syllables in every line, and works out its rhyme scheme, like AABB or ABAB. I have not seen this exact project in other tutorials, and I made the poem and every example myself.</p>
+<p>I chose it because it teaches the parts of Python that programmers use every day: strings, regular expressions, functions, loops and dictionaries, all in one friendly project. It also teaches an honest lesson, which is that a program can be useful and still be wrong sometimes. I run each example, explain it, and then show you where the scanner makes mistakes. Tap Run under any example to try it yourself.</p>
+<h3>Example 1: Find the vowel groups</h3>
+<pre><code>import re
+
+print(re.findall(r"[aeiouy]+", "beautiful"))
+print(re.findall(r"[aeiouy]+", "rhythm"))</code></pre>
+<p>A syllable is built around a vowel sound, so I start by finding runs of vowel letters. The regular expression matches one or more of a, e, i, o, u or y in a row. Beautiful has three groups. Rhythm has only one, which already shows that this method is a guess, because that word really has two syllables.</p>
+<h3>Example 2: Count syllables with a function</h3>
+<pre><code>import re
+
+def count_syllables(word):
+    word = re.sub(r"[^a-z]", "", word.lower())
+    if not word:
+        return 0
+    n = len(re.findall(r"[aeiouy]+", word))
+    if word.endswith("e") and not word.endswith(("le", "ee", "ye")) and n &gt; 1:
+        n -= 1
+    if word.endswith(("es", "ed")) and n &gt; 1:
+        if not word.endswith(("ses", "zes", "ces", "ges", "xes", "ted", "ded", "ches", "shes")):
+            n -= 1
+    return max(1, n)
+
+for w in ["the", "make", "little", "beautiful", "goes", "river"]:
+    print(w, count_syllables(w))</code></pre>
+<p>This function cleans the word, counts its vowel groups, then fixes two common spelling traps. A silent e at the end does not add a syllable, and neither does a plain es or ed ending. The result is never below one. It is a smart guess, not a dictionary.</p>
+<h3>Example 3: Split a line into words</h3>
+<pre><code>import re
+
+line = "The evening air grows soft and still,"
+words = re.findall(r"[a-z']+", line.lower())
+print(words)
+print(len(words))</code></pre>
+<p>To scan a line, I first split it into lowercase words and drop the punctuation. The pattern keeps letters and apostrophes, so a word like don't stays in one piece. Now the line is a clean list I can loop over.</p>
+<h3>Example 4: Syllables in a whole line</h3>
+<pre><code>import re
+
+def count_syllables(word):
+    word = re.sub(r"[^a-z]", "", word.lower())
+    n = len(re.findall(r"[aeiouy]+", word))
+    if word.endswith("e") and not word.endswith(("le", "ee", "ye")) and n &gt; 1:
+        n -= 1
+    return max(1, n) if word else 0
+
+line = "A single star begins to glow,"
+words = re.findall(r"[a-z']+", line.lower())
+print([count_syllables(w) for w in words])
+print(sum(count_syllables(w) for w in words))</code></pre>
+<p>A list comprehension gives the syllables of each word, and sum adds them up for the line. I repeated a shorter version of the function so this example runs on its own. The final number is the length of the line in syllables.</p>
+<h3>Example 5: Make a rhyme key</h3>
+<pre><code>import re
+
+def rhyme_key(word):
+    word = re.sub(r"[^a-z]", "", word.lower())
+    if word.endswith("e") and len(word) &gt; 3:
+        word = word[:-1]
+    m = re.search(r"[aeiouy]+[^aeiouy]*$", word)
+    return m.group(0) if m else word
+
+for w in ["hill", "still", "glow", "flow", "night", "light"]:
+    print(w, rhyme_key(w))</code></pre>
+<p>Words rhyme when they sound alike from the last vowel to the end. This function cuts the word at its last vowel group and keeps everything after it as the key. Hill and still both give ill, and night and light both give ight.</p>
+<h3>Example 6: Turn keys into a rhyme scheme</h3>
+<pre><code>keys = ["ill", "ill", "ow", "ow"]
+
+seen = {}
+scheme = ""
+for k in keys:
+    if k not in seen:
+        seen[k] = chr(ord("A") + len(seen))
+    scheme += seen[k]
+print(scheme)</code></pre>
+<p>Poets label rhymes with letters. The first new key gets A, the next new key gets B, and a key I have seen before reuses its letter. A dictionary remembers each key, and the length of the dictionary decides the next letter. These keys give AABB.</p>
+<h3>Example 7: Try a different rhyme pattern</h3>
+<pre><code>keys = ["ay", "ove", "ay", "ove", "ine", "ine"]
+
+seen = {}
+scheme = ""
+for k in keys:
+    if k not in seen:
+        seen[k] = chr(ord("A") + len(seen))
+    scheme += seen[k]
+print(scheme)</code></pre>
+<p>The same loop works for any pattern. Here the keys alternate and then pair up, so the scheme is ABABCC. This is why I like small, general functions: I do not need new code for every kind of poem.</p>
+<h3>Example 8: The complete poem scanner</h3>
+<pre><code>import re
+
+def count_syllables(word):
+    word = re.sub(r"[^a-z]", "", word.lower())
+    if not word:
+        return 0
+    n = len(re.findall(r"[aeiouy]+", word))
+    if word.endswith("e") and not word.endswith(("le", "ee", "ye")) and n &gt; 1:
+        n -= 1
+    if word.endswith(("es", "ed")) and n &gt; 1:
+        if not word.endswith(("ses", "zes", "ces", "ges", "xes", "ted", "ded", "ches", "shes")):
+            n -= 1
+    return max(1, n)
+
+def rhyme_key(word):
+    word = re.sub(r"[^a-z]", "", word.lower())
+    if word.endswith("e") and len(word) &gt; 3:
+        word = word[:-1]
+    m = re.search(r"[aeiouy]+[^aeiouy]*$", word)
+    return m.group(0) if m else word
+
+def scan(poem):
+    lines = [l for l in poem.strip().splitlines() if l.strip()]
+    seen, rows = {}, []
+    for number, line in enumerate(lines, 1):
+        words = re.findall(r"[a-z']+", line.lower())
+        key = rhyme_key(words[-1])
+        if key not in seen:
+            seen[key] = chr(ord("A") + len(seen))
+        rows.append((number, sum(count_syllables(w) for w in words), words[-1], key, seen[key]))
+    return rows
+
+poem = """
+The sun goes down behind the hill,
+The evening air grows soft and still,
+A single star begins to glow,
+And quiet rivers gently flow.
+"""
+
+rows = scan(poem)
+print("Line  Syl  Last word   Key   Rhyme")
+for n, syl, word, key, letter in rows:
+    print(f"{n:&lt;5} {syl:&lt;4} {word:&lt;11} {key:&lt;5} {letter}")
+print("Scheme:", "".join(r[4] for r in rows))
+print("Average syllables:", round(sum(r[1] for r in rows) / len(rows), 1))</code></pre>
+<p>Now everything works together. The scan function loops over the lines, counts the syllables, builds the rhyme key of the last word, and assigns the rhyme letter. The counts come out close to eight, but not exact, because counting by spelling is only a guess. Then I print a small table, the scheme, and the average length of a line.</p>
+<h3>Example 9: Scan a famous rhyme</h3>
+<pre><code>import re
+
+def rhyme_key(word):
+    word = re.sub(r"[^a-z]", "", word.lower())
+    if word.endswith("e") and len(word) &gt; 3:
+        word = word[:-1]
+    m = re.search(r"[aeiouy]+[^aeiouy]*$", word)
+    return m.group(0) if m else word
+
+poem = """
+Roses are red,
+Violets are blue,
+Sugar is sweet,
+And so are you.
+"""
+
+lines = [l for l in poem.strip().splitlines() if l.strip()]
+seen, scheme = {}, ""
+for line in lines:
+    last = re.findall(r"[a-z']+", line.lower())[-1]
+    key = rhyme_key(last)
+    if key not in seen:
+        seen[key] = chr(ord("A") + len(seen))
+    scheme += seen[key]
+print(scheme)</code></pre>
+<p>This little rhyme should be ABCB, because blue and you rhyme. The scanner prints ABCD, because blue and you are spelled differently. Hold that thought, because I come back to it in the next example. You can also paste your own verses between the triple quotes and run it again.</p>
+<h3>Example 10: Where the scanner gets it wrong</h3>
+<pre><code>import re
+
+def rhyme_key(word):
+    word = re.sub(r"[^a-z]", "", word.lower())
+    if word.endswith("e") and len(word) &gt; 3:
+        word = word[:-1]
+    m = re.search(r"[aeiouy]+[^aeiouy]*$", word)
+    return m.group(0) if m else word
+
+for w in ["through", "though", "love", "move", "cough", "enough"]:
+    print(w, rhyme_key(w))</code></pre>
+<p>English spelling does not follow its sound, so the scanner makes mistakes. Through, though, cough and enough all get the same key, but they sound different. Love and move share a key too, and they do not rhyme. This is spelling rhyme, not sound rhyme, and it is honest to say so.</p>
+<h3>Example 11: A ten-syllable line check</h3>
+<pre><code>import re
+
+def count_syllables(word):
+    word = re.sub(r"[^a-z]", "", word.lower())
+    n = len(re.findall(r"[aeiouy]+", word))
+    if word.endswith("e") and not word.endswith(("le", "ee", "ye")) and n &gt; 1:
+        n -= 1
+    return max(1, n) if word else 0
+
+line = "Shall I compare thee to a summer day"
+total = sum(count_syllables(w) for w in re.findall(r"[a-z']+", line.lower()))
+print(total, "syllables")
+print("Fits a ten-syllable line:", total == 10)</code></pre>
+<p>One last idea. A classic line of poetry in English often has ten syllables. Counting them lets the program check the length of a line. The result depends on the guess for each word, so treat it as a quick check and not as a judge.</p>
+<h3>Ideas to build next</h3>
+<p>Here are three ways to make the scanner your own. Add a list of words the scanner gets wrong and check it first. Mark which lines are longer or shorter than the average. Or print the scheme of a poem you wrote. Each one uses only what you learned here.</p>
+</main>
+<footer><a href="https://poetic-bytes.vercel.app/python-poem-scanner.html">Full lesson on Poetic Bytes</a> · <a href="https://www.youtube.com/@PoeticBytes?sub_confirmation=1">YouTube @PoeticBytes</a><br>&copy; 2026 Glenn Junsay Pansensoy</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+(function(){
+var ready=null;
+function python(){
+  if(!ready) ready=loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'}).catch(function(e){ready=null;throw e;});
+  return ready;
+}
+var runner=[
+ 'import io, contextlib, traceback',
+ 'from js import prompt',
+ 'def _input(msg=""):',
+ '    value = prompt(str(msg)) or ""',
+ '    print(str(msg) + value)',
+ '    return value',
+ '_buf = io.StringIO()',
+ 'with contextlib.redirect_stdout(_buf):',
+ '    try:',
+ '        exec(_src, {"__name__": "__main__", "input": _input})',
+ '    except Exception:',
+ '        traceback.print_exc(file=_buf)',
+ '_buf.getvalue()'
+].join('\n');
+function button(label,cls){var b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;return b;}
+document.querySelectorAll('main pre').forEach(function(pre){
+  var bar=document.createElement('div'),out=document.createElement('div');
+  bar.className='bar';out.className='out';out.hidden=true;
+  var run=button('▶ Run','run'),copy=button('Copy','copy');
+  bar.append(run,copy);pre.after(bar,out);
+  copy.onclick=function(){navigator.clipboard.writeText(pre.textContent).then(function(){copy.textContent='Copied';setTimeout(function(){copy.textContent='Copy';},1500);});};
+  run.onclick=async function(){
+    run.disabled=true;out.hidden=false;out.textContent='Loading Python… the first run takes a few seconds.';
+    try{
+      var py=await python();
+      py.globals.set('_src',pre.textContent);
+      out.textContent=(await py.runPythonAsync(runner))||'(no output)';
+    }catch(e){out.textContent='Could not run: '+e.message;}
+    run.disabled=false;
+  };
+});
+})();
+</script>
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</body>
+</html>
