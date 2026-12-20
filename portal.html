@@ -1,15 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- adcash:start -->
-<script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
-<script type="text/javascript">
-    aclib.runAutoTag({
-        zoneId: 'mwpgopgbz2',
-    });
-</script>
-<!-- adcash:end -->
-
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Portal | Poetic Bytes</title>
@@ -219,6 +210,23 @@ var CSS=':root{--bg:#0B121C;--panel:#0F1C2F;--border:#1F4060;--blue:#4B8BBE;--bl
 +'.ad{margin:2rem 0;text-align:center;min-height:100px}'
 +'footer{border-top:1px solid var(--border);padding:1.4rem 1rem;text-align:center;color:var(--muted);font:.85rem system-ui,sans-serif}footer a{color:var(--muted);margin:0 .6rem}';
 var ADS='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+PUB+'" crossorigin="anonymous"><\/script>';
+// ---- Adcash Autotag: added automatically to every page this portal publishes ----
+const ADCASH_ZONE = 'mwpgopgbz2';
+const ADCASH_TAG = '<!' + '-- adcash:start -->\n'
+  + '<script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"><\/script>\n'
+  + '<script type="text/javascript">\n'
+  + '    aclib.runAutoTag({\n'
+  + "        zoneId: '" + ADCASH_ZONE + "',\n"
+  + '    });\n'
+  + '<\/script>\n'
+  + '<!' + '-- adcash:end -->';
+function addAdcash(html) {
+  html = String(html || '');
+  if (/aclib\.js|runAutoTag/i.test(html)) return html; // already has it
+  if (/<head(\s[^>]*)?>/i.test(html)) return html.replace(/<head(\s[^>]*)?>/i, function (m) { return m + '\n' + ADCASH_TAG + '\n'; });
+  if (/<html(\s[^>]*)?>/i.test(html)) return html.replace(/<html(\s[^>]*)?>/i, function (m) { return m + '\n<head>\n' + ADCASH_TAG + '\n</head>'; });
+  return ADCASH_TAG + '\n' + html;
+}
 var AD='<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="'+PUB+'" data-ad-slot="'+SLOT+'" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});<\/script></div>';
 
 function stripScripts(h){return h.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,function(m){return /adsbygoogle/i.test(m)?m:''})}
@@ -256,10 +264,10 @@ function current(){
 function make(o){
   if(o.mode==='html'){
     var h=o.raw;
-    if(isFullDoc(h))return injectAds(h,o);
-    o.content=stripScripts(h);return buildPage(o);
+    if(isFullDoc(h))return addAdcash(injectAds(h,o));
+    o.content=stripScripts(h);return addAdcash(buildPage(o));
   }
-  o.content=plainToHtml(o.raw);return buildPage(o);
+  o.content=plainToHtml(o.raw);return addAdcash(buildPage(o));
 }
 function words(h){return h.replace(/<(script|style)[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length}
 
