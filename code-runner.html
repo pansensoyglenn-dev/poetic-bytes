@@ -1194,6 +1194,7 @@
                         <button class="btn btn-run" id="runBtn"><i class="fas fa-play"></i> Run</button>
                         <button class="btn btn-clear" id="clearBtn"><i class="fas fa-eraser"></i> Clear</button>
                         <button class="btn btn-copy-code" id="copyCodeBtn" aria-label="Copy code"><i class="fas fa-copy"></i> Copy Code</button>
+                        <button class="btn btn-copy-code" id="shareCodeBtn"><i class="fas fa-share-nodes"></i> Share Code</button>
                         <div class="sample-dropdown">
                             <button class="btn btn-sample" id="sampleToggle"><i class="fas fa-list"></i> Samples</button>
                             <div class="sample-dropdown-content" id="sampleMenu">
@@ -1240,6 +1241,10 @@ print("Welcome to Poetic Bytes Code Runner!")
 name = "Glenn"
 print(f"Hello, {name}!")</textarea>
                     </div>
+                    <details style="padding:.5rem 1rem;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);">
+                        <summary style="cursor:pointer;">Program input (for <code>input()</code>)</summary>
+                        <textarea id="stdinBox" rows="3" placeholder="One line for each input() call" spellcheck="false" style="width:100%;margin-top:.4rem;background:var(--code-bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.5rem;font-family:'JetBrains Mono',monospace;"></textarea>
+                    </details>
                     <div class="runner-output" id="outputArea" aria-live="polite">
                         <span class="out-label">Output</span>
                         <span style="color:var(--muted);">Run your code to see output here.</span>
@@ -1469,10 +1474,10 @@ print(f"Hello, {name}!")</textarea>
                         <p><strong style="color:var(--text);">Built-in modules</strong> – The runner includes the Python standard library. You can import <code>math</code>, <code>random</code>, <code>datetime</code>, <code>json</code>, <code>csv</code>, <code>re</code>, <code>itertools</code>, <code>collections</code>, and many others.</p>
                     </div>
                     <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:.8rem 1rem;">
-                        <p><strong style="color:var(--text);">Async support</strong> – Use <code>asyncio.run()</code> to run async code. The runner supports <code>async/await</code> syntax.</p>
+                        <p><strong style="color:var(--text);">Async support</strong> – The browser already runs an event loop, so write <code>await main()</code> instead of <code>asyncio.run(main())</code>.</p>
                     </div>
                     <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:.8rem 1rem;">
-                        <p><strong style="color:var(--text);">Time limit</strong> – Long-running code (over 10 seconds) may be terminated to keep the page responsive.</p>
+                        <p><strong style="color:var(--text);">Time limit</strong> – Code that runs for more than 10 seconds is stopped.</p>
                     </div>
                     <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--card-r);padding:.8rem 1rem;">
                         <p><strong style="color:var(--text);">No installation</strong> – Everything runs in your browser using <a href="https://pyodide.org" target="_blank" style="color:var(--blue-lt);">Pyodide</a>, a Python runtime compiled to WebAssembly.</p>
@@ -1877,7 +1882,7 @@ print(f"Hello, {name}!")</textarea>
                 dict: 'person = {\n    "name": "Alice",\n    "age": 30,\n    "city": "New York",\n    "hobbies": ["reading", "coding", "hiking"]\n}\n\nfor key, value in person.items():\n    print(f"{key}: {value}")\n\nprint(f"\\nName: {person.get(\'name\')}")\nprint(f"Country: {person.get(\'country\', \'Unknown\')}")',
                 class: 'class Dog:\n    def __init__(self, name, breed):\n        self.name = name\n        self.breed = breed\n\n    def bark(self):\n        return f"{self.name} says Woof!"\n\n    def info(self):\n        return f"{self.name} is a {self.breed}"\n\ndog1 = Dog("Rex", "German Shepherd")\ndog2 = Dog("Buddy", "Golden Retriever")\n\nprint(dog1.bark())\nprint(dog1.info())\nprint(dog2.bark())\nprint(dog2.info())',
                 fizzbuzz: 'def fizzbuzz(n):\n    for i in range(1, n+1):\n        if i % 3 == 0 and i % 5 == 0:\n            print("FizzBuzz")\n        elif i % 3 == 0:\n            print("Fizz")\n        elif i % 5 == 0:\n            print("Buzz")\n        else:\n            print(i)\n\nfizzbuzz(20)',
-                async: 'import asyncio\n\nasync def say_hello(name, delay):\n    await asyncio.sleep(delay)\n    return f"Hello, {name}!"\n\nasync def main():\n    results = await asyncio.gather(\n        say_hello("Alice", 1),\n        say_hello("Bob", 0.5),\n        say_hello("Charlie", 2)\n    )\n    for result in results:\n        print(result)\n\nasyncio.run(main())',
+                async: 'import asyncio\n\nasync def say_hello(name, delay):\n    await asyncio.sleep(delay)\n    return f"Hello, {name}!"\n\nasync def main():\n    results = await asyncio.gather(\n        say_hello("Alice", 1),\n        say_hello("Bob", 0.5),\n        say_hello("Charlie", 2)\n    )\n    for result in results:\n        print(result)\n\nawait main()',
                 decorator: 'import time\nfrom functools import wraps\n\ndef timer(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        start = time.time()\n        result = func(*args, **kwargs)\n        end = time.time()\n        print(f"{func.__name__} took {end - start:.4f} seconds")\n        return result\n    return wrapper\n\n@timer\ndef slow_function():\n    time.sleep(0.5)\n    return "Done"\n\nprint(slow_function())\n\n@timer\ndef fast_function():\n    return sum(range(1000000))\n\nprint(fast_function())',
                 generator: 'def fibonacci_generator(n):\n    a, b = 0, 1\n    for _ in range(n):\n        yield a\n        a, b = b, a + b\n\nprint("First 10 Fibonacci numbers:")\nfor num in fibonacci_generator(10):\n    print(num, end=" ")\n\nprint("\\n\\nSquares using generator expression:")\nsquares = (x**2 for x in range(10))\nfor sq in squares:\n    print(sq, end=" ")',
                 sort: 'def bubble_sort(arr):\n    n = len(arr)\n    for i in range(n):\n        for j in range(0, n-i-1):\n            if arr[j] > arr[j+1]:\n                arr[j], arr[j+1] = arr[j+1], arr[j]\n    return arr\n\ndef quicksort(arr):\n    if len(arr) <= 1:\n        return arr\n    pivot = arr[len(arr)//2]\n    left = [x for x in arr if x < pivot]\n    middle = [x for x in arr if x == pivot]\n    right = [x for x in arr if x > pivot]\n    return quicksort(left) + middle + quicksort(right)\n\nimport random\ndata = random.sample(range(1, 30), 15)\nprint("Original:", data)\nprint("Bubble sorted:", bubble_sort(data.copy()))\nprint("Quicksort:", quicksort(data.copy()))',
@@ -1916,14 +1921,86 @@ print(f"Hello, {name}!")</textarea>
                 csv_json: 'import csv\nimport json\nfrom io import StringIO\n\ndata = """name,age,city,country\nAlice,30,New York,USA\nBob,25,London,UK\nCharlie,35,Paris,France"""\n\ndef csv_to_json(csv_data):\n    reader = csv.DictReader(StringIO(csv_data))\n    return [row for row in reader]\n\nresult = csv_to_json(data)\nprint(json.dumps(result, indent=2))'
             };
 
-            var pyodideReady = false;
-            var pyodideInstance = null;
-            var pyodideLoading = false;
+            var worker = null;
+            var runTimer = null;
+            var running = false;
 
             var PYODIDE_SOURCES = [
                 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/',
                 'https://unpkg.com/pyodide@0.26.2/full/'
             ];
+
+            // Runs inside a Web Worker: no access to this page's DOM, and it can be stopped.
+            function workerMain(sources) {
+                var ready = null;
+                function load(i) {
+                    if (i >= sources.length) return Promise.reject(new Error('Could not load Python. Check your connection and try again.'));
+                    return Promise.resolve()
+                        .then(function() {
+                            importScripts(sources[i] + 'pyodide.js');
+                            return loadPyodide({ indexURL: sources[i] });
+                        })
+                        .catch(function() { return load(i + 1); });
+                }
+                self.onmessage = async function(e) {
+                    var out = '';
+                    function write(line) { if (out.length < 100000) out += line + '\n'; }
+                    try {
+                        ready = ready || load(0);
+                        var py = await ready;
+                        var lines = e.data.stdin ? e.data.stdin.split('\n') : [];
+                        py.setStdin({ stdin: function() { return lines.shift(); } });
+                        py.setStdout({ batched: write });
+                        py.setStderr({ batched: write });
+                        self.postMessage({ type: 'running' });
+                        var ns = py.globals.get('dict')();
+                        ns.set('__name__', '__main__');
+                        var result = await py.runPythonAsync(e.data.code, { globals: ns });
+                        if (result !== undefined && result !== null) out += String(result);
+                        self.postMessage({ type: 'done', output: out });
+                    } catch (err) {
+                        self.postMessage({ type: 'error', output: out + String(err && err.message ? err.message : err) });
+                    }
+                };
+            }
+
+            function stopWorker() {
+                if (worker) worker.terminate();
+                worker = null;
+            }
+
+            function finish(text, isError, status) {
+                clearTimeout(runTimer);
+                running = false;
+                setOutput(text, isError);
+                setStatus(status, isError ? 'error' : 'ready');
+                resetRunButton();
+            }
+
+            function createWorker() {
+                var src = '(' + workerMain.toString() + ')(' + JSON.stringify(PYODIDE_SOURCES) + ');';
+                var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+                w.onmessage = function(e) {
+                    var msg = e.data;
+                    if (msg.type === 'running') {
+                        clearTimeout(runTimer);
+                        setStatus('Running...', 'busy');
+                        runTimer = setTimeout(function() {
+                            stopWorker();
+                            finish('Execution timed out (over 10 seconds). Please check for infinite loops.', true, 'Timeout');
+                        }, 10000);
+                    } else if (msg.type === 'done') {
+                        finish(msg.output || '(no output)', false, 'Finished successfully');
+                    } else {
+                        finish(msg.output, true, 'Error');
+                    }
+                };
+                w.onerror = function() {
+                    stopWorker();
+                    finish('The Python worker stopped unexpectedly. Please run again.', true, 'Error');
+                };
+                return w;
+            }
 
             function setStatus(text, state) {
                 statusText.textContent = text;
@@ -1971,107 +2048,62 @@ print(f"Hello, {name}!")</textarea>
                 }
             }
 
-            function loadScriptTag(src) {
-                return new Promise(function(resolve, reject) {
-                    var existing = document.querySelector('script[data-pyodide-loader]');
-                    if (existing) existing.remove();
-                    var script = document.createElement('script');
-                    script.src = src;
-                    script.setAttribute('data-pyodide-loader', '1');
-                    script.onload = function() { resolve(); };
-                    script.onerror = function() { reject(new Error('Failed to load script: ' + src)); };
-                    document.head.appendChild(script);
-                });
-            }
-
-            function initPyodide(sourceIndex) {
-                sourceIndex = sourceIndex || 0;
-                if (sourceIndex >= PYODIDE_SOURCES.length) {
-                    return Promise.reject(new Error('All Pyodide sources failed to load. Check your internet connection or try again later.'));
-                }
-                var indexURL = PYODIDE_SOURCES[sourceIndex];
-                setStatus('Loading Python runtime (' + (sourceIndex === 0 ? 'primary' : 'backup') + ' source)...', 'busy');
-                return loadScriptTag(indexURL + 'pyodide.js')
-                    .then(function() {
-                        if (typeof loadPyodide !== 'function') {
-                            throw new Error('loadPyodide not available after script load');
-                        }
-                        return loadPyodide({ indexURL: indexURL });
-                    })
-                    .catch(function(err) {
-                        return initPyodide(sourceIndex + 1);
-                    });
-            }
-
-            function executeCode(pyodide, code, timeoutId) {
-                var buffer = '';
-                pyodide.setStdout({ batched: function(s) { buffer += s + '\n'; } });
-                pyodide.setStderr({ batched: function(s) { buffer += s + '\n'; } });
-
-                try {
-                    var result = pyodide.runPython(code);
-                    if (result !== undefined && result !== null) {
-                        buffer += String(result);
-                    }
-                    clearTimeout(timeoutId);
-                    setOutput(buffer || '(no output)', false);
-                    setStatus('Finished successfully', 'ready');
-                } catch (err) {
-                    clearTimeout(timeoutId);
-                    setOutput(buffer + String(err), true);
-                    setStatus('Error', 'error');
-                } finally {
-                    resetRunButton();
-                    pyodide.setStdout({ batched: undefined });
-                    pyodide.setStderr({ batched: undefined });
-                }
-            }
-
             function runCode() {
+                if (running) return;
                 var code = codeEditor.value;
                 if (!code.trim()) {
                     setOutput('Please enter some code to run.', false);
                     setStatus('No code to run', 'ready');
                     return;
                 }
-
+                running = true;
                 runBtn.disabled = true;
                 runBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running';
-                setStatus('Preparing...', 'busy');
-
-                var timeoutId = setTimeout(function() {
-                    setOutput('Execution timed out (over 10 seconds). Please check for infinite loops.', true);
-                    setStatus('Timeout', 'error');
-                    resetRunButton();
-                }, 10000);
-
-                if (pyodideReady && pyodideInstance) {
-                    setStatus('Running...', 'busy');
-                    executeCode(pyodideInstance, code, timeoutId);
-                    return;
-                }
-
-                if (pyodideLoading) {
-                    setStatus('Python runtime still loading, please wait...', 'busy');
-                }
-
-                pyodideLoading = true;
-                initPyodide(0)
-                    .then(function(pyodide) {
-                        pyodideInstance = pyodide;
-                        pyodideReady = true;
-                        pyodideLoading = false;
-                        setStatus('Running...', 'busy');
-                        executeCode(pyodide, code, timeoutId);
-                    })
-                    .catch(function(err) {
-                        pyodideLoading = false;
-                        clearTimeout(timeoutId);
-                        setOutput(String(err && err.message ? err.message : err), true);
-                        setStatus('Error loading Python', 'error');
-                        resetRunButton();
-                    });
+                setStatus(worker ? 'Preparing...' : 'Loading Python runtime...', 'busy');
+                // Separate, longer limit for downloading the runtime on slow connections.
+                runTimer = setTimeout(function() {
+                    stopWorker();
+                    finish('Python took too long to load. Check your connection and try again.', true, 'Error loading Python');
+                }, 90000);
+                worker = worker || createWorker();
+                worker.postMessage({ code: code, stdin: document.getElementById('stdinBox').value });
             }
+
+            // Share links keep the code after "#", which is never sent to the server.
+            function encodeCode(text) {
+                var bytes = new TextEncoder().encode(text), bin = '';
+                for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            }
+            function decodeCode(data) {
+                var bin = atob(data.replace(/-/g, '+').replace(/_/g, '/'));
+                return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bin, function(c) { return c.charCodeAt(0); }));
+            }
+            function loadSharedCode() {
+                if (location.hash.indexOf('#code=') !== 0) return false;
+                try {
+                    codeEditor.value = decodeCode(location.hash.slice(6));
+                    clearOutput();
+                    setStatus('Shared code loaded. Read it, then press Run.', 'ready');
+                } catch (err) {
+                    setStatus('This share link is incomplete or damaged', 'error');
+                }
+                return true;
+            }
+
+            document.getElementById('shareCodeBtn').addEventListener('click', function() {
+                var btn = this;
+                if (!codeEditor.value.trim()) { setStatus('Nothing to share', 'ready'); return; }
+                var link = 'https://poetic-bytes.vercel.app/code-runner.html#code=' + encodeCode(codeEditor.value);
+                if (link.length > 8000) { setStatus('Code is too long for a share link. Use Copy Code.', 'error'); return; }
+                function manual() { window.prompt('Copy this link:', link); }
+                if (!navigator.clipboard) { manual(); return; }
+                navigator.clipboard.writeText(link).then(function() {
+                    btn.innerHTML = '<i class="fas fa-check"></i> Link copied!';
+                    setTimeout(function() { btn.innerHTML = '<i class="fas fa-share-nodes"></i> Share Code'; }, 2000);
+                }).catch(manual);
+            });
+            window.addEventListener('hashchange', loadSharedCode);
 
             runBtn.addEventListener('click', runCode);
 
@@ -2132,7 +2164,7 @@ print(f"Hello, {name}!")</textarea>
                 }
             });
 
-            setStatus('Ready', 'ready');
+            if (!loadSharedCode()) setStatus('Ready', 'ready');
 
             var PAGE_URL = encodeURIComponent('https://poetic-bytes.vercel.app/code-runner.html');
             var PAGE_TITLE = encodeURIComponent('Python Code Runner – Interactive Python Editor');
