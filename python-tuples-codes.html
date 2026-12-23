@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- adcash:start -->
+<script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
+<script type="text/javascript">
+    aclib.runAutoTag({
+        zoneId: 'mwpgopgbz2',
+    });
+</script>
+<!-- adcash:end -->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Tuples: 50 Examples from Basics to Named Tuples | Poetic Bytes</title>
+<meta name="description" content="Learn Python tuples with 50 runnable examples: creating, indexing, slicing, unpacking, named tuples, dictionary keys, zip, itertools and a small project.">
+<meta name="author" content="Glenn Junsay Pansensoy">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-tuples.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python Tuples: 50 Examples from Basics to Named Tuples">
+<meta property="og:description" content="Learn Python tuples with 50 runnable examples: creating, indexing, slicing, unpacking, named tuples, dictionary keys, zip, itertools and a small project.">
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-tuples.html">
+<style>
+body{background:#0b0f17;color:#e6edf7;font-family:Georgia,serif;font-size:1.1rem;line-height:1.75;max-width:760px;margin:0 auto;padding:1.5rem 1rem 3rem;overflow-wrap:break-word}
+h1{line-height:1.3;color:#fff;font-size:clamp(1.5rem,6vw,2.1rem)}
+h3{color:#e8c77a;margin:2.2rem 0 .6rem}
+a{color:#74b9e8}
+pre{background:#111a28;border:1px solid #8B5E34;border-radius:8px;padding:.9rem;white-space:pre-wrap;word-break:break-word;font-size:.85rem;line-height:1.55;margin:0}
+.bar{display:flex;gap:.5rem;margin:.5rem 0}
+.bar button{font:600 .9rem system-ui,sans-serif;padding:.55rem 1.1rem;border-radius:999px;border:1px solid #74b9e8;background:transparent;color:#e6edf7}
+.bar .run{background:#2b6cb0;border-color:#2b6cb0}
+.out{background:#000;color:#8ee59a;border-radius:8px;padding:.8rem;white-space:pre-wrap;font:.82rem/1.5 monospace;margin:0 0 .8rem}
+footer{margin-top:3rem;border-top:1px solid #253649;padding-top:1rem;font-size:.85rem;text-align:center}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+</head>
+<body data-walkthrough>
+<header>
+<h1>Python Tuples: 50 Examples from Basics to Named Tuples</h1>
+<div>Learn Python tuples with 50 runnable examples: creating, indexing, slicing, unpacking, named tuples, dictionary keys, zip, itertools and a small project.</div>
+</header>
+<main>
+<p>A tuple is an ordered collection of items that cannot be changed after it is created. That one rule makes tuples safe, fast and useful in places where lists do not fit: dictionary keys, constants, function results and coordinates. In this lesson there are 50 examples, each with code you can run and an explanation of the output.</p>
+<p>Tap Run under any example, then change the values and run it again. The examples go from the basics to more advanced uses: creating tuples, reading them, unpacking, comparing, sorting, named tuples, zip, itertools and a small grade-report project at the end.</p>
+<h3>Tuple or list?</h3>
+<p>Use a list when the collection will grow, shrink or change, like a shopping cart. Use a tuple when the items belong together and should stay fixed, like a point with x and y, a date, or a row from a database. Lists use square brackets and tuples use round brackets, but remember that the comma is what really makes a tuple.</p>
+<h3>Example 1: Create a tuple</h3>
+<pre><code>fruits = ("mango", "banana", "papaya")
+print(fruits)
+print(type(fruits))</code></pre>
+<p>A tuple is an ordered collection written with round brackets and commas. This one holds three fruits, and type() confirms it is a tuple. It looks like a list, and it works like one for reading, but it has one big difference that the rest of this lesson keeps coming back to: once a tuple is made, it cannot be changed.</p>
+<h3>Example 2: Tuples without parentheses</h3>
+<pre><code>point = 3, 4
+print(point)
+print(type(point))</code></pre>
+<p>The brackets are not what makes a tuple. The commas are. Writing 3, 4 with no brackets still creates the tuple (3, 4). This is called packing, and you will see it constantly in Python code, especially when a function returns several values or when two variables are assigned at once.</p>
+<h3>Example 3: A tuple with one item</h3>
+<pre><code>not_a_tuple = (5)
+real_tuple = (5,)
+print(type(not_a_tuple))
+print(type(real_tuple))</code></pre>
+<p>This is the classic trap. (5) is just the number 5 in brackets, so its type is int. To make a tuple with one item, you need the trailing comma: (5,). The output shows int for the first and tuple for the second. Whenever a one-item tuple behaves strangely, check for the missing comma.</p>
+<h3>Example 4: The empty tuple</h3>
+<pre><code>empty = ()
+also_empty = tuple()
+print(empty, also_empty, len(empty))
+print(empty == also_empty)</code></pre>
+<p>An empty tuple can be written as () or as tuple() with nothing inside. Both have length 0, and they compare as equal, so the output shows True. Empty tuples are useful as a default value, for example when a function expects a tuple but there is nothing to put in it yet.</p>
+<h3>Example 5: Convert other things with tuple()</h3>
+<pre><code>print(tuple([1, 2, 3]))
+print(tuple("abc"))
+print(tuple(range(4)))</code></pre>
+<p>The tuple() function converts other sequences. A list becomes a tuple with the same items, a string becomes a tuple of its characters, and range(4) becomes (0, 1, 2, 3). This is how you freeze a list that you do not want anyone to change later.</p>
+<h3>Example 6: Indexing</h3>
+<pre><code>days = ("Mon", "Tue", "Wed", "Thu", "Fri")
+print(days[0])
+print(days[2])</code></pre>
+<p>Tuples are indexed from 0, just like lists. days[0] is the first item, Mon, and days[2] is the third, Wed. If you ask for an index that does not exist, Python raises an IndexError, so remember that a tuple of five items ends at index 4.</p>
+<h3>Example 7: Negative indexes</h3>
+<pre><code>days = ("Mon", "Tue", "Wed", "Thu", "Fri")
+print(days[-1])
+print(days[-2])</code></pre>
+<p>Negative indexes count from the end. days[-1] is the last item, Fri, and days[-2] is the one before it, Thu. This is handy when you want the last item and do not want to calculate len(days) - 1.</p>
+<h3>Example 8: Slicing</h3>
+<pre><code>days = ("Mon", "Tue", "Wed", "Thu", "Fri")
+print(days[1:4])
+print(days[:2])
+print(days[3:])</code></pre>
+<p>A slice returns a new tuple. days[1:4] starts at index 1 and stops before index 4, so it gives Tue, Wed and Thu. Leaving out the start means from the beginning, so days[:2] gives Mon and Tue. Leaving out the end means to the finish, so days[3:] gives Thu and Fri.</p>
+<h3>Example 9: Steps and reversing</h3>
+<pre><code>nums = (0, 1, 2, 3, 4, 5, 6, 7)
+print(nums[::2])
+print(nums[::-1])</code></pre>
+<p>A slice can take a third number, the step. nums[::2] takes every second item, giving 0, 2, 4, 6. A step of -1 walks backwards, so nums[::-1] gives a reversed copy of the tuple, 7 down to 0. The original is untouched, because tuples never change.</p>
+<h3>Example 10: len, min, max and sum</h3>
+<pre><code>scores = (88, 92, 75, 100, 64)
+print(len(scores))
+print(min(scores), max(scores))
+print(sum(scores))
+print(sum(scores) / len(scores))</code></pre>
+<p>Several built-in functions work on a whole tuple of numbers. There are 5 scores, the lowest is 64 and the highest is 100, the total is 419, and dividing the total by the count gives an average of 83.8. These functions are the same ones that work on lists.</p>
+<h3>Example 11: count()</h3>
+<pre><code>votes = ("yes", "no", "yes", "yes", "no")
+print(votes.count("yes"))
+print(votes.count("maybe"))</code></pre>
+<p>Tuples have only two methods, and count() is the first. In the votes, yes appears 3 times. Asking about a value that is not there, such as maybe, gives 0 and not an error. This makes count() safe to use without checking first.</p>
+<h3>Example 12: index()</h3>
+<pre><code>letters = ("a", "b", "c", "b")
+print(letters.index("b"))
+print(letters.index("b", 2))</code></pre>
+<p>index() returns the position of the first match. The letter b is first at index 1. The second call passes a start position of 2, so the search skips the first b and finds the next one at index 3. If the value is missing, index() raises a ValueError, unlike count().</p>
+<h3>Example 13: Membership with in</h3>
+<pre><code>allowed = ("admin", "editor")
+print("admin" in allowed)
+print("guest" in allowed)
+print("guest" not in allowed)</code></pre>
+<p>The in operator asks whether a value is inside the tuple. admin is in the tuple, so it prints True, and guest is not, so it prints False. Putting not in front gives the opposite question, so guest not in allowed is True. This is the cleanest way to check a small list of allowed values.</p>
+<h3>Example 14: Join tuples with +</h3>
+<pre><code>a = (1, 2)
+b = (3, 4)
+print(a + b)
+print(a)</code></pre>
+<p>The + operator joins two tuples into a new one: (1, 2, 3, 4). Notice that a is still (1, 2) afterwards. Tuples are never changed in place, so every join creates a brand-new tuple. This is why joining thousands of tuples in a loop can be slow.</p>
+<h3>Example 15: Repeat a tuple with *</h3>
+<pre><code>dash = ("-",) * 5
+print(dash)
+print(("ha", "ho") * 2)</code></pre>
+<p>Multiplying a tuple repeats its items. A one-item tuple of a dash times 5 gives five dashes, and (ha, ho) times 2 gives ha, ho, ha, ho. Remember the trailing comma in the first one: without it, the dash would be a plain string.</p>
+<h3>Example 16: Loop over a tuple</h3>
+<pre><code>colors = ("red", "green", "blue")
+for color in colors:
+    print(color.upper())</code></pre>
+<p>A for loop reads a tuple from the first item to the last. Here each colour is converted to capitals as it is printed, giving RED, GREEN and BLUE. The tuple itself is unchanged, because upper() returns a new string and does not touch the original.</p>
+<h3>Example 17: enumerate for position and value</h3>
+<pre><code>colors = ("red", "green", "blue")
+for i, color in enumerate(colors, start=1):
+    print(i, color)</code></pre>
+<p>When you need both the position and the value, use enumerate. It hands out pairs, and the for loop unpacks each pair into i and color. The start=1 option makes the counting begin at 1 instead of 0, which is nicer for numbered lists shown to people.</p>
+<h3>Example 18: Tuples cannot be changed</h3>
+<pre><code>t = (1, 2, 3)
+try:
+    t[0] = 99
+except TypeError as error:
+    print("Error:", error)
+print(t)</code></pre>
+<p>This is the defining feature. Trying to assign to t[0] raises a TypeError, and the message says the tuple object does not support item assignment. The try and except block catches the error and prints it, and the last line shows the tuple is still (1, 2, 3). Immutability is a safety feature: nothing can change your data by accident.</p>
+<h3>Example 19: Change a tuple by building a new one</h3>
+<pre><code>t = (1, 2, 3)
+as_list = list(t)
+as_list[0] = 99
+t = tuple(as_list)
+print(t)
+print(t[:1] + (50,) + t[1:])</code></pre>
+<p>If you really need a different tuple, you build a new one. One way is to convert to a list, change it, and convert back, which gives (99, 2, 3). Another is slicing and joining: t[:1] plus (50,) plus t[1:] inserts 50 after the first item. In both cases the old tuple is simply replaced by a new value.</p>
+<h3>Example 20: Nested tuples</h3>
+<pre><code>grid = ((1, 2, 3), (4, 5, 6))
+print(grid[1])
+print(grid[1][2])
+print(len(grid), len(grid[0]))</code></pre>
+<p>A tuple can hold other tuples. grid has two rows of three numbers. grid[1] is the second row, (4, 5, 6), and grid[1][2] reaches into that row to get 6. The lengths are 2 rows and 3 columns. This is a simple way to store a small table or a matrix that must not change.</p>
+<h3>Example 21: Unpacking</h3>
+<pre><code>name, age, city = ("Ana", 21, "Dipolog")
+print(name)
+print(age)
+print(city)</code></pre>
+<p>Unpacking assigns each item of a tuple to its own variable in one line. The three values go to name, age and city, in order. The number of variables must match the number of items, or Python raises a ValueError. Unpacking is one of the most readable features in the language.</p>
+<h3>Example 22: Swap two values</h3>
+<pre><code>a, b = 10, 20
+a, b = b, a
+print(a, b)</code></pre>
+<p>Because the right side is packed into a tuple and then unpacked, swapping two variables takes one line: a, b = b, a. Before it, a is 10 and b is 20, and afterwards the output shows 20 10. Other languages need a temporary third variable for this.</p>
+<h3>Example 23: Star unpacking</h3>
+<pre><code>first, *middle, last = (1, 2, 3, 4, 5)
+print(first)
+print(middle)
+print(last)</code></pre>
+<p>A starred name collects the leftovers. first takes 1, last takes 5, and the star variable middle takes everything between them. Notice that middle is a list, [2, 3, 4], even though the source was a tuple. You can put the star at the start, the middle or the end, but only once.</p>
+<h3>Example 24: Ignore values with an underscore</h3>
+<pre><code>record = ("Ana", "Cruz", 21, "Dipolog")
+first, _, age, _ = record
+print(first, age)</code></pre>
+<p>When you only need some of the values, use an underscore for the ones you want to ignore. It is an ordinary variable name, but by convention it tells readers the value is not used. Here only the first name and the age are kept, and the output is Ana 21.</p>
+<h3>Example 25: Return several values from a function</h3>
+<pre><code>def stats(numbers):
+    return min(numbers), max(numbers), sum(numbers) / len(numbers)
+
+result = stats([4, 8, 15, 16, 23, 42])
+print(result)
+low, high, average = result
+print(low, high, round(average, 2))</code></pre>
+<p>A function can return several values, and Python packs them into a tuple. stats returns the minimum, maximum and average of a list, so the result is (4, 42, 18.0). The next lines unpack it into low, high and average, and the average is rounded to 2 decimal places. This is how Python avoids needing output parameters.</p>
+<h3>Example 26: *args is a tuple</h3>
+<pre><code>def total(*numbers):
+    print(type(numbers), numbers)
+    return sum(numbers)
+
+print(total(1, 2, 3))
+print(total())</code></pre>
+<p>When a function has a parameter with a star, such as *numbers, every extra argument is collected into a tuple. The first call prints a tuple of (1, 2, 3) and returns 6. The second call has no arguments at all, so numbers is an empty tuple and the total is 0.</p>
+<h3>Example 27: Compare tuples</h3>
+<pre><code>print((1, 2, 3) == (1, 2, 3))
+print((1, 2, 3) &lt; (1, 2, 4))
+print((2, 0) &gt; (1, 99))
+print(("b", 1) &gt; ("a", 5))</code></pre>
+<p>Tuples are compared item by item from the left. The first test is equal, so it is True. The second looks at 1 and 1, which are equal, then 2 and 2, then 3 and 4, and 3 is smaller, so it is True. In the third, 2 is bigger than 1, so Python stops there and never looks at 0 and 99. The fourth compares the strings b and a. This is the same rule used to sort dictionaries of names and scores.</p>
+<h3>Example 28: sorted() returns a list</h3>
+<pre><code>t = (5, 2, 9, 1)
+result = sorted(t)
+print(result)
+print(tuple(result))
+print(t)</code></pre>
+<p>sorted() accepts a tuple but always gives back a list, which is [1, 2, 5, 9]. If you want a tuple again, wrap the result in tuple(). The original t is unchanged and still reads (5, 2, 9, 1). Tuples have no sort() method, because sorting would change them in place.</p>
+<h3>Example 29: Tuples as dictionary keys</h3>
+<pre><code>distance = {("Manila", "Cebu"): 570, ("Manila", "Davao"): 970}
+print(distance[("Manila", "Cebu")])
+print(("Cebu", "Manila") in distance)</code></pre>
+<p>Because tuples cannot change, they can be used as dictionary keys, and lists cannot. This dictionary stores the distance between pairs of cities. Looking up (Manila, Cebu) gives 570. The reversed pair (Cebu, Manila) is a different key, so asking whether it exists prints False.</p>
+<h3>Example 30: Tuples in a set</h3>
+<pre><code>visited = set()
+visited.add((0, 0))
+visited.add((0, 1))
+visited.add((0, 0))
+print(len(visited))
+print((0, 1) in visited)</code></pre>
+<p>Sets can also hold tuples. I add the point (0, 0) twice and (0, 1) once, but sets ignore duplicates, so the length is 2. Then (0, 1) in visited is True. This is a common way to track visited positions in a grid, in a game or a maze.</p>
+<h3>Example 31: Dictionary items are tuples</h3>
+<pre><code>prices = {"mango": 40, "banana": 25}
+for item in prices.items():
+    print(item, type(item).__name__)
+for name, price in prices.items():
+    print(name, price)</code></pre>
+<p>The items() method of a dictionary gives (key, value) tuples. The first loop prints each whole tuple and confirms its type is tuple. The second loop unpacks each tuple straight into name and price, which is how you will usually write it, and it is much more readable.</p>
+<h3>Example 32: Build a dictionary from tuples</h3>
+<pre><code>pairs = [("a", 1), ("b", 2), ("c", 3)]
+d = dict(pairs)
+print(d)</code></pre>
+<p>dict() accepts a list of two-item tuples and turns them into a dictionary. The pairs a with 1, b with 2 and c with 3 become {a: 1, b: 2, c: 3}. It is the reverse of the items() method from the last example.</p>
+<h3>Example 33: zip pairs things together</h3>
+<pre><code>names = ("Ana", "Ben", "Cara")
+scores = (90, 85, 77)
+pairs = tuple(zip(names, scores))
+print(pairs)</code></pre>
+<p>zip walks through several sequences at the same time and produces one tuple for each position. Names and scores are matched up, giving (Ana, 90), (Ben, 85) and (Cara, 77). zip returns a lazy object, so I wrap it in tuple() to see the result.</p>
+<h3>Example 34: Unzip with zip(*)</h3>
+<pre><code>pairs = (("Ana", 90), ("Ben", 85), ("Cara", 77))
+names, scores = zip(*pairs)
+print(names)
+print(scores)</code></pre>
+<p>Putting a star in front of the argument unpacks the pairs, so zip(*pairs) is like zip of the three separate tuples, and it reverses the pairing. The names come out as one tuple and the scores as another. A tuple of pairs becomes a pair of tuples, which is the same idea as transposing a table.</p>
+<h3>Example 35: Named tuples</h3>
+<pre><code>from collections import namedtuple
+
+Point = namedtuple("Point", ["x", "y"])
+p = Point(3, 4)
+print(p)
+print(p.x, p.y)
+print(p[0], p[1])</code></pre>
+<p>A named tuple lets you read items by name. namedtuple creates a new type called Point with the fields x and y. p prints as Point(x=3, y=4), and you can read p.x and p.y, or still use the indexes p[0] and p[1]. It is a tuple, so it is still immutable, but it is much easier to read.</p>
+<h3>Example 36: Named tuple helpers</h3>
+<pre><code>from collections import namedtuple
+
+Student = namedtuple("Student", "name grade")
+s = Student("Ana", 90)
+print(s._replace(grade=95))
+print(s._asdict())
+print(Student._fields)</code></pre>
+<p>Named tuples come with helper methods. _replace returns a copy with one field changed, here the grade 95 in a new Student. _asdict returns a dictionary of the fields, and _fields lists the field names. The original s still has the grade 90, because replace does not alter it.</p>
+<h3>Example 37: A list inside a tuple can still change</h3>
+<pre><code>t = ("tags", ["python", "tuples"])
+t[1].append("examples")
+print(t)
+try:
+    t[1] = []
+except TypeError:
+    print("cannot replace the list itself")</code></pre>
+<p>This surprises many people. The tuple is immutable, but the list inside it is not. Appending to t[1] works, and the tuple now shows python, tuples and examples. Replacing the list with a different one is not allowed and raises a TypeError, which the program catches. A tuple fixes which objects it holds, not the contents of those objects.</p>
+<h3>Example 38: Hashable or not</h3>
+<pre><code>print(hash((1, 2)) == hash((1, 2)))
+try:
+    hash((1, [2]))
+except TypeError as error:
+    print("Error:", error)</code></pre>
+<p>An object is hashable if it never changes, which is why tuples can be dictionary keys. Two equal tuples give equal hashes, so the first line prints True. A tuple that contains a list is not hashable, because the list could change, and Python raises a TypeError with the message unhashable type list.</p>
+<h3>Example 39: Sort a list of tuples</h3>
+<pre><code>students = [("Cara", 95), ("Ana", 90), ("Ben", 85)]
+print(sorted(students))
+print(sorted(students, key=lambda s: s[1], reverse=True))</code></pre>
+<p>Sorting a list of tuples works with no extra code, since tuples compare item by item. The default order is alphabetical by name: Ana, Ben, Cara. To rank by score, a key function picks the second item, and reverse=True puts the highest first, giving Cara with 95, then Ana, then Ben.</p>
+<h3>Example 40: min and max with key</h3>
+<pre><code>cities = [("Manila", 1.8), ("Cebu", 0.96), ("Davao", 1.8)]
+print(max(cities, key=lambda c: c[1]))
+print(min(cities, key=lambda c: c[1]))</code></pre>
+<p>max and min also take a key. Here the key picks the second item, the population. Manila and Davao tie at 1.8, and max returns the first one it meets, Manila. The smallest is Cebu with 0.96. Remember that on a tie, the earlier item wins.</p>
+<h3>Example 41: Tuples are smaller than lists</h3>
+<pre><code>import sys
+
+t = tuple(range(100))
+l = list(range(100))
+print(sys.getsizeof(t) &lt; sys.getsizeof(l))</code></pre>
+<p>Tuples use less memory than lists with the same items, because they do not need spare room to grow. sys.getsizeof measures the size in bytes, and the comparison prints True. I print only the comparison, because the exact byte counts differ between Python versions.</p>
+<h3>Example 42: Build a tuple from a generator</h3>
+<pre><code>squares = tuple(n * n for n in range(1, 6))
+print(squares)
+evens = tuple(n for n in squares if n % 2 == 0)
+print(evens)</code></pre>
+<p>Putting a generator expression inside tuple() builds a tuple directly. The squares of 1 to 5 are (1, 4, 9, 16, 25), and a condition at the end keeps only the even ones, giving (4, 16). Python has no tuple comprehension, so this is the usual way.</p>
+<h3>Example 43: Coordinates and distance</h3>
+<pre><code>import math
+
+a = (0, 0)
+b = (3, 4)
+print(math.dist(a, b))</code></pre>
+<p>A coordinate pair fits naturally in a tuple. math.dist takes two points and returns the straight-line distance. From (0, 0) to (3, 4) the distance is 5.0, the classic 3-4-5 triangle. It works with points of any number of dimensions.</p>
+<h3>Example 44: Multiple assignment: Fibonacci</h3>
+<pre><code>a, b = 0, 1
+result = []
+for _ in range(10):
+    result.append(a)
+    a, b = b, a + b
+print(tuple(result))</code></pre>
+<p>Multiple assignment shines in the Fibonacci sequence. On each turn, a takes the old b and b takes the sum of the old a and old b, all at the same moment. The loop collects the ten numbers and prints them as a tuple: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34.</p>
+<h3>Example 45: Unpack inside a for loop</h3>
+<pre><code>points = [(1, 2), (3, 4), (5, 6)]
+for x, y in points:
+    print(x, y, x * y)</code></pre>
+<p>When a list holds pairs, the for loop can unpack each pair directly into x and y. The three lines print the values and their product: 2, 12 and 30. This removes the need for point[0] and point[1], and the loop reads almost like English.</p>
+<h3>Example 46: Tuples as constants</h3>
+<pre><code>WEEKEND = ("Sat", "Sun")
+for day in ("Fri", "Sat", "Mon"):
+    print(day, day in WEEKEND)</code></pre>
+<p>A tuple is a good way to store values that should never change, like the days of the weekend. By convention a constant is written in capitals. The loop checks three days: Fri is False, Sat is True and Mon is False. If someone tried to change WEEKEND, Python would stop them.</p>
+<h3>Example 47: itertools.product</h3>
+<pre><code>from itertools import product
+
+sizes = ("S", "L")
+colors = ("red", "blue")
+for combo in product(sizes, colors):
+    print(combo)</code></pre>
+<p>product from itertools makes every combination of items from several sequences. Two sizes and two colours give four tuples: S red, S blue, L red and L blue. Every result is a tuple, and this is a quick way to list every variant of a product.</p>
+<h3>Example 48: itertools.combinations</h3>
+<pre><code>from itertools import combinations
+
+team = ("Ana", "Ben", "Cara")
+for pair in combinations(team, 2):
+    print(pair)</code></pre>
+<p>combinations picks items without repeating and without caring about order. From three team members, choosing 2 gives three pairs: Ana and Ben, Ana and Cara, Ben and Cara. The pair Ben and Ana is not repeated. This is useful for scheduling matches or comparing every pair of things.</p>
+<h3>Example 49: Print a table from tuples</h3>
+<pre><code>rows = [("Mango", 3, 40.0), ("Banana", 12, 25.5)]
+for name, qty, price in rows:
+    print(f"{name:&lt;8}{qty:&gt;4}{price:&gt;8.2f}{qty * price:&gt;9.2f}")</code></pre>
+<p>A list of tuples is a simple table. The loop unpacks each row into name, quantity and price, and the f-string format codes align the columns: a width of 8 for the name, right-aligned numbers, and 2 decimal places for money. The last column is the quantity times the price, 120.00 for the mango row and 306.00 for the banana row.</p>
+<h3>Example 50: Mini project: grade report</h3>
+<pre><code>from collections import namedtuple
+
+Student = namedtuple("Student", "name math science")
+class_list = (Student("Ana", 90, 85), Student("Ben", 70, 95), Student("Cara", 88, 92))
+for s in class_list:
+    print(f"{s.name}: average {(s.math + s.science) / 2}")
+best = max(class_list, key=lambda s: s.math + s.science)
+print("Top student:", best.name)</code></pre>
+<p>The last example combines several ideas. A named tuple describes a student, and a tuple of three students is the class list. The loop prints each average: Ana 87.5, Ben 82.5, Cara 90.0. Then max with a key function finds the student with the highest total, and the answer is Cara. Change the marks and try to add a third subject.</p>
+<h3>Common mistakes</h3>
+<p>The most common mistake is forgetting the comma in a one-item tuple, so that (5) is just a number. The second is trying to change a tuple, which raises a TypeError, and the fix is to build a new tuple. The third is thinking a tuple is completely frozen: a list inside it can still change. The fourth is unpacking with the wrong number of variables, which raises a ValueError.</p>
+<h3>Practice exercises</h3>
+<p>Try these. One: write a function that returns the smallest and largest letters of a word as a tuple. Two: store five cities with their populations as tuples, and sort them from largest to smallest. Three: use a tuple as a dictionary key to store the price of each size and colour of a shirt. Four: use zip to combine two lists and then unzip them again. Five: make a named tuple for a book with a title, an author and a year, and find the oldest book in a list.</p>
+<h3>What to practise next</h3>
+<p>Once tuples feel comfortable, look at sets and dictionaries, which build on the same ideas of hashing and unpacking. Then try dataclasses, which are the modern, more flexible relative of named tuples. Keep experimenting with the examples, because the best way to learn tuples is to run them, change them and break them on purpose.</p>
+</main>
+<footer><a href="https://poetic-bytes.vercel.app/python-tuples.html">Full lesson on Poetic Bytes</a> · <a href="https://www.youtube.com/@PoeticBytes?sub_confirmation=1">YouTube @PoeticBytes</a><br>&copy; 2026 Glenn Junsay Pansensoy</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+(function(){
+var ready=null;
+function python(){
+  if(!ready) ready=loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'}).catch(function(e){ready=null;throw e;});
+  return ready;
+}
+var runner=[
+ 'import io, contextlib, traceback',
+ 'from js import prompt',
+ 'def _input(msg=""):',
+ '    value = prompt(str(msg)) or ""',
+ '    print(str(msg) + value)',
+ '    return value',
+ '_buf = io.StringIO()',
+ 'with contextlib.redirect_stdout(_buf):',
+ '    try:',
+ '        exec(_src, {"__name__": "__main__", "input": _input})',
+ '    except Exception:',
+ '        traceback.print_exc(file=_buf)',
+ '_buf.getvalue()'
+].join('\n');
+function button(label,cls){var b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;return b;}
+document.querySelectorAll('main pre').forEach(function(pre){
+  var bar=document.createElement('div'),out=document.createElement('div');
+  bar.className='bar';out.className='out';out.hidden=true;
+  var run=button('▶ Run','run'),copy=button('Copy','copy');
+  bar.append(run,copy);pre.after(bar,out);
+  copy.onclick=function(){navigator.clipboard.writeText(pre.textContent).then(function(){copy.textContent='Copied';setTimeout(function(){copy.textContent='Copy';},1500);});};
+  run.onclick=async function(){
+    run.disabled=true;out.hidden=false;out.textContent='Loading Python… the first run takes a few seconds.';
+    try{
+      var py=await python();
+      py.globals.set('_src',pre.textContent);
+      out.textContent=(await py.runPythonAsync(runner))||'(no output)';
+    }catch(e){out.textContent='Could not run: '+e.message;}
+    run.disabled=false;
+  };
+});
+})();
+</script>
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</body>
+</html>
