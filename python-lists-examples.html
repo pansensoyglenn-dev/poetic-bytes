@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100 Python List Examples: Operations and Methods Explained One by One | Poetic Bytes</title>
+<meta name="description" content="One hundred short Python list examples, run and explained one by one: creating, slicing, adding, removing, sorting, looping, comprehensions, copying and practical tricks.">
+<meta name="author" content="Glenn Junsay Pansensoy">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-lists-100-examples.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="100 Python List Examples: Operations and Methods Explained One by One">
+<meta property="og:description" content="One hundred short Python list examples, run and explained one by one: creating, slicing, adding, removing, sorting, looping, comprehensions, copying and practical tricks.">
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-lists-100-examples.html">
+<style>
+body{background:#0b0f17;color:#e6edf7;font-family:Georgia,serif;font-size:1.1rem;line-height:1.75;max-width:760px;margin:0 auto;padding:1.5rem 1rem 3rem;overflow-wrap:break-word}
+h1{line-height:1.3;color:#fff;font-size:clamp(1.5rem,6vw,2.1rem)}
+h3{color:#e8c77a;margin:2.2rem 0 .6rem}
+a{color:#74b9e8}
+pre{background:#111a28;border:1px solid #8B5E34;border-radius:8px;padding:.9rem;white-space:pre-wrap;word-break:break-word;font-size:.85rem;line-height:1.55;margin:0}
+.bar{display:flex;gap:.5rem;margin:.5rem 0}
+.bar button{font:600 .9rem system-ui,sans-serif;padding:.55rem 1.1rem;border-radius:999px;border:1px solid #74b9e8;background:transparent;color:#e6edf7}
+.bar .run{background:#2b6cb0;border-color:#2b6cb0}
+.out{background:#000;color:#8ee59a;border-radius:8px;padding:.8rem;white-space:pre-wrap;font:.82rem/1.5 monospace;margin:0 0 .8rem}
+footer{margin-top:3rem;border-top:1px solid #253649;padding-top:1rem;font-size:.85rem;text-align:center}
+
+.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
+.ad-slot:has(> .adsbygoogle[data-ad-status="unfilled"]){display:none!important}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+</head>
+<body data-walkthrough>
+<header>
+<h1>100 Python List Examples: Operations and Methods Explained One by One</h1>
+<div>One hundred short Python list examples, run and explained one by one: creating, slicing, adding, removing, sorting, looping, comprehensions, copying and practical tricks.</div>
+</header>
+<main>
+<p>Lists are the workhorse of Python. Shopping carts, scores, names, rows of data and search results are all lists. In this lesson I explain one hundred list examples, one at a time, with the code first and the explanation right after it.</p>
+<p>Learning list operations matters because nearly every real program stores a group of things and then adds to it, searches it, sorts it or loops over it. Once these hundred patterns feel natural, a great deal of Python becomes easy. Tap Run under any example to try it here, then change a value and run it again.</p>
+<h3>Example 1: Create a list</h3>
+<pre><code>fruits = ["apple", "banana", "cherry"]
+print(fruits)</code></pre>
+<p>A list is written with square brackets and commas. It keeps its items in order. Printing it shows the whole list, including the brackets and quotes.</p>
+<h3>Example 2: An empty list</h3>
+<pre><code>items = []
+print(items)
+print(len(items))</code></pre>
+<p>Empty square brackets make an empty list. Its length is zero, and it is a good starting point when you plan to add items later.</p>
+<h3>Example 3: Numbers in a list</h3>
+<pre><code>scores = [90, 85, 77, 100]
+print(scores)</code></pre>
+<p>A list can hold numbers just as easily as text. Each number keeps its own position in the list.</p>
+<h3>Example 4: Mixed types</h3>
+<pre><code>mixed = [1, "two", 3.0, True]
+print(mixed)</code></pre>
+<p>One list can hold different types together, here an integer, a string, a float and a boolean. Python does not mind, though lists of one type are easier to work with.</p>
+<h3>Example 5: The list function</h3>
+<pre><code>letters = list("python")
+print(letters)</code></pre>
+<p>The list function turns anything you can loop over into a list. A string becomes a list of its characters.</p>
+<h3>Example 6: A list from range</h3>
+<pre><code>numbers = list(range(1, 6))
+print(numbers)</code></pre>
+<p>The range function counts from one up to, but not including, six. Wrapping it in list gives you the numbers one to five as a real list.</p>
+<h3>Example 7: A list of lists</h3>
+<pre><code>grid = [[1, 2, 3], [4, 5, 6]]
+print(grid)
+print(len(grid))</code></pre>
+<p>A list can contain other lists, which is how you make a table. This grid has two rows, and each row has three numbers.</p>
+<h3>Example 8: Repeat with star</h3>
+<pre><code>zeros = [0] * 5
+print(zeros)</code></pre>
+<p>Multiplying a list repeats its items. This is a quick way to create a list of five zeros.</p>
+<h3>Example 9: The first item</h3>
+<pre><code>colors = ["red", "green", "blue"]
+print(colors[0])</code></pre>
+<p>Counting starts at zero, so index zero is the first item. This prints red.</p>
+<h3>Example 10: The last item</h3>
+<pre><code>colors = ["red", "green", "blue"]
+print(colors[-1])</code></pre>
+<p>A negative index counts from the end. Minus one is always the last item, however long the list is.</p>
+<h3>Example 11: Slice a range</h3>
+<pre><code>nums = [10, 20, 30, 40, 50]
+print(nums[1:4])</code></pre>
+<p>A slice takes items from the start index up to, but not including, the end index. Indexes one, two and three give twenty, thirty and forty.</p>
+<h3>Example 12: Slice from the start</h3>
+<pre><code>nums = [10, 20, 30, 40, 50]
+print(nums[:3])</code></pre>
+<p>Leaving out the first number starts the slice at the beginning. This gives the first three items.</p>
+<h3>Example 13: Slice to the end</h3>
+<pre><code>nums = [10, 20, 30, 40, 50]
+print(nums[2:])</code></pre>
+<p>Leaving out the second number runs the slice to the end of the list. It starts at index two and takes everything after.</p>
+<h3>Example 14: Slice with a step</h3>
+<pre><code>nums = [0, 1, 2, 3, 4, 5, 6, 7]
+print(nums[::2])</code></pre>
+<p>A third number is the step. A step of two takes every second item, so the output skips every other number.</p>
+<h3>Example 15: Reverse with a slice</h3>
+<pre><code>nums = [1, 2, 3, 4]
+print(nums[::-1])</code></pre>
+<p>A step of minus one walks backward. This gives a reversed copy and leaves the original list as it was.</p>
+<h3>Example 16: The last three items</h3>
+<pre><code>nums = [1, 2, 3, 4, 5, 6]
+print(nums[-3:])</code></pre>
+<p>Starting a slice at minus three takes the last three items. It is a handy way to read the end of a list.</p>
+<h3>Example 17: List length</h3>
+<pre><code>pets = ["cat", "dog", "fish"]
+print(len(pets))</code></pre>
+<p>The len function counts the items in a list. Three pets means the answer is three.</p>
+<h3>Example 18: Nested indexing</h3>
+<pre><code>grid = [[1, 2, 3], [4, 5, 6]]
+print(grid[1][2])</code></pre>
+<p>Use two indexes to reach into a list of lists. The first picks the row, the second picks the item in that row. Row one, item two is six.</p>
+<h3>Example 19: An index that is too big</h3>
+<pre><code>nums = [1, 2, 3]
+try:
+    print(nums[10])
+except IndexError:
+    print("No item at index 10")</code></pre>
+<p>Asking for an index that does not exist raises an IndexError. Wrapping the code in try and except lets the program handle it politely.</p>
+<h3>Example 20: Change an item</h3>
+<pre><code>nums = [1, 2, 3]
+nums[1] = 99
+print(nums)</code></pre>
+<p>Lists can be changed in place. Assigning to an index replaces the item at that position, so the middle number becomes ninety-nine.</p>
+<h3>Example 21: append</h3>
+<pre><code>nums = [1, 2]
+nums.append(3)
+print(nums)</code></pre>
+<p>The append method adds one item to the end of the list. It changes the list itself and returns nothing.</p>
+<h3>Example 22: insert</h3>
+<pre><code>nums = [1, 2, 4]
+nums.insert(2, 3)
+print(nums)</code></pre>
+<p>The insert method puts an item at a chosen position. Here the number three goes in at index two, and the rest shift right.</p>
+<h3>Example 23: extend</h3>
+<pre><code>a = [1, 2]
+b = [3, 4]
+a.extend(b)
+print(a)</code></pre>
+<p>The extend method adds every item of another list. The first list grows to four items.</p>
+<h3>Example 24: Join with plus</h3>
+<pre><code>a = [1, 2]
+b = [3, 4]
+print(a + b)</code></pre>
+<p>The plus sign joins two lists into a new one. Neither of the original lists changes.</p>
+<h3>Example 25: Add with plus equals</h3>
+<pre><code>nums = [1, 2]
+nums += [3, 4]
+print(nums)</code></pre>
+<p>The plus equals operator adds the items of another list to the end of this one. It works like extend.</p>
+<h3>Example 26: append a list</h3>
+<pre><code>a = [1, 2]
+a.append([3, 4])
+print(a)</code></pre>
+<p>This is a classic surprise. The append method adds its argument as one single item, so the list is now inside the list. Use extend if you want the items to be added separately.</p>
+<h3>Example 27: remove by value</h3>
+<pre><code>pets = ["cat", "dog", "fish"]
+pets.remove("dog")
+print(pets)</code></pre>
+<p>The remove method deletes the first item that matches the value you give. The dog is gone.</p>
+<h3>Example 28: pop</h3>
+<pre><code>nums = [1, 2, 3]
+last = nums.pop()
+print(last)
+print(nums)</code></pre>
+<p>The pop method removes an item and gives it back to you. With no argument it takes the last one.</p>
+<h3>Example 29: pop with an index</h3>
+<pre><code>nums = [10, 20, 30]
+first = nums.pop(0)
+print(first)
+print(nums)</code></pre>
+<p>Giving pop an index removes the item at that position. Index zero takes the first item and shifts the others left.</p>
+<h3>Example 30: del by index</h3>
+<pre><code>nums = [10, 20, 30, 40]
+del nums[1]
+print(nums)</code></pre>
+<p>The del statement removes the item at an index without giving it back. The twenty disappears.</p>
+<h3>Example 31: del a slice</h3>
+<pre><code>nums = [1, 2, 3, 4, 5]
+del nums[1:3]
+print(nums)</code></pre>
+<p>The del statement can remove a whole slice at once. Indexes one and two are deleted, leaving three numbers.</p>
+<h3>Example 32: clear</h3>
+<pre><code>nums = [1, 2, 3]
+nums.clear()
+print(nums)</code></pre>
+<p>The clear method empties the list but keeps the same list object. The result is an empty list.</p>
+<h3>Example 33: remove a missing value</h3>
+<pre><code>nums = [1, 2, 3]
+try:
+    nums.remove(9)
+except ValueError:
+    print("9 is not in the list")</code></pre>
+<p>The remove method raises a ValueError when the value is not found. Catching it keeps your program running.</p>
+<h3>Example 34: Remove every match</h3>
+<pre><code>nums = [1, 2, 1, 3, 1]
+nums = [n for n in nums if n != 1]
+print(nums)</code></pre>
+<p>The remove method deletes only the first match. To remove every match, build a new list with a comprehension that keeps the items you want.</p>
+<h3>Example 35: in operator</h3>
+<pre><code>nums = [1, 2, 3]
+print(2 in nums)
+print(9 in nums)</code></pre>
+<p>The in operator checks whether a value is in the list. It gives True or False.</p>
+<h3>Example 36: index</h3>
+<pre><code>pets = ["cat", "dog", "fish"]
+print(pets.index("fish"))</code></pre>
+<p>The index method returns the position of the first match. Fish is at index two.</p>
+<h3>Example 37: count</h3>
+<pre><code>nums = [1, 2, 2, 3, 2]
+print(nums.count(2))</code></pre>
+<p>The count method tells you how many times a value appears. The number two appears three times.</p>
+<h3>Example 38: min and max</h3>
+<pre><code>nums = [4, 9, 1, 7]
+print(min(nums))
+print(max(nums))</code></pre>
+<p>The min and max functions return the smallest and largest items. For this list they are one and nine.</p>
+<h3>Example 39: sum</h3>
+<pre><code>nums = [4, 9, 1, 7]
+print(sum(nums))</code></pre>
+<p>The sum function adds up all the numbers. Four plus nine plus one plus seven is twenty-one.</p>
+<h3>Example 40: any and all</h3>
+<pre><code>nums = [0, 3, 5]
+print(any(n &gt; 4 for n in nums))
+print(all(n &gt; 0 for n in nums))</code></pre>
+<p>The any function is True if at least one item passes the test. The all function is True only if every item passes. Zero fails the second test.</p>
+<h3>Example 41: sort</h3>
+<pre><code>nums = [3, 1, 2]
+nums.sort()
+print(nums)</code></pre>
+<p>The sort method puts the list in order, smallest first. It changes the list itself.</p>
+<h3>Example 42: sorted</h3>
+<pre><code>nums = [3, 1, 2]
+print(sorted(nums))
+print(nums)</code></pre>
+<p>The sorted function returns a new sorted list and leaves the original alone. The second line proves the original is unchanged.</p>
+<h3>Example 43: Sort in reverse</h3>
+<pre><code>nums = [3, 1, 2]
+nums.sort(reverse=True)
+print(nums)</code></pre>
+<p>Passing reverse equals True sorts from largest to smallest.</p>
+<h3>Example 44: Sort by length</h3>
+<pre><code>words = ["banana", "fig", "apple"]
+words.sort(key=len)
+print(words)</code></pre>
+<p>The key argument tells sort what to compare. With len, the shortest words come first.</p>
+<h3>Example 45: Sort ignoring case</h3>
+<pre><code>names = ["bob", "Alice", "Carol", "dave"]
+print(sorted(names))
+print(sorted(names, key=str.lower))</code></pre>
+<p>Capital letters sort before all small letters, so in plain order Carol jumps ahead of bob. Using str.lower as the key ignores case and gives the natural order, Alice, bob, Carol, dave.</p>
+<h3>Example 46: reverse</h3>
+<pre><code>nums = [1, 2, 3]
+nums.reverse()
+print(nums)</code></pre>
+<p>The reverse method flips the list in place. It does not sort, it just reverses the current order.</p>
+<h3>Example 47: reversed</h3>
+<pre><code>nums = [1, 2, 3]
+print(list(reversed(nums)))</code></pre>
+<p>The reversed function gives a reverse iterator. Wrapping it in list shows the items backward and leaves the original alone.</p>
+<h3>Example 48: Sort tuples by the second item</h3>
+<pre><code>pairs = [("a", 3), ("b", 1), ("c", 2)]
+pairs.sort(key=lambda p: p[1])
+print(pairs)</code></pre>
+<p>A lambda is a tiny function. Here it returns the second item of each pair, so the list is ordered by number.</p>
+<h3>Example 49: Sort by two keys</h3>
+<pre><code>people = [("Ana", 30), ("Ben", 25), ("Cara", 30)]
+print(sorted(people, key=lambda p: (-p[1], p[0])))</code></pre>
+<p>A key can return a tuple. This one sorts by age from highest to lowest, then by name when ages tie.</p>
+<h3>Example 50: Top three scores</h3>
+<pre><code>scores = [55, 92, 78, 99, 85]
+print(sorted(scores, reverse=True)[:3])</code></pre>
+<p>Sort from high to low, then slice the first three. This is a common pattern for leaderboards.</p>
+<h3>Example 51: for loop</h3>
+<pre><code>for fruit in ["apple", "banana"]:
+    print(fruit)</code></pre>
+<p>A for loop visits each item in turn. The variable fruit holds the current item.</p>
+<h3>Example 52: enumerate</h3>
+<pre><code>for i, fruit in enumerate(["apple", "banana"]):
+    print(i, fruit)</code></pre>
+<p>The enumerate function gives you the position and the item together. It is cleaner than counting yourself.</p>
+<h3>Example 53: enumerate from one</h3>
+<pre><code>for n, fruit in enumerate(["apple", "banana"], start=1):
+    print(n, fruit)</code></pre>
+<p>The start argument changes where counting begins. This numbering starts at one, which suits people reading the output.</p>
+<h3>Example 54: zip two lists</h3>
+<pre><code>names = ["Ana", "Ben"]
+ages = [30, 25]
+for name, age in zip(names, ages):
+    print(name, age)</code></pre>
+<p>The zip function walks two lists side by side. Each round gives one item from each.</p>
+<h3>Example 55: while loop with a list</h3>
+<pre><code>nums = [1, 2, 3]
+while nums:
+    print(nums.pop())</code></pre>
+<p>An empty list counts as false, so a while loop can run until the list is empty. Each round pops the last item.</p>
+<h3>Example 56: Loop with range and len</h3>
+<pre><code>pets = ["cat", "dog"]
+for i in range(len(pets)):
+    print(i, pets[i])</code></pre>
+<p>This older style loops over the index numbers. It is useful when you need to change items by position.</p>
+<h3>Example 57: Nested loops</h3>
+<pre><code>for row in [[1, 2], [3, 4]]:
+    for n in row:
+        print(n)</code></pre>
+<p>A loop inside a loop visits every item in a list of lists. The outer loop picks a row, and the inner loop picks the numbers in it.</p>
+<h3>Example 58: Stop with break</h3>
+<pre><code>for n in [4, 8, 15, 16]:
+    if n &gt; 10:
+        print("Found", n)
+        break</code></pre>
+<p>The break statement ends the loop early. This loop stops at the first number above ten.</p>
+<h3>Example 59: for with else</h3>
+<pre><code>for n in [1, 3, 5]:
+    if n % 2 == 0:
+        print("even")
+        break
+else:
+    print("no even numbers")</code></pre>
+<p>The else part of a loop runs only if the loop finished without a break. Here no number was even, so the message prints.</p>
+<h3>Example 60: Modify items while looping</h3>
+<pre><code>nums = [1, 2, 3]
+for i in range(len(nums)):
+    nums[i] = nums[i] * 10
+print(nums)</code></pre>
+<p>To change items in place, loop over the index numbers and assign to each position. Every number is multiplied by ten.</p>
+<h3>Example 61: Squares</h3>
+<pre><code>print([n * n for n in range(1, 6)])</code></pre>
+<p>A list comprehension builds a list in one line. It reads as: n times n, for each n from one to five.</p>
+<h3>Example 62: Filter evens</h3>
+<pre><code>print([n for n in range(10) if n % 2 == 0])</code></pre>
+<p>Adding an if at the end keeps only the items that pass the test. This keeps the even numbers.</p>
+<h3>Example 63: If and else inside</h3>
+<pre><code>print(["even" if n % 2 == 0 else "odd" for n in range(5)])</code></pre>
+<p>A choice can sit at the front of the comprehension. Each number becomes the word even or odd.</p>
+<h3>Example 64: Uppercase words</h3>
+<pre><code>words = ["hi", "there"]
+print([w.upper() for w in words])</code></pre>
+<p>A comprehension can call a method on every item. Every word comes out in capitals.</p>
+<h3>Example 65: Word lengths</h3>
+<pre><code>words = ["apple", "fig", "banana"]
+print([len(w) for w in words])</code></pre>
+<p>This turns a list of words into a list of numbers, the length of each word.</p>
+<h3>Example 66: Flatten a grid</h3>
+<pre><code>grid = [[1, 2], [3, 4], [5, 6]]
+print([n for row in grid for n in row])</code></pre>
+<p>Two for clauses make a nested loop. Read them left to right, first the rows, then the numbers in each row.</p>
+<h3>Example 67: Transpose a grid</h3>
+<pre><code>grid = [[1, 2, 3], [4, 5, 6]]
+print([list(col) for col in zip(*grid)])</code></pre>
+<p>The star unpacks the rows as separate arguments to zip, which pairs up the columns. The rows become columns.</p>
+<h3>Example 68: All pairs</h3>
+<pre><code>print([(x, y) for x in [1, 2] for y in ["a", "b"]])</code></pre>
+<p>Two for clauses create every combination of the two lists. Two numbers and two letters give four pairs.</p>
+<h3>Example 69: Filter strings</h3>
+<pre><code>words = ["apple", "kiwi", "avocado"]
+print([w for w in words if w.startswith("a")])</code></pre>
+<p>A comprehension with a string test keeps only the words that begin with a. Apple and avocado stay.</p>
+<h3>Example 70: Convert text to numbers</h3>
+<pre><code>raw = ["1", "2", "3"]
+print([int(x) for x in raw])</code></pre>
+<p>Data often arrives as text. This turns a list of digit strings into a list of integers you can add up.</p>
+<h3>Example 71: A small multiplication table</h3>
+<pre><code>print([[i * j for j in range(1, 4)] for i in range(1, 4)])</code></pre>
+<p>A comprehension inside a comprehension builds a grid. This is a three by three multiplication table.</p>
+<h3>Example 72: map</h3>
+<pre><code>print(list(map(str, [1, 2, 3])))</code></pre>
+<p>The map function applies a function to every item. Here str turns each number into text. Wrapping the result in list shows it.</p>
+<h3>Example 73: filter</h3>
+<pre><code>print(list(filter(lambda n: n &gt; 2, [1, 2, 3, 4])))</code></pre>
+<p>The filter function keeps the items that pass a test. This lambda keeps numbers greater than two.</p>
+<h3>Example 74: reduce</h3>
+<pre><code>from functools import reduce
+print(reduce(lambda a, b: a * b, [1, 2, 3, 4]))</code></pre>
+<p>The reduce function combines the items two at a time into one result. Multiplying one, two, three and four gives twenty-four.</p>
+<h3>Example 75: sum with a generator</h3>
+<pre><code>print(sum(n * n for n in range(1, 4)))</code></pre>
+<p>A generator expression is like a comprehension without the brackets. It feeds values straight into sum without building a list first.</p>
+<h3>Example 76: Sort dictionaries</h3>
+<pre><code>people = [{"name": "Ben", "age": 25}, {"name": "Ana", "age": 30}]
+print(sorted(people, key=lambda p: p["age"]))</code></pre>
+<p>A list of dictionaries is very common. The key function picks the age from each dictionary, so the youngest comes first.</p>
+<h3>Example 77: An alias is not a copy</h3>
+<pre><code>a = [1, 2, 3]
+b = a
+b.append(4)
+print(a)</code></pre>
+<p>Assigning a list to another name does not copy it. Both names point to the same list, so changing one changes the other.</p>
+<h3>Example 78: copy</h3>
+<pre><code>a = [1, 2, 3]
+b = a.copy()
+b.append(4)
+print(a)
+print(b)</code></pre>
+<p>The copy method makes a separate list. Now adding to b does not affect a.</p>
+<h3>Example 79: Copy with list</h3>
+<pre><code>a = [1, 2, 3]
+b = list(a)
+b[0] = 99
+print(a, b)</code></pre>
+<p>The list function also makes a new list from an existing one. Changing b leaves a alone.</p>
+<h3>Example 80: A shallow copy of nested lists</h3>
+<pre><code>a = [[1, 2], [3, 4]]
+b = a.copy()
+b[0].append(99)
+print(a)</code></pre>
+<p>A copy of a list of lists is shallow. The inner lists are still shared, so the change shows up in both.</p>
+<h3>Example 81: deepcopy</h3>
+<pre><code>import copy
+a = [[1, 2], [3, 4]]
+b = copy.deepcopy(a)
+b[0].append(99)
+print(a)
+print(b)</code></pre>
+<p>The deepcopy function copies the inner lists too. Now the original is safe from changes.</p>
+<h3>Example 82: Equal versus same</h3>
+<pre><code>a = [1, 2]
+b = [1, 2]
+print(a == b)
+print(a is b)</code></pre>
+<p>Two lists are equal if they hold the same items. They are the same object only if they are one list with two names. Here they are equal but not the same.</p>
+<h3>Example 83: Unpack a list</h3>
+<pre><code>x, y, z = [1, 2, 3]
+print(x, y, z)</code></pre>
+<p>Unpacking puts each item into its own variable. The number of names must match the number of items.</p>
+<h3>Example 84: Star unpacking</h3>
+<pre><code>first, *middle, last = [1, 2, 3, 4, 5]
+print(first, middle, last)</code></pre>
+<p>A star collects the leftover items into a list. The first and last get one each, and the middle takes the rest.</p>
+<h3>Example 85: Swap two items</h3>
+<pre><code>nums = [1, 2, 3]
+nums[0], nums[2] = nums[2], nums[0]
+print(nums)</code></pre>
+<p>Python can swap two values in one line. The first and last items trade places.</p>
+<h3>Example 86: Rotate a list</h3>
+<pre><code>nums = [1, 2, 3, 4, 5]
+k = 2
+print(nums[k:] + nums[:k])</code></pre>
+<p>A slice at the rotation point and a slice before it, joined together, rotate the list to the left. The first two items move to the end.</p>
+<h3>Example 87: Split into chunks</h3>
+<pre><code>nums = [1, 2, 3, 4, 5, 6, 7]
+print([nums[i:i + 3] for i in range(0, len(nums), 3)])</code></pre>
+<p>Stepping through the index numbers by three and slicing gives groups of three. The last group is shorter because the items run out.</p>
+<h3>Example 88: Remove duplicates, keep order</h3>
+<pre><code>nums = [3, 1, 3, 2, 1]
+print(list(dict.fromkeys(nums)))</code></pre>
+<p>A dictionary keeps the first appearance of each key and remembers order. Turning the list into keys and back removes duplicates in order.</p>
+<h3>Example 89: Unique values with a set</h3>
+<pre><code>nums = [3, 1, 3, 2, 1]
+print(sorted(set(nums)))</code></pre>
+<p>A set holds each value once, but it loses the order. Sorting the set gives a tidy list of unique values.</p>
+<h3>Example 90: Count frequencies</h3>
+<pre><code>from collections import Counter
+print(Counter(["a", "b", "a", "c", "a"]))</code></pre>
+<p>The Counter class counts how often each item appears. The letter a appears three times.</p>
+<h3>Example 91: A stack</h3>
+<pre><code>stack = []
+stack.append("a")
+stack.append("b")
+print(stack.pop())
+print(stack)</code></pre>
+<p>A stack is last in, first out. The append and pop methods make a perfect stack: the last item added is the first one removed.</p>
+<h3>Example 92: A queue</h3>
+<pre><code>from collections import deque
+queue = deque(["a", "b", "c"])
+print(queue.popleft())
+print(list(queue))</code></pre>
+<p>A queue is first in, first out. A deque removes from the front quickly, which a plain list does slowly.</p>
+<h3>Example 93: Second largest</h3>
+<pre><code>nums = [5, 9, 2, 9, 7]
+print(sorted(set(nums))[-2])</code></pre>
+<p>Removing duplicates with a set and sorting puts the largest at the end. Minus two gives the second largest, which is seven.</p>
+<h3>Example 94: Merge two sorted lists</h3>
+<pre><code>import heapq
+print(list(heapq.merge([1, 4, 7], [2, 3, 9])))</code></pre>
+<p>The heapq module has a merge function that combines sorted lists into one sorted list, without sorting everything again.</p>
+<h3>Example 95: Lists to a dictionary</h3>
+<pre><code>keys = ["a", "b", "c"]
+values = [1, 2, 3]
+print(dict(zip(keys, values)))</code></pre>
+<p>Zip pairs up the two lists, and dict turns the pairs into a dictionary. Each key gets its value.</p>
+<h3>Example 96: Group words by length</h3>
+<pre><code>words = ["cat", "dog", "bird", "fish", "ant"]
+groups = {}
+for w in words:
+    groups.setdefault(len(w), []).append(w)
+print(groups)</code></pre>
+<p>The setdefault method creates an empty list the first time a key appears. Then append adds the word to the right group.</p>
+<h3>Example 97: Median</h3>
+<pre><code>nums = sorted([7, 1, 5, 3, 9])
+mid = len(nums) // 2
+print(nums[mid])</code></pre>
+<p>The median is the middle value of a sorted list. With five numbers, the middle index is two. The result is five.</p>
+<h3>Example 98: Check if a list is sorted</h3>
+<pre><code>nums = [1, 2, 4, 7]
+print(all(nums[i] &lt;= nums[i + 1] for i in range(len(nums) - 1)))</code></pre>
+<p>The all function checks that each item is less than or equal to the next. If every pair passes, the list is sorted.</p>
+<h3>Example 99: Find the position of the largest</h3>
+<pre><code>nums = [4, 9, 1, 7]
+print(nums.index(max(nums)))</code></pre>
+<p>First find the largest with max, then ask index where it is. The nine sits at index one.</p>
+<h3>Example 100: Running total</h3>
+<pre><code>from itertools import accumulate
+print(list(accumulate([1, 2, 3, 4])))</code></pre>
+<p>The accumulate function builds a running total. Each output is the sum of everything so far.</p>
+<h3>What to practise next</h3>
+<p>Pick five examples you found hardest and rewrite them with your own words and numbers. Then combine two or three, for example filter with a comprehension and sort the result. Lists are everywhere in Python, and these hundred patterns cover most of what you will meet.</p>
+</main>
+<footer><a href="https://poetic-bytes.vercel.app/python-lists-100-examples.html">Full lesson on Poetic Bytes</a> · <a href="https://www.youtube.com/@PoeticBytes?sub_confirmation=1">YouTube @PoeticBytes</a><br>&copy; 2026 Glenn Junsay Pansensoy</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+(function(){
+var ready=null;
+function python(){
+  if(!ready) ready=loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'}).catch(function(e){ready=null;throw e;});
+  return ready;
+}
+var runner=[
+ 'import io, contextlib, traceback',
+ 'from js import prompt',
+ 'def _input(msg=""):',
+ '    value = prompt(str(msg)) or ""',
+ '    print(str(msg) + value)',
+ '    return value',
+ '_buf = io.StringIO()',
+ 'with contextlib.redirect_stdout(_buf):',
+ '    try:',
+ '        exec(_src, {"__name__": "__main__", "input": _input})',
+ '    except Exception:',
+ '        traceback.print_exc(file=_buf)',
+ '_buf.getvalue()'
+].join('\n');
+function button(label,cls){var b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;return b;}
+document.querySelectorAll('main pre').forEach(function(pre){
+  var bar=document.createElement('div'),out=document.createElement('div');
+  bar.className='bar';out.className='out';out.hidden=true;
+  var run=button('▶ Run','run'),copy=button('Copy','copy');
+  bar.append(run,copy);pre.after(bar,out);
+  copy.onclick=function(){navigator.clipboard.writeText(pre.textContent).then(function(){copy.textContent='Copied';setTimeout(function(){copy.textContent='Copy';},1500);});};
+  run.onclick=async function(){
+    run.disabled=true;out.hidden=false;out.textContent='Loading Python… the first run takes a few seconds.';
+    try{
+      var py=await python();
+      py.globals.set('_src',pre.textContent);
+      out.textContent=(await py.runPythonAsync(runner))||'(no output)';
+    }catch(e){out.textContent='Could not run: '+e.message;}
+    run.disabled=false;
+  };
+});
+})();
+</script>
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</body>
+</html>
