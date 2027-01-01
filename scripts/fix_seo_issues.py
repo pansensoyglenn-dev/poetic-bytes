@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-BASE_URL = "https://poetic-bytes.vercel.app"
+BASE_URL = "https://poetic-bytes.pages.dev"
 
 # Pages whose canonical pointed elsewhere in the audit report
 SKIP_SITEMAP_SLUGS = {

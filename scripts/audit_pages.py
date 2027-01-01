@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 import requests
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; SiteAuditBot/1.0; +https://poetic-bytes.vercel.app)"
+    "User-Agent": "Mozilla/5.0 (compatible; SiteAuditBot/1.0; +https://poetic-bytes.pages.dev)"
 }
 
 

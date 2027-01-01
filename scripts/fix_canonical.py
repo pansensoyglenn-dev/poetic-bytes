@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-SITE = "https://poetic-bytes.vercel.app/"
+SITE = "https://poetic-bytes.pages.dev/"
 # Only these pages are changed. automation.html is left alone on purpose:
 # it points to python-automation.html, the main version of that lesson.
 PAGES = ["e-commerce.html", "ledger.html", "python-variables.html"]
@@ -23,7 +23,7 @@ def fix(path: Path, apply: bool) -> str:
     tags = LINK.findall(text)
     if len(tags) != 1 or not HREF.search(tags[0]):
         raise ValueError(f"expected exactly one canonical link, found {len(tags)}")
-    old, new = HREF.search(tags[0]).group(1), SITE + path.name
+    old, new = HREF.search(tags[0]).group(1), SITE + path.stem
     if old == new:
         return "already correct"
     # replace the wrong address wherever it appears whole: canonical, og:url, schema and share buttons

@@ -9,7 +9,7 @@ Environment variables
   FB_TARGETS_JSON             optional secret: {"fb_01": {"page_id": "...", "token": "..."}, ...}
                               used with scripts/targets.json (only targets with "enabled": true)
   FB_PAGE_ID, FB_PAGE_TOKEN   single Page fallback when no targets are enabled
-  SITE_URL                    default https://poetic-bytes.vercel.app
+  SITE_URL                    default https://poetic-bytes.pages.dev
   POSTS_PER_RUN               default 1
   DRY_RUN                     "1" = print only, post nothing, save nothing
 """
@@ -26,12 +26,12 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
-SITE = os.environ.get("SITE_URL", "https://poetic-bytes.vercel.app").rstrip("/")
+SITE = os.environ.get("SITE_URL", "https://poetic-bytes.pages.dev").rstrip("/")
 STATE = Path(os.environ.get("STATE_FILE", "scripts/shared_state.json"))
 PER_RUN = int(os.environ.get("POSTS_PER_RUN", "1"))
 DRY = os.environ.get("DRY_RUN", "") == "1"
 SKIP = {"/", "/index.html", "/contact.html", "/cookie.html", "/privacy.html", "/terms.html",
-        "/disclaimer.html", "/sitemap.html", "/accessibility.html", "/daily-submit.html"}
+        "/disclaimer.html", "/about.html", "/sitemap.html", "/accessibility.html", "/daily-submit.html"}
 UA = {"User-Agent": "PoeticBytesSharer/1.0"}
 
 OPENERS = [
@@ -75,8 +75,9 @@ def sitemap_urls():
     urls = [e.text.strip() for e in root.iter() if e.tag.endswith("loc") and e.text]
     keep = []
     for u in urls:
-        path = urllib.parse.urlparse(u).path or "/"
-        if path not in SKIP and path.endswith(".html"):
+        # Cloudflare Pages lists lessons without ".html", so compare page names.
+        name = urllib.parse.urlparse(u).path.strip("/").removesuffix(".html")
+        if name and f"/{name}.html" not in SKIP and not name.startswith("google"):
             keep.append(u)
     return keep
 
@@ -134,8 +135,9 @@ def main():
     urls = sitemap_urls()
     targets = load_targets() or ([{"id": "preview", "label": "Preview", "page": "", "token": "", "per_run": PER_RUN}] if DRY else [])
     if not targets:
-        sys.exit("No Facebook target is set up. Enable one in scripts/targets.json and add FB_TARGETS_JSON, "
+        print("No Facebook target is set up yet, so nothing was posted. Enable one in scripts/targets.json and add FB_TARGETS_JSON, "
                  "or set FB_PAGE_ID and FB_PAGE_TOKEN. Use DRY_RUN=1 to preview.")
+        return
     used = set()                      # a different lesson for every target in one run
     done = 0
     for t in targets:

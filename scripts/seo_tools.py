@@ -2,9 +2,9 @@
 """
 seo_tools.py - helps Google (and Bing) find and index a static site.
 
-  python seo_tools.py check    [--root .] [--site https://poetic-bytes.vercel.app]
-  python seo_tools.py sitemap  [--root .] [--site https://poetic-bytes.vercel.app]
-  python seo_tools.py indexnow [--root .] [--site https://poetic-bytes.vercel.app] [--dry-run]
+  python seo_tools.py check    [--root .] [--site https://poetic-bytes.pages.dev]
+  python seo_tools.py sitemap  [--root .] [--site https://poetic-bytes.pages.dev]
+  python seo_tools.py indexnow [--root .] [--site https://poetic-bytes.pages.dev] [--dry-run]
   python seo_tools.py all      (check + sitemap + robots.txt + indexnow)
 
 What it does NOT do: nothing can force Google to index a page. Google decides. This script removes the
@@ -136,7 +136,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["check", "sitemap", "indexnow", "all"])
     ap.add_argument("--root", default=".")
-    ap.add_argument("--site", default="https://poetic-bytes.vercel.app")
+    ap.add_argument("--site", default="https://poetic-bytes.pages.dev")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     root = Path(a.root).resolve()
