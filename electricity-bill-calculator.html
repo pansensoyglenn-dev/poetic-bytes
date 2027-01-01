@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Electricity Bill Calculator: Find What Costs You Most | Poetic Bytes</title>
+<meta name="description" content="Build a Python electricity bill calculator to compute appliance kWh, rank top energy costs, model tiered utility rates, and run the code in your browser.">
+<meta name="author" content="Glenn Junsay Pansensoy">
+<meta name="video-intro" content="Hello everyone and I wish you all a very good day. Hi, my name is Glenn and I welcome you to another interesting Python lesson: the electricity bill calculator. Which appliance in your house is quietly costing you the most? Let us find out.">
+<link rel="canonical" href="https://poetic-bytes.vercel.app/python-electricity-bill-calculator.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python Electricity Bill Calculator: Find What Costs You Most">
+<meta property="og:description" content="Build a Python electricity bill calculator to compute appliance kWh, rank top energy costs, model tiered utility rates, and run the code in your browser.">
+<meta property="og:url" content="https://poetic-bytes.vercel.app/python-electricity-bill-calculator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Python Electricity Bill Calculator: Find What Costs You Most","description":"Build a Python electricity bill calculator to compute appliance kWh, rank top energy costs, model tiered utility rates, and run the code in your browser.","author":{"@type":"Person","name":"Glenn Junsay Pansensoy"},"datePublished":"2027-01-01","mainEntityOfPage":"https://poetic-bytes.vercel.app/python-electricity-bill-calculator.html"}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0B121C;color:#E6EDF5;font:1.05rem/1.7 system-ui,-apple-system,sans-serif}
+main{max-width:760px;margin:0 auto;padding:1rem 1rem 3rem}
+nav,footer{text-align:center;padding:1rem}
+a{color:#FFD966}
+nav a,footer a{margin:0 .6rem}
+h1{font-size:1.9rem;line-height:1.25;color:#FFD966;margin-bottom:.25rem}
+.byline{color:#9FB2C7;margin-top:0}
+h2{font-size:1.35rem;margin-top:2.4rem;color:#7FB2DC}
+h3{font-size:1.1rem;margin-top:1.4rem}
+pre,textarea{background:#0A1A24;color:#E6EDF5;border:1px solid #223247;border-radius:10px;padding:.95rem;overflow-x:auto;font:.85rem/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+textarea{width:100%;min-height:17rem;white-space:pre;resize:vertical}
+.bar{font-size:.75rem;color:#8FA3B8;text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+.output pre,#result{color:#9BE89B}
+button{background:#FFD966;color:#0B121C;border:0;border-radius:8px;padding:.7rem 1.4rem;font-weight:700;font-size:1rem;cursor:pointer}
+button:disabled{opacity:.65;cursor:wait}
+details{margin-top:2.4rem;border:1px solid #223247;border-radius:10px;padding:.2rem 1rem 1rem;background:#09141E}
+summary{cursor:pointer;font-weight:700;color:#7FB2DC;padding:.75rem 0}
+</style>
+</head>
+<body data-walkthrough>
+<nav>
+  <a href="/">Poetic Bytes</a>
+  <a href="/daily.html">Daily Python</a>
+  <a href="/python-dictionaries.html">Dictionaries</a>
+  <a href="/python-functions.html">Functions</a>
+</nav>
+<main>
+  <h1>Python Electricity Bill Calculator: Find What Costs You Most</h1>
+  <p class="byline">By Glenn Junsay Pansensoy</p>
+
+  <section id="intro">
+    <p>When a monthly electric bill jumps, everyone at home usually blames a different appliance—the fan that stays on overnight, the refrigerator, or the rice cooker. A short Python script turns guesswork into clear numbers.</p>
+    <p>This guide builds the calculator in five small steps, lets you edit and execute the code in your browser, and finishes with a complete script you can save locally. Example wattages and rates are placeholders—swap in your own.</p>
+    <h3>Core conversion formula</h3>
+    <p><strong>kWh = (watts × hours_per_day × days) ÷ 1000</strong></p>
+    <p>A 60 W electric fan running 10 hours a day for 30 days uses <strong>18.0 kWh</strong>. At an example flat rate of <strong>PHP 12.00/kWh</strong>, that equals <strong>PHP 216.00</strong>.</p>
+  </section>
+
+  <section>
+    <h2>1. Calculate energy for one appliance</h2>
+    <pre><code class="language-python">def kwh_per_period(watts, hours_per_day, days=30):
+    return (watts * hours_per_day * days) / 1000
+
+fan_kwh = kwh_per_period(60, 10)
+print(f"Electric fan: {fan_kwh:.1f} kWh")</code></pre>
+    <p>Utility meters bill by kilowatt-hours (kWh), not wattage alone.</p>
+    <ul>
+      <li><code>watts</code> measures instantaneous power draw.</li>
+      <li>Multiplying by daily hours and billing days produces watt-hours; dividing by 1,000 converts to kWh.</li>
+      <li><code>days=30</code> provides a sensible default billing cycle.</li>
+    </ul>
+    <div class="output"><div class="bar">Output</div><pre>Electric fan: 18.0 kWh</pre></div>
+  </section>
+
+  <section>
+    <h2>2. Convert kWh into pesos</h2>
+    <pre><code class="language-python">rate_per_kwh = 12.00
+fan_kwh = 18.0
+cost = fan_kwh * rate_per_kwh
+print(f"Fan cost: PHP {cost:,.2f}")</code></pre>
+    <p>Multiply energy consumption by your effective per-kWh rate to estimate cost.</p>
+    <ul>
+      <li>Use an effective rate (total bill divided by total kWh) for a closer match to your statement.</li>
+      <li><code>:,.2f</code> formats thousands separators and two decimal places.</li>
+    </ul>
+    <div class="output"><div class="bar">Output</div><pre>Fan cost: PHP 216.00</pre></div>
+  </section>
+
+  <section>
+    <h2>3. Sum every appliance in a household table</h2>
+    <pre><code class="language-python">appliances = [
+    ("Electric fan", 60, 10),
+    ("Refrigerator", 100, 24),
+    ("TV", 80, 5),
+    ("Rice cooker", 700, 1),
+    ("LED bulbs", 45, 6),
+]
+rate = 12.00
+days = 30
+total_kwh = 0.0
+
+for name, watts, hours in appliances:
+    kwh = (watts * hours * days) / 1000
+    total_kwh += kwh
+    print(f"{name:14} {kwh:6.1f} kWh  PHP {kwh * rate:8,.2f}")
+
+print(f"{'TOTAL':14} {total_kwh:6.1f} kWh  PHP {total_kwh * rate:8,.2f}")</code></pre>
+    <p>Store each device as a <code>(name, watts, hours_per_day)</code> tuple so one loop computes both per-item and household totals.</p>
+    <div class="output"><div class="bar">Output</div><pre>Electric fan   18.0 kWh  PHP   216.00
+Refrigerator   72.0 kWh  PHP   864.00
+TV             12.0 kWh  PHP   144.00
+Rice cooker    21.0 kWh  PHP   252.00
+LED bulbs       8.1 kWh  PHP    97.20
+TOTAL         131.1 kWh  PHP 1,573.20</pre></div>
+  </section>
+
+  <section>
+    <h2>4. Rank the biggest cost drivers</h2>
+    <pre><code class="language-python">daily_wh = {
+    "Electric fan": 60 * 10,
+    "Refrigerator": 100 * 24,
+    "TV": 80 * 5,
+    "Rice cooker": 700 * 1,
+    "LED bulbs": 45 * 6,
+}
+ranked = sorted(daily_wh.items(), key=lambda item: item[1], reverse=True)
+
+for rank, (name, wh_per_day) in enumerate(ranked[:3], start=1):
+    kwh_month = (wh_per_day * 30) / 1000
+    print(f"{rank}. {name}: {kwh_month:.1f} kWh")</code></pre>
+    <p>High-wattage appliances like a rice cooker can lose to always-on loads like a refrigerator once runtime is factored in.</p>
+    <div class="output"><div class="bar">Output</div><pre>1. Refrigerator: 72.0 kWh
+2. Rice cooker: 21.0 kWh
+3. Electric fan: 18.0 kWh</pre></div>
+  </section>
+
+  <section>
+    <h2>5. Model tiered utility blocks</h2>
+    <pre><code class="language-python">def tiered_bill(kwh):
+    blocks = [(50, 10.00), (50, 11.50), (float("inf"), 13.00)]
+    total = 0.0
+    remaining = kwh
+    for block_kwh, rate in blocks:
+        used = min(remaining, block_kwh)
+        total += used * rate
+        remaining -= used
+        if remaining &lt;= 0:
+            break
+    return total
+
+print(f"40 kWh  -&gt; PHP {tiered_bill(40):,.2f}")
+print(f"120 kWh -&gt; PHP {tiered_bill(120):,.2f}")</code></pre>
+    <p>Illustrative progressive blocks allocate consumption from lowest to highest tier until zero kWh remain.</p>
+    <div class="output"><div class="bar">Output</div><pre>40 kWh  -&gt; PHP 400.00
+120 kWh -&gt; PHP 1,335.00</pre></div>
+  </section>
+
+  <section id="runner-box">
+    <h2>Try it in your browser</h2>
+    <p>Edit the appliance list, billing days, or rate below and click <strong>Run</strong>. First execution loads Pyodide in your browser and takes a few seconds.</p>
+    <textarea id="code" spellcheck="false" aria-label="Editable Python electricity bill calculator">appliances = [
+    ("Electric fan", 60, 10),
+    ("Refrigerator", 100, 24),
+    ("TV", 80, 5),
+    ("Rice cooker", 700, 1),
+    ("LED bulbs", 45, 6),
+]
+rate = 12.00
+days = 30
+total_kwh = 0.0
+
+for name, watts, hours in appliances:
+    kwh = (watts * hours * days) / 1000
+    total_kwh += kwh
+    print(f"{name:14} {kwh:6.1f} kWh  PHP {kwh * rate:8,.2f}")
+
+print(f"{'TOTAL':14} {total_kwh:6.1f} kWh  PHP {total_kwh * rate:8,.2f}")</textarea>
+    <p><button type="button" id="run">Run</button></p>
+    <pre id="result" aria-live="polite">Your output will appear here.</pre>
+  </section>
+
+  <section id="mistakes">
+    <h2>Common pitfalls &amp; practice challenges</h2>
+    <ul>
+      <li><strong>Omitting <code>/ 1000</code>:</strong> Turns 18 kWh into 18,000 kWh.</li>
+      <li><strong>Unconverted <code>input()</code> strings:</strong> Wrap numeric prompts with <code>float()</code> before multiplying.</li>
+      <li><strong>Compressor duty cycles:</strong> Label wattage on refrigerators and AC units overestimates continuous draw.</li>
+    </ul>
+    <ol>
+      <li>Collect custom appliances via <code>input()</code> until a blank name is entered.</li>
+      <li>Compute monthly savings from cutting fan runtime by two hours daily.</li>
+      <li>Persist monthly totals to JSON/CSV and print month-over-month deltas.</li>
+    </ol>
+  </section>
+
+  <section id="questions">
+    <h2>FAQ</h2>
+    <h3>Where do I find appliance wattage?</h3>
+    <p>Check the rating sticker on the back or base (<code>W</code>). If only volts and amps are listed, <code>V × A</code> gives a rough ceiling.</p>
+    <h3>Why does the script differ from my real bill?</h3>
+    <p>Bills include fixed charges, taxes, losses, and cycling compressors that are not captured by flat wattage estimates.</p>
+    <p>Next steps: <a href="/python-dictionaries.html">dictionaries</a>, <a href="/python-functions.html">functions</a>, and <a href="/python-file-handling.html">file handling</a>.</p>
+  </section>
+
+  <section id="full-script">
+    <details open>
+      <summary>Complete Python script (<code>electricity_bill_calculator.py</code>)</summary>
+      <pre><code class="language-python">#!/usr/bin/env python3
+"""CLI Electricity Bill Calculator: kWh breakdown, ranking, and tiered billing."""
+
+from dataclasses import dataclass
+from typing import Iterable, List, Sequence, Tuple
+
+
+@dataclass(frozen=True)
+class Appliance:
+    name: str
+    watts: float
+    hours_per_day: float
+
+    def kwh(self, days: int = 30) -> float:
+        return (self.watts * self.hours_per_day * days) / 1000.0
+
+
+def calculate_flat_bill(
+    appliances: Iterable[Appliance],
+    rate_per_kwh: float,
+    days: int = 30,
+) -> Tuple[List[Tuple[Appliance, float, float]], float, float]:
+    rows = []
+    total_kwh = 0.0
+    total_cost = 0.0
+
+    for item in appliances:
+        kwh = item.kwh(days=days)
+        cost = kwh * rate_per_kwh
+        rows.append((item, kwh, cost))
+        total_kwh += kwh
+        total_cost += cost
+
+    return rows, total_kwh, total_cost
+
+
+def calculate_tiered_bill(
+    total_kwh: float,
+    blocks: Sequence[Tuple[float, float]] = (
+        (50.0, 10.00),
+        (50.0, 11.50),
+        (float("inf"), 13.00),
+    ),
+) -> float:
+    remaining = max(0.0, total_kwh)
+    total = 0.0
+    for block_kwh, rate in blocks:
+        used = min(remaining, block_kwh)
+        total += used * rate
+        remaining -= used
+        if remaining &lt;= 0.0:
+            break
+    return total
+
+
+def rank_appliances(appliances: Iterable[Appliance], days: int = 30) -> List[Tuple[Appliance, float]]:
+    return sorted(
+        ((item, item.kwh(days=days)) for item in appliances),
+        key=lambda pair: pair[1],
+        reverse=True,
+    )
+
+
+def main() -> None:
+    sample_appliances = [
+        Appliance("Electric fan", 60, 10),
+        Appliance("Refrigerator", 100, 24),
+        Appliance("TV", 80, 5),
+        Appliance("Rice cooker", 700, 1),
+        Appliance("LED bulbs", 45, 6),
+    ]
+    days = 30
+    flat_rate = 12.00
+
+    rows, total_kwh, total_cost = calculate_flat_bill(sample_appliances, flat_rate, days=days)
+
+    print(f"Appliance Breakdown ({days} days @ PHP {flat_rate:.2f}/kWh)")
+    print("-" * 54)
+    for item, kwh, cost in rows:
+        print(f"{item.name:16} {kwh:6.1f} kWh   PHP {cost:8,.2f}")
+    print("-" * 54)
+    print(f"{'TOTAL (Flat)':16} {total_kwh:6.1f} kWh   PHP {total_cost:8,.2f}")
+
+    tiered_total = calculate_tiered_bill(total_kwh)
+    print(f"{'TOTAL (Tiered)':16} {total_kwh:6.1f} kWh   PHP {tiered_total:8,.2f}\n")
+
+    print("Top Cost Drivers:")
+    for idx, (item, kwh) in enumerate(rank_appliances(sample_appliances, days=days)[:3], start=1):
+        share = (kwh / total_kwh * 100.0) if total_kwh else 0.0
+        print(f"  {idx}. {item.name} — {kwh:.1f} kWh ({share:.1f}%)")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+    </details>
+  </section>
+</main>
+<footer>
+  <a href="/privacy.html">Privacy</a>
+  <a href="/terms.html">Terms</a>
+  <a href="/contact.html">Contact</a>
+  <div>© 2027 Poetic Bytes</div>
+</footer>
+<script>
+(function(){
+  var py, btn = document.getElementById('run'), out = document.getElementById('result');
+  function load(){
+    return new Promise(function(ok, no){
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+      s.onload = ok;
+      s.onerror = no;
+      document.head.appendChild(s);
+    }).then(function(){ return loadPyodide(); });
+  }
+  btn.addEventListener('click', async function(){
+    btn.disabled = true;
+    out.textContent = 'Running…';
+    try{
+      if(!py) py = await load();
+      var text = '';
+      py.setStdout({batched: function(l){ text += l + '\n'; }});
+      py.setStderr({batched: function(l){ text += l + '\n'; }});
+      var g = py.toPy({});
+      try{ await py.runPythonAsync(document.getElementById('code').value, {globals: g}); }
+      finally{ g.destroy(); }
+      out.textContent = text || 'The program printed nothing.';
+    }catch(e){
+      out.textContent = py ? String(e.message || e) : 'Python could not load. Check your connection and try again.';
+    }
+    btn.disabled = false;
+  });
+})();
+</script>
+<p>https://poetic-bytes.vercel.app</p>
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</body>
+</html>
+
