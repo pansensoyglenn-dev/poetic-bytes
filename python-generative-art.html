@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chromatic Torsion Loom — Phase-Coupled Weaving Engine</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #111622;
+      --ink: #e8eef8;
+      --muted: #8b9bb4;
+      --accent: #6ee7b7;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 35%, #141c2e 0%, var(--bg) 72%);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 16px;
+    }
+    .container {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .app-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 16px;
+      align-items: start;
+    }
+    .stage {
+      display: grid;
+      place-items: center;
+      background: rgba(10, 14, 22, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      overflow: hidden;
+    }
+    canvas {
+      width: min(76vh, 100%);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: #06080d;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+    .controls, .card, .code-drawer {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h1, h2, h3 {
+      margin: 0;
+      letter-spacing: 0.02em;
+    }
+    h1, h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.94rem; color: #c7d5ec; }
+    p.desc, .card p, .card li {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.62;
+      color: var(--muted);
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .guide-grid ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84em;
+      color: #a7f3d0;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--ink);
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .btns, .code-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    button {
+      background: #1b2438;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+    button:hover { background: #26334f; }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: rgba(110, 231, 183, 0.16);
+      border-color: rgba(110, 231, 183, 0.45);
+      color: #a7f3d0;
+    }
+    .metrics {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .code-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    pre#python-code-view {
+      margin: 0;
+      padding: 16px;
+      border-radius: 12px;
+      background: #06080d;
+      border: 1px solid var(--border);
+      color: #dce6f7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      max-height: 440px;
+    }
+    @media (max-width: 880px) {
+      .app-grid, .guide-grid { grid-template-columns: 1fr; }
+      canvas { width: 100%; }
+    }
+  </style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6428799122405621" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="app-grid">
+      <main class="stage">
+        <canvas id="loom" width="900" height="900"></canvas>
+      </main>
+
+      <aside class="controls">
+        <div>
+          <h1>Chromatic Torsion Loom</h1>
+          <p class="desc">
+            Phase-coupled Kuramoto pegs braided by a golden-ratio stride. Threads render only when
+            harmonic torsion locks, revealing caustic medallions.
+          </p>
+        </div>
+
+        <label>
+          <span class="row"><span>Pegs (N)</span><span id="pegsVal">89</span></span>
+          <input id="pegs" type="range" min="24" max="180" step="1" value="89" />
+        </label>
+
+        <label>
+          <span class="row"><span>Coupling (K)</span><span id="couplingVal">1.35</span></span>
+          <input id="coupling" type="range" min="0.0" max="3.2" step="0.05" value="1.35" />
+        </label>
+
+        <label>
+          <span class="row"><span>Harmonic Tolerance</span><span id="tolVal">0.14</span></span>
+          <input id="tol" type="range" min="0.02" max="0.45" step="0.01" value="0.14" />
+        </label>
+
+        <label>
+          <span class="row"><span>Fade / Warp Decay</span><span id="decayVal">0.004</span></span>
+          <input id="decay" type="range" min="0.0" max="0.03" step="0.001" value="0.004" />
+        </label>
+
+        <div class="btns">
+          <button id="toggle" class="primary">Pause</button>
+          <button id="reset">Re-seed Loom</button>
+          <button id="snapshot">Save PNG</button>
+          <button id="flipPalette">Shift Hue</button>
+        </div>
+
+        <div class="metrics" id="metrics">
+          <div>Order Parameter r: 0.000</div>
+          <div>Locked Filaments: 0</div>
+          <div>Weave Tick: 0</div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="card" aria-label="How Chromatic Torsion Loom Works">
+      <div>
+        <h2>How the Algorithm Works</h2>
+        <p>
+          Classic string-art generators and spirographs connect fixed pegs with static rules, which
+          makes their symmetry predictable after a few seconds. Chromatic Torsion Loom replaces static
+          geometry with a living ring of <code>N</code> phase oscillators. Each peg carries a phase
+          angle and a slightly detuned natural frequency so no two pegs stay locked forever unless
+          neighbor coupling forces them together.
+        </p>
+      </div>
+
+      <div class="guide-grid">
+        <div>
+          <h3>1. Kuramoto Twist &amp; Vorticity</h3>
+          <p>
+            On every tick, each peg feels a sinusoidal pull from its immediate left and right
+            neighbors plus a small cosine bias. The local difference between those neighbors acts
+            like discrete vorticity, shifting filament hues across the color wheel as waves travel
+            around the rim.
+          </p>
+        </div>
+
+        <div>
+          <h3>2. Golden-Ratio Braid &amp; Harmonic Gating</h3>
+          <p>
+            Instead of drawing every chord, the loom pairs peg <code>i</code> with a partner offset
+            by roughly <code>N / phi</code> and a short rotating braid shift. A thread is woven only
+            when <code>|sin(1.5 * torsion)|</code> drops below your tolerance, turning phase
+            collisions into translucent caustic medallions.
+          </p>
+        </div>
+
+        <div>
+          <h3>3. Experiments to Try in the Lab</h3>
+          <ul>
+            <li><strong>Synchronization cliff:</strong> Push Coupling (K) from <code>0.0</code> past <code>2.0</code> and watch the order parameter <code>r</code> rise as lacework collapses into rotating bands.</li>
+            <li><strong>Prime vs. composite pegs:</strong> Compare Fibonacci prime counts like <code>89</code> against multiples like <code>72</code> or <code>96</code> to spot symmetry breaking.</li>
+            <li><strong>Archival weaving:</strong> Lower Warp Decay to <code>0.000</code> for dense long-exposure plates, then export a PNG snapshot.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>4. Running It Offline in Python</h3>
+          <p>
+            The embedded <code>loom.py</code> script uses only the Python 3.10+ standard library. It
+            prints order-parameter telemetry in the terminal and writes <code>torsion_loom.svg</code>
+            using screen-blended quadratic paths so you can inspect vector caustics in any browser
+            or design tool.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="code-drawer" aria-label="Standalone Python Source">
+      <div class="code-header">
+        <div>
+          <h2>Standalone Python Source (<code>loom.py</code>)</h2>
+          <p class="desc">Zero external dependencies (Python 3.10+ stdlib). Exports <code>torsion_loom.svg</code>.</p>
+        </div>
+        <div class="code-actions">
+          <button id="copyPython" class="primary">Copy loom.py</button>
+          <button id="downloadPython">Download loom.py</button>
+        </div>
+      </div>
+      <pre id="python-code-view"></pre>
+    </section>
+  </div>
+
+  
+  <script id="python-source" type="text/plain">"""
+Chromatic Torsion Loom — Standalone Python Implementation
+=======================================================
+Novel idea:
+  Each peg i on a circular loom holds an oscillator phase theta[i] and a
+  detuned natural frequency omega[i]. At each tick:
+    1. Neighbors pull on each other via a Kuramoto phase-coupling term
+       (with a chiral cosine twist).
+    2. A golden-ratio braid stride picks a partner j across the loom.
+    3. We compute chordal phase torsion and local phase vorticity (curl).
+    4. Filaments are woven only when |sin(1.5 * torsion)| falls inside
+       `tolerance`, producing transient caustic medallions that shatter or
+       lock as coupling K crosses synchronization.
+
+Zero third-party dependencies (Python 3.10+ standard library only).
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from pathlib import Path
+
+PHI: float = (1.0 + math.sqrt(5.0)) / 2.0
+TWO_PI: float = 2.0 * math.pi
+
+
+@dataclass
+class Filament:
+    peg_a: int
+    peg_b: int
+    torsion: float
+    vorticity: float
+    lock_strength: float
+    hue_deg: float
+
+
+class TorsionLoom:
+    """Phase-coupled circular loom that weaves harmonic torsion filaments."""
+
+    def __init__(
+        self,
+        n_pegs: int = 89,
+        coupling: float = 1.35,
+        tolerance: float = 0.14,
+        dt: float = 0.035,
+        hue_offset: float = 195.0,
+    ) -> None:
+        self.n_pegs = n_pegs
+        self.coupling = coupling
+        self.tolerance = tolerance
+        self.dt = dt
+        self.hue_offset = hue_offset
+        self.tick = 0
+
+        self.theta = [
+            (TWO_PI * i) / n_pegs + 0.08 * math.sin(i * 1.7) for i in range(n_pegs)
+        ]
+        self.omega = [
+            0.65 + 0.35 * math.sin(i * PHI * 3.17) for i in range(n_pegs)
+        ]
+
+    @staticmethod
+    def wrap_angle(angle: float) -> float:
+        """Wrap an angle into [-pi, pi)."""
+        return (angle + math.pi) % TWO_PI - math.pi
+
+    def order_parameter(self) -> float:
+        """Kuramoto order parameter r in [0, 1]; 1 means full phase lock."""
+        re = sum(math.cos(t) for t in self.theta) / self.n_pegs
+        im = sum(math.sin(t) for t in self.theta) / self.n_pegs
+        return math.hypot(re, im)
+
+    def step(self) -> list[Filament]:
+        """Advance phases by one tick and return newly locked filaments."""
+        n = self.n_pegs
+        stride = max(1, int(n / PHI))
+        braid_shift = self.tick % 7
+        next_theta = [0.0] * n
+        filaments: list[Filament] = []
+
+        for i in range(n):
+            cur = self.theta[i]
+            left = self.theta[(i - 1) % n]
+            right = self.theta[(i + 1) % n]
+
+            pull = math.sin(left - cur) + math.sin(right - cur)
+            d_theta = (
+                self.omega[i]
+                + (self.coupling * 0.5) * pull
+                + 0.12 * math.cos(cur * 2.0)
+            )
+            next_theta[i] = (cur + d_theta * self.dt) % TWO_PI
+
+            j = (i + stride + braid_shift) % n
+            torsion = self.wrap_angle(cur - self.theta[j])
+            vorticity = self.wrap_angle(right - left)
+            resonance = abs(math.sin(1.5 * torsion))
+
+            if resonance < self.tolerance:
+                lock = 1.0 - (resonance / self.tolerance)
+                hue = (
+                    self.hue_offset
+                    + (vorticity / math.pi) * 120.0
+                    + self.tick * 0.18
+                ) % 360.0
+                filaments.append(
+                    Filament(
+                        peg_a=i,
+                        peg_b=j,
+                        torsion=torsion,
+                        vorticity=vorticity,
+                        lock_strength=lock,
+                        hue_deg=hue,
+                    )
+                )
+
+        self.theta = next_theta
+        self.tick += 1
+        return filaments
+
+
+def peg_xy(
+    index: int,
+    n_pegs: int,
+    phase: float,
+    size: float = 900.0,
+    radial_jitter: float = 8.0,
+) -> tuple[float, float]:
+    """Map a peg index and its phase to 2D loom coordinates."""
+    cx = cy = size / 2.0
+    radius = size * 0.44 + math.sin(phase) * radial_jitter
+    angle = (TWO_PI * index) / n_pegs - (math.pi / 2.0)
+    return (cx + math.cos(angle) * radius, cy + math.sin(angle) * radius)
+
+
+def render_svg(
+    loom: TorsionLoom,
+    ticks: int = 180,
+    size: float = 900.0,
+    output_path: str | Path = "torsion_loom.svg",
+) -> Path:
+    """Simulate `ticks` steps and export an additive-style SVG weave."""
+    cx = cy = size / 2.0
+    paths: list[str] = []
+
+    for _ in range(ticks):
+        phases_snapshot = list(loom.theta)
+        filaments = loom.step()
+
+        for f in filaments:
+            x1, y1 = peg_xy(f.peg_a, loom.n_pegs, phases_snapshot[f.peg_a], size)
+            x2, y2 = peg_xy(f.peg_b, loom.n_pegs, phases_snapshot[f.peg_b], size)
+
+            tension = 0.15 + 0.45 * abs(math.cos(f.torsion))
+            mx = ((x1 + x2) / 2.0) * (1.0 - tension) + cx * tension
+            my = ((y1 + y2) / 2.0) * (1.0 - tension) + cy * tension
+
+            opacity = 0.05 + f.lock_strength * 0.22
+            width = 0.6 + f.lock_strength * 1.4
+            paths.append(
+                f'<path d="M {x1:.1f} {y1:.1f} Q {mx:.1f} {my:.1f} {x2:.1f} {y2:.1f}" '
+                f'stroke="hsla({f.hue_deg:.1f}, 88%, 62%, {opacity:.3f})" '
+                f'stroke-width="{width:.2f}" fill="none"/>'
+            )
+
+    ring = (
+        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{size * 0.44:.1f}" '
+        f'stroke="rgba(232,238,248,0.18)" stroke-width="1.2" fill="none"/>'
+    )
+
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size:.0f} {size:.0f}" '
+        f'style="background:#06080d">\n'
+        f'  <g style="mix-blend-mode:screen">\n    '
+        + "\n    ".join(paths)
+        + f"\n  </g>\n  {ring}\n</svg>\n"
+    )
+
+    out = Path(output_path)
+    out.write_text(svg, encoding="utf-8")
+    return out
+
+
+def main() -> None:
+    loom = TorsionLoom(n_pegs=89, coupling=1.35, tolerance=0.14)
+    total_filaments = 0
+
+    for tick in range(1, 181):
+        filaments = loom.step()
+        total_filaments += len(filaments)
+        if tick % 30 == 0:
+            print(
+                f"tick={tick:3d}  r={loom.order_parameter():.3f}  "
+                f"locked={len(filaments):2d}"
+            )
+
+    svg_file = render_svg(
+        TorsionLoom(n_pegs=89, coupling=1.35, tolerance=0.14),
+        ticks=240,
+        output_path="torsion_loom.svg",
+    )
+    print(f"Total filaments woven: {total_filaments} | Saved SVG: {svg_file.resolve()}")
+
+
+if __name__ == "__main__":
+    main()
+  </script>
+
+  <script>
+    const PHI = (1 + Math.sqrt(5)) / 2;
+    const canvas = document.getElementById("loom");
+    const ctx = canvas.getContext("2d");
+
+    const els = {
+      pegs: document.getElementById("pegs"),
+      coupling: document.getElementById("coupling"),
+      tol: document.getElementById("tol"),
+      decay: document.getElementById("decay"),
+      pegsVal: document.getElementById("pegsVal"),
+      couplingVal: document.getElementById("couplingVal"),
+      tolVal: document.getElementById("tolVal"),
+      decayVal: document.getElementById("decayVal"),
+      toggle: document.getElementById("toggle"),
+      reset: document.getElementById("reset"),
+      snapshot: document.getElementById("snapshot"),
+      flipPalette: document.getElementById("flipPalette"),
+      metrics: document.getElementById("metrics"),
+      pythonSource: document.getElementById("python-source"),
+      pythonCodeView: document.getElementById("python-code-view"),
+      copyPython: document.getElementById("copyPython"),
+      downloadPython: document.getElementById("downloadPython"),
+    };
+
+    const pythonCode = els.pythonSource.textContent.trim() + "\n";
+    els.pythonCodeView.textContent = pythonCode;
+
+    els.copyPython.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(pythonCode);
+        els.copyPython.textContent = "Copied!";
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = pythonCode;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+        els.copyPython.textContent = "Copied!";
+      }
+      setTimeout(() => { els.copyPython.textContent = "Copy loom.py"; }, 1600);
+    });
+
+    els.downloadPython.addEventListener("click", () => {
+      const blob = new Blob([pythonCode], { type: "text/x-python;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "loom.py";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    let running = true;
+    let hueOffset = 195;
+    let state = null;
+
+    function wrapAngle(a) {
+      const twoPi = Math.PI * 2;
+      return ((a + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
+    }
+
+    function initLoom() {
+      const n = Number(els.pegs.value);
+      const theta = new Float64Array(n);
+      const omega = new Float64Array(n);
+      for (let i = 0; i < n; i++) {
+        theta[i] = (Math.PI * 2 * i) / n + 0.08 * Math.sin(i * 1.7);
+        omega[i] = 0.65 + 0.35 * Math.sin(i * PHI * 3.17);
+      }
+      state = { n, theta, omega, tick: 0, lockedCount: 0, r: 0 };
+      ctx.fillStyle = "#06080d";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function pegCoord(i, n, radiusOffset = 0) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = canvas.width * 0.44 + radiusOffset;
+      const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+      return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
+    }
+
+    function stepLoom() {
+      const { n, theta, omega } = state;
+      const K = Number(els.coupling.value);
+      const tol = Number(els.tol.value);
+      const decay = Number(els.decay.value);
+      const dt = 0.035;
+
+      if (decay > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = `rgba(6, 8, 13, ${decay})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      }
+
+      const nextTheta = new Float64Array(n);
+      const stride = Math.max(1, Math.floor(n / PHI));
+      const braidShift = state.tick % 7;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      let locked = 0;
+      let sumCos = 0;
+      let sumSin = 0;
+
+      for (let i = 0; i < n; i++) {
+        const cur = theta[i];
+        const left = theta[(i - 1 + n) % n];
+        const right = theta[(i + 1) % n];
+
+        sumCos += Math.cos(cur);
+        sumSin += Math.sin(cur);
+
+        const pull = Math.sin(left - cur) + Math.sin(right - cur);
+        const dTheta = omega[i] + K * 0.5 * pull + 0.12 * Math.cos(cur * 2);
+        nextTheta[i] = (cur + dTheta * dt + Math.PI * 4) % (Math.PI * 2);
+
+        const j = (i + stride + braidShift) % n;
+        const torsion = wrapAngle(cur - theta[j]);
+        const vorticity = wrapAngle(right - left);
+        const resonance = Math.abs(Math.sin(1.5 * torsion));
+
+        if (resonance < tol) {
+          locked++;
+          const lock = 1 - resonance / tol;
+          const [x1, y1] = pegCoord(i, n, Math.sin(cur) * 8);
+          const [x2, y2] = pegCoord(j, n, Math.cos(theta[j]) * 8);
+
+          const hue = (hueOffset + (vorticity / Math.PI) * 120 + state.tick * 0.18 + 360) % 360;
+          const alpha = 0.04 + lock * 0.18;
+
+          ctx.strokeStyle = `hsla(${hue.toFixed(1)}, 88%, 62%, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 0.6 + lock * 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+
+          const cx = canvas.width / 2;
+          const cy = canvas.height / 2;
+          const tension = 0.15 + 0.45 * Math.abs(Math.cos(torsion));
+          const midX = ((x1 + x2) / 2) * (1 - tension) + cx * tension;
+          const midY = ((y1 + y2) / 2) * (1 - tension) + cy * tension;
+          ctx.quadraticCurveTo(midX, midY, x2, y2);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(232, 238, 248, 0.12)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(canvas.width / 2, canvas.height / 2, canvas.width * 0.44, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      state.theta.set(nextTheta);
+      state.tick++;
+      state.lockedCount = locked;
+      state.r = Math.hypot(sumCos / n, sumSin / n);
+
+      els.metrics.innerHTML = `
+        <div>Order Parameter r: ${state.r.toFixed(3)}</div>
+        <div>Locked Filaments: ${state.lockedCount}</div>
+        <div>Weave Tick: ${state.tick}</div>
+      `;
+    }
+
+    function syncLabels() {
+      els.pegsVal.textContent = els.pegs.value;
+      els.couplingVal.textContent = Number(els.coupling.value).toFixed(2);
+      els.tolVal.textContent = Number(els.tol.value).toFixed(2);
+      els.decayVal.textContent = Number(els.decay.value).toFixed(3);
+    }
+
+    function loop() {
+      if (running) stepLoom();
+      requestAnimationFrame(loop);
+    }
+
+    els.pegs.addEventListener("input", () => { syncLabels(); initLoom(); });
+    els.coupling.addEventListener("input", syncLabels);
+    els.tol.addEventListener("input", syncLabels);
+    els.decay.addEventListener("input", syncLabels);
+
+    els.toggle.addEventListener("click", () => {
+      running = !running;
+      els.toggle.textContent = running ? "Pause" : "Resume";
+    });
+    els.reset.addEventListener("click", initLoom);
+    els.flipPalette.addEventListener("click", () => {
+      hueOffset = (hueOffset + 67) % 360;
+    });
+    els.snapshot.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = `torsion-loom-tick-${state.tick}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    syncLabels();
+    initLoom();
+    loop();
+  </script>
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6428799122405621" data-ad-slot="7847699765" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</body>
+</html>
