@@ -9,7 +9,7 @@ Environment variables
   FB_TARGETS_JSON             optional secret: {"fb_01": {"page_id": "...", "token": "..."}, ...}
                               used with scripts/targets.json (only targets with "enabled": true)
   FB_PAGE_ID, FB_PAGE_TOKEN   single Page fallback when no targets are enabled
-  SITE_URL                    default https://poetic-bytes.vercel.app
+  SITE_URL                    default https://poetic-bytes.pages.dev
   POSTS_PER_RUN               default 1
   DRY_RUN                     "1" = print only, post nothing, save nothing
 """
@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
-SITE = os.environ.get("SITE_URL", "https://poetic-bytes.vercel.app").rstrip("/")
+SITE = os.environ.get("SITE_URL", "https://poetic-bytes.pages.dev").rstrip("/")
 STATE = Path(os.environ.get("STATE_FILE", "scripts/shared_state.json"))
 PER_RUN = int(os.environ.get("POSTS_PER_RUN", "1"))
 DRY = os.environ.get("DRY_RUN", "") == "1"

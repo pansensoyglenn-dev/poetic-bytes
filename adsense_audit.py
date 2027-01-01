@@ -6,8 +6,8 @@ Crawls your site and checks the most common reasons Google AdSense rejects
 a site ("Low value content", "Site navigation", "Policy violation", etc.).
 
 Usage:
-    python adsense_audit.py https://poetic-bytes.vercel.app
-    python adsense_audit.py https://poetic-bytes.vercel.app --max-pages 60
+    python adsense_audit.py https://poetic-bytes.pages.dev
+    python adsense_audit.py https://poetic-bytes.pages.dev --max-pages 60
 
 Only the Python standard library is used (no installs needed).
 Writes a full report to adsense_audit_report.md
@@ -400,7 +400,7 @@ def report(start):
 
 def main():
     ap = argparse.ArgumentParser(description="Audit a site for common AdSense rejection reasons.")
-    ap.add_argument("url", nargs="?", default="https://poetic-bytes.vercel.app",
+    ap.add_argument("url", nargs="?", default="https://poetic-bytes.pages.dev",
                     help="site to audit")
     ap.add_argument("--max-pages", type=int, default=150)
     args = ap.parse_args()

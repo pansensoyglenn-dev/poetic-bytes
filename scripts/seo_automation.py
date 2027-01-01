@@ -108,7 +108,8 @@ def url_for(base: str, rel: str) -> str:
     if parts[-1] == "index.html":
         d = "/".join(quote(x) for x in parts[:-1])
         return f"{base}/{d}/" if d else f"{base}/"
-    return f"{base}/" + "/".join(quote(x) for x in parts)
+    # Cloudflare Pages serves x.html at /x
+    return f"{base}/" + "/".join(quote(x) for x in parts).removesuffix(".html")
 
 
 def git(root: Path, *args: str) -> str:
@@ -394,7 +395,7 @@ def submit_indexnow(base: str, key: str, targets: list[Page], wait_min: float, d
 # --------------------------------------------------------------------------- main
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--base", required=True, help="site origin, e.g. https://poetic-bytes.vercel.app")
+    ap.add_argument("--base", required=True, help="site origin, e.g. https://poetic-bytes.pages.dev")
     ap.add_argument("--root", default=".", help="folder that is the site root (default: .)")
     ap.add_argument("--exclude", action="append", default=[], help="glob of files to leave out (repeatable)")
     ap.add_argument("--site-title", default="Poetic Bytes - Learn Python Free")
